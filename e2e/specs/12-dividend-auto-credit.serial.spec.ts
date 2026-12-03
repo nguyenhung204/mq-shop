@@ -276,18 +276,19 @@ test("dividend auto credit: off by default, needs the first quarter, pays each a
     }
 
     // ================= 5. changes after the snapshot do not move the frozen numbers =================
-    // a partial refund of order #3 completes NOW (after the quarter locked); slot edits of the locked quarter are refused
-    const rma = await openRma(buyer, orders[2].id, "partial refund after settlement");
-    await ok(await seller.user.api.post(`rma/${rma.id}/approve`, { refundAmount: "500.00" }));
+    // a refund of order #3 completes NOW (after the quarter locked); slot edits of the locked quarter are refused
+    const rma = await openRma(buyer, orders[2].id, "refund after settlement");
+    await ok(await seller.user.api.post(`rma/${rma.id}/approve`, {}));
     await completeRmaAfterApproval(buyer, seller.user.api, rma.id);
     const edit = await sa.post("admin/dividend/slots", { userId: accounts[0].u.id, slots: 99, quarter: QX, reason: "e2e edit after lock" });
     expect(edit.status()).toBeGreaterThanOrEqual(400);
     expect(await edit.text()).toContain("DIVIDEND_QUARTER_LOCKED");
 
     const rep2 = await ok<any>(await sa.get(`admin/dividend/quarters/${QX}/report`));
-    expect(rep2.totals.poolCents).toBe(Number(poolCents)); // the locked report ignores refunds completed after the lock
-    expect(rep2.refundsAfterLock.refundCents).toBe(50_000);
-    expect(rep2.refundsAfterLock.appliedToPool).toBe(false);
+    // confirmed logic (sheet row 10): the LIVE report of a locked quarter drops an order refunded after the lock (whole order, MQ-02),
+    // while the settled numbers below stay frozen. Order #3 = 1000.00 of sales, 10% = 10000 cents.
+    expect(rep2.totals.poolCents).toBe(Number(poolCents) - 10_000);
+    expect(rep2.refundsAfterLock.refundCents).toBe(0);
     const det2 = await fetchDetail();
     expect(det2.settlement.reportHash).toBe(s.reportHash);
     expect(det2.items.map((x: any) => [x.userId, x.amountTwd.cents, x.points, x.status, x.walletTxId]).sort()).toEqual(

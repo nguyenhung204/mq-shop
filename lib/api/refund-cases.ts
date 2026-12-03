@@ -131,7 +131,6 @@ export type AdminRefundCaseQuery = {
   minAmount?: string;
   maxAmount?: string;
   overdue?: "true" | "false";
-  kind?: "partial" | "full";
   page?: number;
   pageSize?: number;
 };

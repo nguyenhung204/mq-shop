@@ -8,7 +8,7 @@ Chạy trình duyệt thật (Chromium) trên backend thật, Postgres thật, R
 cd mq-shop
 e2e/scripts/run.sh                  # reset DB sạch -> backend -> build + chạy frontend -> toàn bộ test
 e2e/scripts/run.sh --retries=0      # tham số thừa được chuyển cho `playwright test`
-e2e/scripts/run.sh e2e/specs/08-partial-refund.spec.ts --project=parallel   # chạy một file
+e2e/scripts/run.sh e2e/specs/08-full-refund.spec.ts --project=parallel   # chạy một file
 ```
 
 `run.sh` luôn làm theo thứ tự: tạo lại DB `mq_e2e` từ template -> xóa Redis -> khởi động lại backend (xóa luôn bộ đếm throttler trong bộ nhớ) -> build/chạy frontend -> xóa session cũ -> Playwright. Vì vậy mỗi lần chạy độc lập với lần trước (khóa tài khoản, link mời đã dùng, số lần khiếu nại... không dính sang).

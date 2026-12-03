@@ -69,11 +69,11 @@ describe("CaseCard buttons come from actions[] only", () => {
   it("busy disables the buttons", () => {
     expect(card({ actions: ["CONFIRM"] }, "buyer", true)).toMatch(/<button[^>]*disabled[^>]*>refundCases\.action\.CONFIRM|disabled=""[^>]*>refundCases\.action\.CONFIRM/);
   });
-  it("shows the amount by integer split plus the display amount, partial and overdue badges", () => {
+  it("shows the amount by integer split plus the display amount, overdue badge and no partial/full kind", () => {
     const html = card({ isPartial: true, overdue: true, amount: "250.50" });
     expect(html).toContain("250.50 TWD");
     expect(html).toContain("31.00 SGD");
-    expect(html).toContain("refundCases.kind.partial");
+    expect(html).not.toContain("refundCases.kind");
     expect(html).toContain("refundCases.overdue");
   });
   it("buyer side names the shop, seller side names the buyer", () => {

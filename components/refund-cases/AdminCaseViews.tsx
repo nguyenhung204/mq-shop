@@ -113,7 +113,6 @@ export function AdminCaseTable({
               </td>
               <td className="p-3 tabular-nums whitespace-nowrap">
                 {formatCaseAmount(c.amount, c.currency)}
-                <p className="text-xs text-mq-text-muted">{t(c.isPartial ? "refundCases.kind.partial" : "refundCases.kind.full")}</p>
               </td>
               <td className="p-3 text-xs text-mq-text-muted whitespace-nowrap">
                 {formatDateTimeGmt8(c.createdAt, intl)}
@@ -155,7 +154,7 @@ export function AdminCaseDetailView({ c }: { c: RefundCaseDetail }) {
         </p>
         <p>
           <span className="text-mq-text-muted">{t("refundCases.col.amount")}: </span>
-          <strong className="tabular-nums">{formatCaseAmount(c.amount, c.currency)}</strong> ({t(c.isPartial ? "refundCases.kind.partial" : "refundCases.kind.full")})
+          <strong className="tabular-nums">{formatCaseAmount(c.amount, c.currency)}</strong>
           {c.display ? <span className="text-mq-text-muted"> · {formatCaseAmount(c.display.amount, c.display.currency)}</span> : null}
         </p>
         <p>

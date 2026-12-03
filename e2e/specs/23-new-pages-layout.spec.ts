@@ -46,7 +46,7 @@ async function world(browser: Browser): Promise<World> {
     const rma = await openRma(buyer, orderA, "layout rma");
     // drive A's RMA to REFUND_PENDING through the API so a refund case (source RMA) exists for the admin case page
     const sellerApi = shop.seller.user.api;
-    await ok(await sellerApi.post(`rma/${rma.id}/approve`, { refundAmount: "500.00" }));
+    await ok(await sellerApi.post(`rma/${rma.id}/approve`, {}));
     await ok(await buyer.api.post(`rma/${rma.id}/return-shipped`, { trackingCode: "TRK-LAYOUT", carrier: "E2E" }));
     await ok(await sellerApi.post(`rma/${rma.id}/return-received`, {}));
     await ok(await sellerApi.post(`rma/${rma.id}/accept-return`, {}));

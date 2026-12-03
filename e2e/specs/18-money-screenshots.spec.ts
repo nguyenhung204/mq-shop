@@ -21,7 +21,7 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: path.join(DIR, name), fullPage: true });
 }
 
-test("01 seller partial-refund dialog with 40000 typed (en)", async ({ browser }) => {
+test("01 seller full-refund dialog (en)", async ({ browser }) => {
   const s = await createCreditedReferralOrder();
   await openRma(s.buyer, s.order.id);
   const { page, context } = await pageAs(browser, s.referrer.user, "en");
@@ -29,10 +29,8 @@ test("01 seller partial-refund dialog with 40000 typed (en)", async ({ browser }
     await page.goto("/seller/rma");
     await page.getByRole("button", { name: "Approve", exact: true }).first().click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByText(/At most 100005\.00/)).toBeVisible();
-    await dialog.getByLabel("Refund amount (TWD, optional)").fill("40000");
-    await expect(dialog.getByRole("status")).toContainText("Partial refund of 40000.00");
-    await shot(page, "01-partial-refund-modal-en.png");
+    await expect(dialog.getByRole("button", { name: "Approve full refund", exact: true })).toBeVisible();
+    await shot(page, "01-full-refund-modal-en.png");
   } finally { await context.close(); }
 });
 

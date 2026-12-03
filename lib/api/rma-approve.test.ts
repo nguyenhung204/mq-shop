@@ -10,19 +10,14 @@ import { adminOrdersApi, orderApi } from "./orders";
 beforeEach(() => post.mockReset());
 
 describe("RMA approve clients (UI1)", () => {
-  it("admin client forwards refundAmount to the admin route", async () => {
+  it("admin client posts to the admin route", async () => {
     post.mockResolvedValue({});
-    await adminOrdersApi.approveRma("r1", { note: "ok", refundAmount: "250.00" });
-    expect(post).toHaveBeenCalledWith("/admin/rma/r1/approve", { note: "ok", refundAmount: "250.00" });
+    await adminOrdersApi.approveRma("r1", { note: "ok" });
+    expect(post).toHaveBeenCalledWith("/admin/rma/r1/approve", { note: "ok" });
   });
-  it("seller client sends only the note when no amount was typed", async () => {
+  it("seller client posts to the seller route", async () => {
     post.mockResolvedValue({});
     await orderApi.approveRma("r1", { note: "ok" });
     expect(post).toHaveBeenCalledWith("/rma/r1/approve", { note: "ok" });
-  });
-  it("seller client forwards a typed refundAmount to the seller route (C1-3)", async () => {
-    post.mockResolvedValue({});
-    await orderApi.approveRma("r1", { refundAmount: "250.00" });
-    expect(post).toHaveBeenCalledWith("/rma/r1/approve", { refundAmount: "250.00" });
   });
 });

@@ -217,12 +217,11 @@ describe("buildAdminQuery", () => {
   it("empty filter = no query params", () => {
     expect(buildAdminQuery(EMPTY_ADMIN_FILTER)).toEqual({ ok: true, query: {} });
   });
-  it("statuses in canonical order as a comma list; overdue, kind, source, dates", () => {
+  it("statuses in canonical order as a comma list; overdue, source, dates", () => {
     const r = buildAdminQuery({
       ...EMPTY_ADMIN_FILTER,
       statuses: ["CLOSED", "OPEN"],
       overdueOnly: true,
-      kind: "partial",
       source: "RMA",
       from: "2026-11-01",
       to: "2026-11-30",
@@ -230,7 +229,7 @@ describe("buildAdminQuery", () => {
     });
     expect(r).toEqual({
       ok: true,
-      query: { status: "OPEN,CLOSED", overdue: "true", kind: "partial", source: "RMA", from: "2026-11-01", to: "2026-11-30", orderCode: "ORD-1" },
+      query: { status: "OPEN,CLOSED", overdue: "true", source: "RMA", from: "2026-11-01", to: "2026-11-30", orderCode: "ORD-1" },
     });
   });
   it("shop id must be a uuid and is lowercased; bad dates block the request", () => {

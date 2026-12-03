@@ -45,7 +45,6 @@ export function CaseCard({ c, side, busy = false, detail, onExpand, onAction }: 
               {c.orderCode ?? t("orders.detail.title")}
             </Link>
             <span className="mq-badge mq-badge-pink">{t(`refundCases.status.${c.status}`)}</span>
-            <span className="mq-badge mq-badge-muted">{t(c.isPartial ? "refundCases.kind.partial" : "refundCases.kind.full")}</span>
             <span className="mq-badge mq-badge-muted">{t(`refundCases.source.${c.source}`)}</span>
             {c.overdue ? <span className="mq-badge mq-badge-orange">{t("refundCases.overdue")}</span> : null}
             {c.selfDealing ? <span className="mq-badge mq-badge-orange">{t("refundCases.selfDealing.badge")}</span> : null}

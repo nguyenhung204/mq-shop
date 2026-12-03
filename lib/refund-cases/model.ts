@@ -188,9 +188,6 @@ export function caseRouteErrorKey(e: unknown): { key: string; params?: Record<st
   return refundCaseErrorKey(e);
 }
 
-/** "partial" vs "full" label key. */
-export const caseKindKey = (c: Pick<RefundCaseView, "isPartial">) => (c.isPartial ? "refundCases.kind.partial" : "refundCases.kind.full");
-
 /** Decimal string of a case amount in cents, null when malformed (never shows a wrong amount). */
 export function amountCents(amount: string | null | undefined): number | null {
   return amount == null ? null : parseDecimalToCents(amount);
@@ -211,7 +208,6 @@ export type AdminFilterState = {
   from: string;
   to: string;
   overdueOnly: boolean;
-  kind: "" | "partial" | "full";
   orderCode: string;
 };
 
@@ -222,7 +218,6 @@ export const EMPTY_ADMIN_FILTER: AdminFilterState = {
   from: "",
   to: "",
   overdueOnly: false,
-  kind: "",
   orderCode: "",
 };
 
@@ -282,7 +277,6 @@ export function buildAdminQuery(
   if (f.from.trim()) q.from = f.from.trim();
   if (f.to.trim()) q.to = f.to.trim();
   if (f.overdueOnly) q.overdue = "true";
-  if (f.kind) q.kind = f.kind;
   if (f.orderCode.trim()) q.orderCode = f.orderCode.trim();
   return { ok: true, query: q };
 }

@@ -311,8 +311,7 @@ export const orderApi = {
   listMyRma: (query?: { status?: RmaStatus; page?: number; pageSize?: number }) =>
     api.get<PageEnvelope<RmaView>>("/rma/mine", { query, withMeta: true }),
 
-  /** Seller of the shop: `refundAmount` (2 dp string, > 0, <= remaining) is allowed for a seller without CS/WAREHOUSE/ACCOUNTANT roles. */
-  approveRma: (rmaId: string, body?: { note?: string; refundAmount?: string }) =>
+  approveRma: (rmaId: string, body?: { note?: string }) =>
     api.post<RmaView>(`/rma/${rmaId}/approve`, body ?? {}),
 
   rejectRma: (rmaId: string, body: { note: string }) =>
@@ -461,8 +460,7 @@ export const adminOrdersApi = {
   getRma: (rmaId: string) =>
     api.get<AdminRmaDetailView>(`/admin/rma/${rmaId}`),
 
-  /** `refundAmount` (staff only, 2 dp string) = partial refund; omitted = the whole remaining amount. */
-  approveRma: (rmaId: string, body?: { note?: string; refundAmount?: string }) =>
+  approveRma: (rmaId: string, body?: { note?: string }) =>
     api.post<RmaView>(`/admin/rma/${rmaId}/approve`, body ?? {}),
 
   rejectRma: (rmaId: string, body: { note: string }) =>

@@ -1690,21 +1690,9 @@
       "forceCloseGoodsReturned": "Đóng (đã trả hàng cho người mua)",
       "approveModal": {
         "title": "Duyệt hoàn tiền",
-        "desc": "Duyệt sẽ ghi nhận khoản hoàn cho người mua. Bạn có thể hoàn ít hơn toàn bộ số tiền còn lại.",
-        "amountLabel": "Số tiền hoàn (TWD, tùy chọn)",
-        "totalHint": "Để trống để hoàn toàn bộ số còn lại. Tối đa {amount} (tổng đơn; các khoản hoàn một phần trước đó sẽ được kiểm tra khi xác nhận).",
-        "remainingHint": "Để trống để hoàn toàn bộ số còn lại. Đơn này còn tối đa {amount} có thể hoàn.",
-        "loadingTotal": "Đang tải tổng tiền đơn…",
-        "fullNote": "Hoàn toàn bộ: hoàn toàn bộ số còn lại và đơn được đánh dấu đã hoàn tiền.",
-        "partialNote": "Hoàn một phần {amount}: đơn vẫn ở trạng thái đã giao, và hoa hồng đã trả cho đơn này bị thu hồi theo tỷ lệ số tiền hoàn.",
-        "confirmFull": "Duyệt hoàn toàn bộ",
-        "confirmPartial": "Duyệt hoàn một phần",
-        "errors": {
-          "invalid": "Nhập số tiền như 250 hoặc 250.50 (tối đa 2 số thập phân).",
-          "zero": "Số tiền hoàn phải lớn hơn 0.",
-          "exceeds": "Số tiền hoàn lớn hơn số còn được hoàn của đơn này."
-        },
-        "displayEquivalent": "Khoảng {amount} theo tiền tệ hiển thị của người mua (khoản hoàn được ghi bằng TWD)."
+        "desc": "Duyệt sẽ ghi nhận khoản hoàn cho người mua. Chỉ hoàn toàn bộ đơn, không hoàn một phần.",
+        "fullNote": "Hoàn toàn bộ: đơn được đánh dấu đã hoàn tiền, thu hồi toàn bộ hoa hồng đã ghi cho đơn và đơn không tính vào doanh số cổ tức.",
+        "confirmFull": "Duyệt hoàn toàn bộ"
       }
     },
     "financePage": {
@@ -3415,7 +3403,8 @@
     "dividendQuarterLocked": "Quý này đã khóa và không thể chỉnh sửa nữa.",
     "dividendSlotCapExceeded": "Vượt quá giới hạn số suất.",
     "dividendSlotInsufficient": "Tài khoản nguồn không đủ số suất.",
-    "rmaRefundAmountInvalid": "Số tiền hoàn không hợp lệ (phải lớn hơn 0 và không vượt quá số còn được hoàn).",
+    "rmaRefundAmountInvalid": "Đơn này không còn số tiền nào để hoàn.",
+    "rmaPartialRefundNotAllowed": "Chỉ được hoàn toàn bộ đơn, không hoàn một phần.",
     "orderPaidAtInvalid": "Ngày thanh toán không hợp lệ.",
     "regionInvalid": "Khu vực này hiện không khả dụng."
   },
@@ -3876,10 +3865,6 @@
       "BUYER_CONFIRMED": "Người mua đã xác nhận",
       "CLOSED": "Đã đóng"
     },
-    "kind": {
-      "partial": "Hoàn một phần",
-      "full": "Hoàn toàn bộ"
-    },
     "source": {
       "CANCEL": "Đơn bị hủy",
       "RMA": "Yêu cầu trả hàng"
@@ -3946,7 +3931,6 @@
     "filter": {
       "status": "Trạng thái",
       "source": "Nguồn",
-      "kind": "Loại",
       "shopId": "Mã cửa hàng",
       "orderCode": "Mã đơn (chính xác)",
       "from": "Mở từ ngày (GMT+8)",

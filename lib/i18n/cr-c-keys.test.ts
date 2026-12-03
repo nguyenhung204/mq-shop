@@ -13,7 +13,6 @@ const lookup = (loc: unknown, key: string): unknown =>
 
 const KEYS: string[] = [
   ...REFUND_CASE_STATUSES.map((s) => `refundCases.status.${s}`),
-  ...["partial", "full"].map((k) => `refundCases.kind.${k}`),
   ...["CANCEL", "RMA"].map((k) => `refundCases.source.${k}`),
   ...["MARK_PAID", "CONFIRM", "DISPUTE", "OVERRIDE"].map((k) => `refundCases.action.${k}`),
   ...["CREATED", "SELLER_MARK_PAID", "BUYER_CONFIRM", "BUYER_DISPUTE", "AUTO_CLOSE", "ADMIN_OVERRIDE", "RMA_SYNC"].map((k) => `refundCases.event.${k}`),
@@ -91,7 +90,6 @@ const KEYS: string[] = [
   "refundCases.selfDealing.note",
   "region.switchFailed",
   "admin.common.region",
-  "admin.rmaPage.approveModal.displayEquivalent",
   "seller.nav.refunds",
   "seller.titles.refunds",
   "account.links.refunds",

@@ -89,6 +89,7 @@ export const API_ERROR_I18N: Record<string, string> = {
   DIVIDEND_SLOT_CAP_EXCEEDED: "toast.dividendSlotCapExceeded",
   DIVIDEND_SLOT_INSUFFICIENT: "toast.dividendSlotInsufficient",
   RMA_REFUND_AMOUNT_INVALID: "toast.rmaRefundAmountInvalid",
+  RMA_PARTIAL_REFUND_NOT_ALLOWED: "toast.rmaPartialRefundNotAllowed",
   ORDER_PAID_AT_INVALID: "toast.orderPaidAtInvalid",
   REGION_INVALID: "toast.regionInvalid",
   REFUND_CASE_NOT_FOUND: "refundCases.errors.notFound",

@@ -18,8 +18,6 @@ import {
 } from "@/components/admin/AdminIconButton";
 import { AdminReasonModal } from "@/components/admin/AdminReasonModal";
 import { RmaApproveFlow } from "@/components/admin/RmaApproveFlow";
-import { useAuth } from "@/components/providers/AuthProvider";
-import { canSetPartialRefund } from "@/lib/auth/admin-write";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { translateStatus } from "@/lib/i18n/status";
 import { AdminCardListSkeleton } from "@/components/ui/Skeleton";
@@ -34,8 +32,6 @@ type FilterValue = RmaStatus | "ESCALATED" | "";
 function RmaInner() {
   const { t } = useLanguage();
   const [filter, setFilter] = useState<FilterValue>("REQUESTED");
-  const { user } = useAuth();
-  const staffApprove = canSetPartialRefund(user);
   const [approveTarget, setApproveTarget] = useState<{ rmaId: string; orderId: string } | null>(null);
   const [rejectId, setRejectId] = useState<string | null>(null);
   const [disputeCloseId, setDisputeCloseId] = useState<string | null>(null);
@@ -122,11 +118,7 @@ function RmaInner() {
                     icon={Check}
                     tone="approve"
                     disabled={busy}
-                    onClick={() =>
-                      staffApprove
-                        ? setApproveTarget({ rmaId: r.id, orderId: r.orderId })
-                        : void rmaDecision.mutateAsync({ id: r.id, decision: "APPROVED" })
-                    }
+                    onClick={() => setApproveTarget({ rmaId: r.id, orderId: r.orderId })}
                   />
                   <AdminIconButton
                     label={t("admin.common.reject")}

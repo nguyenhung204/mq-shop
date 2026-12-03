@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AuthUser } from "@/lib/api/types";
-import { canSearchUsers, canSetPartialRefund, canWriteDividend, canWriteDividendSlots, canWriteSettings } from "./admin-write";
+import { canSearchUsers, canWriteDividend, canWriteDividendSlots, canWriteSettings } from "./admin-write";
 
 const u = (...roles: string[]) => ({ roles }) as unknown as AuthUser;
 
@@ -21,15 +21,6 @@ describe("admin write gates", () => {
     for (const r of ["ACCOUNTANT", "SELLER", "BUYER", "CS", "WAREHOUSE"]) expect(canWriteDividendSlots(u(r)), r).toBe(false);
     expect(canWriteDividendSlots(null)).toBe(false);
     expect(canWriteDividend(u("ADMIN"))).toBe(false);
-  });
-  it("partial refund input is for ADMIN / SUPER_ADMIN only", () => {
-    expect(canSetPartialRefund(u("ADMIN"))).toBe(true);
-    expect(canSetPartialRefund(u("SUPER_ADMIN"))).toBe(true);
-    for (const r of ["CS", "WAREHOUSE", "ACCOUNTANT", "SELLER", "BUYER"]) {
-      expect(canSetPartialRefund(u(r)), r).toBe(false);
-    }
-    expect(canSetPartialRefund(u("SELLER", "CS"))).toBe(false);
-    expect(canSetPartialRefund(null)).toBe(false);
   });
   it("user search (the account pickers) is for ADMIN / SUPER_ADMIN only", () => {
     expect(canSearchUsers(u("ADMIN"))).toBe(true);

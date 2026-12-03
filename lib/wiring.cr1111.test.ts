@@ -78,42 +78,14 @@ describe("dividend slots page wiring (U3)", () => {
   });
 });
 
-describe("RMA partial refund wiring (U5, UI1)", () => {
-  // CR C1-3 (deliberate inversion of the Phase B rule "the seller never sends refundAmount"): the backend now lets a
-  // SELLER of the shop choose the amount, so the seller client, hook and page carry it, behind canSetSellerPartialRefund.
-  it("the seller client, hook and page carry refundAmount and open the amount dialog", () => {
-    const api = src("lib/api/orders.ts");
-    const sellerBlock = api.slice(api.indexOf("export const orderApi"), api.indexOf("export const adminOrdersApi"));
-    expect(sellerBlock).toContain("refundAmount?: string");
-    expect(api.slice(api.indexOf("export const adminOrdersApi"))).toContain("refundAmount?: string");
-    const q = src("lib/queries/orders.ts");
-    const sellerHook = q.slice(q.indexOf("export function useShopRmaAction"), q.indexOf("export function useBuyerRmaAction"));
-    expect(sellerHook).toContain("refundAmount: input.refundAmount");
-    expect(sellerHook).toContain("sendRmaDecision(orderApi");
-    const page = src("app/seller/rma/page.tsx");
-    expect(page).toContain("<SellerRmaApproveFlow");
-    expect(page).toContain("setApproveTarget({ rmaId: r.id, orderId: r.orderId })");
-    // the approve button no longer fires the mutation directly
-    expect(page).not.toContain('action: "approve"');
-  });
-  it("the seller dialog is gated by canSetSellerPartialRefund and validates through the shared modal", () => {
-    const f = src("components/seller/SellerRmaApproveFlow.tsx");
-    expect(f).toContain("const canPartial = canSetSellerPartialRefund(user)");
-    expect(f).toContain("<RmaApproveModal");
-    expect(f).toContain('action: "approve"');
-    expect(f).toContain("refundAmount");
-    expect(f).toContain("remainingFromError(e)");
-  });
-  it("admin pages open the amount dialog only for ADMIN / SUPER_ADMIN (canSetPartialRefund)", () => {
-    for (const f of ["app/admin/rma/page.tsx", "app/admin/rma/[id]/page.tsx"]) {
-      const p = src(f);
-      expect(p, f).toContain("const staffApprove = canSetPartialRefund(user)");
-      expect(p, f).toContain("<RmaApproveFlow");
+describe("RMA approve wiring (whole order only)", () => {
+  it("admin and seller pages approve through the confirm dialog and no layer sends refundAmount", () => {
+    for (const f of ["app/admin/rma/page.tsx", "app/admin/rma/[id]/page.tsx"]) expect(src(f), f).toContain("<RmaApproveFlow");
+    expect(src("app/seller/rma/page.tsx")).toContain("<SellerRmaApproveFlow");
+    expect(src("app/seller/rma/page.tsx")).not.toContain('action: "approve"');
+    for (const f of ["components/admin/RmaApproveModal.tsx", "components/admin/RmaApproveFlow.tsx", "components/seller/SellerRmaApproveFlow.tsx", "lib/rma/approve-flow.ts"]) {
+      expect(src(f), f).not.toContain("refundAmount");
     }
-    expect(src("components/admin/RmaApproveFlow.tsx")).toContain("const canPartial = canSetPartialRefund(user)");
-  });
-  it("modal validates with validateRefundAmount before confirming", () => {
-    expect(src("components/admin/RmaApproveModal.tsx")).toContain("validateRefundAmount(amount, cap)");
   });
 });
 
@@ -165,11 +137,8 @@ describe("forms keep their input when the server rejects the write", () => {
 });
 
 describe("call sites of the approve path (the glue the pure tests cannot see)", () => {
-  it("modal submit goes through submitApprove with the staff flag, amount, cap and its own onConfirm", () => {
-    expect(src("components/admin/RmaApproveModal.tsx")).toContain("submitApprove({ canPartial, amount, cap, onConfirm })");
-  });
-  it("flow passes the typed amount to the mutation", () => {
-    expect(src("components/admin/RmaApproveFlow.tsx")).toContain("decision.mutateAsync(approveVars(target.rmaId, refundAmount))");
+  it("the admin flow approves through the decision mutation", () => {
+    expect(src("components/admin/RmaApproveFlow.tsx")).toContain('decision.mutateAsync({ id: target.rmaId, decision: "APPROVED" })');
   });
   it("the hook sends the variables unchanged through sendRmaDecision to the admin client", () => {
     expect(src("lib/queries/orders.ts")).toContain("mutationFn: (vars: RmaDecisionVars) => sendRmaDecision(adminOrdersApi, vars)");

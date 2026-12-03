@@ -1690,21 +1690,9 @@
       "forceCloseGoodsReturned": "結案（商品已退回買家）",
       "approveModal": {
         "title": "核准退款",
-        "desc": "核准後將記錄應退給買家的款項。您可以退少於剩餘全額的金額。",
-        "amountLabel": "退款金額（TWD，選填）",
-        "totalHint": "留空代表退還剩餘全額。上限 {amount}（訂單總額；確認時會再核對先前的部分退款）。",
-        "remainingHint": "留空代表退還剩餘全額。此訂單最多還可退 {amount}。",
-        "loadingTotal": "正在載入訂單總額…",
-        "fullNote": "全額退款：退還剩餘全額，訂單將標記為已退款。",
-        "partialNote": "部分退款 {amount}：訂單維持已送達，該訂單已發放的佣金將依退款金額比例沖銷。",
-        "confirmFull": "核准全額退款",
-        "confirmPartial": "核准部分退款",
-        "errors": {
-          "invalid": "請輸入如 250 或 250.50 的金額（最多兩位小數）。",
-          "zero": "退款金額須大於 0。",
-          "exceeds": "退款金額超過此訂單剩餘可退金額。"
-        },
-        "displayEquivalent": "約 {amount}（買家的顯示幣別；退款本身以 TWD 記錄）。"
+        "desc": "核准後將記錄應退給買家的款項。僅能整筆訂單全額退款。",
+        "fullNote": "全額退款：訂單將標記為已退款，該訂單已發放的佣金全數收回，且不計入分紅業績。",
+        "confirmFull": "核准全額退款"
       }
     },
     "financePage": {
@@ -3415,7 +3403,8 @@
     "dividendQuarterLocked": "此季度已鎖定，無法再編輯。",
     "dividendSlotCapExceeded": "將超過名額上限。",
     "dividendSlotInsufficient": "來源帳戶的名額不足。",
-    "rmaRefundAmountInvalid": "退款金額無效（須大於 0 且不得超過剩餘可退金額）。",
+    "rmaRefundAmountInvalid": "此訂單已無可退款金額。",
+    "rmaPartialRefundNotAllowed": "僅能整筆訂單全額退款，不可部分退款。",
     "orderPaidAtInvalid": "付款日期無效。",
     "regionInvalid": "此地區目前無法使用。"
   },
@@ -3876,10 +3865,6 @@
       "BUYER_CONFIRMED": "買家已確認",
       "CLOSED": "已結案"
     },
-    "kind": {
-      "partial": "部分退款",
-      "full": "全額退款"
-    },
     "source": {
       "CANCEL": "已取消訂單",
       "RMA": "退貨申請"
@@ -3946,7 +3931,6 @@
     "filter": {
       "status": "狀態",
       "source": "來源",
-      "kind": "類型",
       "shopId": "商店 ID",
       "orderCode": "訂單編號（完全相符）",
       "from": "建立日期起（GMT+8）",

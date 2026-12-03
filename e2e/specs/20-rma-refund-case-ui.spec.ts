@@ -17,9 +17,8 @@ import { deliverOrder } from "../support/factory";
  *
  * Rules (sources: refund-case-money.ts, rma/refund-amount.ts, handover C2-1, TEST-GUIDE 8/9):
  *  - a case is created when the RMA reaches REFUND_PENDING (return accepted); MOCK orders never get one (09/08 use MOCK or cancel);
- *  - case amount_cents = the refund in TWD hundredths; is_partial = refund < order total;
- *  - display amount = floor((refundCents x fx + scale/2) / scale) at the order's LOCKED fx (half up, integer math); a refund of the
- *    whole total is the stored display_total exactly;
+ *  - MQ-02: only whole-order refunds; case amount_cents = the order total in TWD hundredths, is_partial = false;
+ *  - display amount of a whole refund is the stored display_total exactly;
  *  - the seller cannot mark a RMA case paid before the transfer proof exists; no wallet moves in any step (case money is off platform).
  * Oracle: BigInt from the raw orders / rma_requests / refund_cases rows. The UI text is compared with what the oracle says.
  */
@@ -45,14 +44,6 @@ async function deliveredOffPlatformOrder(region: string, cur: string, unitPrice:
   return { seller, buyer, order: await getOrder(buyer.api, order.id), totalC: toCents(row.total), row };
 }
 
-/** integer oracle: display cents of a refund at the locked fx (refund-case-money.displayCentsFor, written again from its doc comment) */
-function displayOfRefund(refundC: bigint, totalC: bigint, displayTotal: string, fx: string): bigint {
-  if (refundC === totalC) return toCents(displayTotal);
-  const [w, f = ""] = fx.split(".");
-  const scale = 10n ** BigInt(f.length);
-  return (refundC * (BigInt(w) * scale + BigInt(f || "0")) + scale / 2n) / scale;
-}
-
 async function caseOfRma(rmaId: string) {
   const [c] = await sql<any>(
     `SELECT id, status, source_type, amount_cents::text AS amount_cents, is_partial, display_currency, display_amount_cents::text AS display_amount_cents, fx_rate::text AS fx_rate, currency
@@ -75,13 +66,13 @@ async function sellerFilter(page: Page, L: Locale, status: string) {
 }
 const RESP = { timeout: 15_000 };
 
-test("VN (VND, UI vi): partial RMA refund, buyer + seller in the UI, case amounts = oracle, no wallet moves", async ({ browser }) => {
+test("VN (VND, UI vi): full RMA refund approved by the seller, buyer + seller in the UI, case amounts = oracle, no wallet moves", async ({ browser }) => {
   const L: Locale = "vi";
   const w = await deliveredOffPlatformOrder("VN", "VND", "3000.00"); // total 3005.00 TWD
   expect(w.totalC).toBe(300500n);
   const before = { buyer: await walletPrint(w.buyer), seller: await walletPrint(w.seller.user) };
-  const refundC = 100000n; // partial 1000.00 TWD
-  const expDisplay = displayOfRefund(refundC, w.totalC, w.row.display_total, w.row.fx_rate);
+  const refundC = w.totalC; // the whole order
+  const expDisplay = toCents(w.row.display_total);
 
   const b = await uiAs(browser, w.buyer, { lang: L, region: "vn" });
   const s = await uiAs(browser, w.seller.user, { lang: L, region: "vn" });
@@ -99,15 +90,13 @@ test("VN (VND, UI vi): partial RMA refund, buyer + seller in the UI, case amount
     expect((await getRma(w.buyer.api, rmaId)).status).toBe("REQUESTED");
     expect(await caseOfRma(rmaId)).toBeUndefined(); // no case yet: nothing is owed until the return is accepted
 
-    // 2. seller approves a partial refund in /seller/rma
+    // 2. seller approves in /seller/rma (no amount to type)
     await s.page.goto("/seller/rma");
     await clickIn(s.page, tr(L, "seller.rmaPage.approve"));
     const dlg = s.page.getByRole("dialog");
-    await dlg.getByLabel(tr(L, "admin.rmaPage.approveModal.amountLabel")).fill("1000");
-    // the dialog tells the seller what the refund is in the buyer's display currency (locked fx, half-up): same number as the oracle
-    await expect(dlg).toContainText(`${centsText(expDisplay)} VND`);
+    await expect(dlg.locator("input")).toHaveCount(0);
     const appr = s.page.waitForResponse((r) => r.url().endsWith(`/rma/${rmaId}/approve`) && r.request().method() === "POST", RESP);
-    await dlg.getByRole("button", { name: tr(L, "admin.rmaPage.approveModal.confirmPartial"), exact: true }).click();
+    await dlg.getByRole("button", { name: tr(L, "admin.rmaPage.approveModal.confirmFull"), exact: true }).click();
     expect((await appr).status()).toBe(200);
     const rma1 = await getRma(w.buyer.api, rmaId);
     expect(rma1.status).toBe("APPROVED");
@@ -130,7 +119,7 @@ test("VN (VND, UI vi): partial RMA refund, buyer + seller in the UI, case amount
     await expect.poll(async () => (await getRma(w.buyer.api, rmaId)).status).toBe("REFUND_PENDING");
 
     const c0 = await caseOfRma(rmaId);
-    expect(c0).toMatchObject({ status: "OPEN", source_type: "RMA", is_partial: true, currency: "TWD", display_currency: "VND" });
+    expect(c0).toMatchObject({ status: "OPEN", source_type: "RMA", is_partial: false, currency: "TWD", display_currency: "VND" });
     expect(c0.amount_cents).toBe(String(refundC));
     expect(c0.display_amount_cents).toBe(String(expDisplay));
     expect(c0.fx_rate).toBe(w.row.fx_rate);
@@ -142,7 +131,6 @@ test("VN (VND, UI vi): partial RMA refund, buyer + seller in the UI, case amount
     await expect(bCard).toContainText(`${centsText(refundC)} TWD`);
     await expect(bCard).toContainText(`${centsText(expDisplay)} VND`);
     await expect(bCard).toContainText(tr(L, "refundCases.status.OPEN"));
-    await expect(bCard).toContainText(tr(L, "refundCases.kind.partial"));
     await expect(bCard).toContainText(tr(L, "refundCases.source.RMA"));
     await s.page.goto("/seller/refunds");
     const sCard = s.page.locator("div.mq-card").filter({ hasText: w.order.code });
@@ -190,11 +178,11 @@ test("VN (VND, UI vi): partial RMA refund, buyer + seller in the UI, case amount
       await admin.dispose();
     }
 
-    // 8. money truth: partial refund leaves the order DELIVERED, no wallet moved (the transfer is off platform), amounts unchanged
+    // 8. money truth: the order is REFUNDED, no wallet moved (the transfer is off platform), amounts unchanged
     const fin = await caseOfRma(rmaId);
     expect(fin.amount_cents).toBe(String(refundC));
     expect(fin.display_amount_cents).toBe(String(expDisplay));
-    expect((await getOrder(w.buyer.api, w.order.id)).status).toBe("DELIVERED");
+    await expect.poll(async () => (await getOrder(w.buyer.api, w.order.id)).status).toBe("REFUNDED");
     expect(await walletPrint(w.buyer)).toBe(before.buyer);
     expect(await walletPrint(w.seller.user)).toBe(before.seller);
     b.health.assertClean("buyer pages");
@@ -220,12 +208,12 @@ test("TW (TWD, UI zh-TW): full RMA refund approved by ADMIN in the UI; case = or
     );
     const rmaId: string = (rma.rma ?? rma).id;
 
-    // admin approves in /admin/rma/[id] (no amount typed = the whole total)
+    // admin approves in /admin/rma/[id] (the whole total)
     await a.page.goto(`/admin/rma/${rmaId}`);
     const appr = a.page.waitForResponse((r) => r.url().includes(`/rma/${rmaId}/`) && r.request().method() === "POST", RESP);
     await a.page.getByRole("button", { name: tr(L, "admin.common.approve"), exact: true }).first().click();
     const dlg = a.page.getByRole("dialog");
-    await expect(dlg).toContainText("1505.00"); // the cap the dialog shows = the order total (oracle: 1500 + 5 shipping)
+    await expect(dlg.locator("input")).toHaveCount(0);
     await dlg.getByRole("button", { name: tr(L, "admin.rmaPage.approveModal.confirmFull"), exact: true }).click();
     expect((await appr).status()).toBeLessThan(300);
     await expect.poll(async () => (await getRma(w.buyer.api, rmaId)).status).toBe("APPROVED");
@@ -265,7 +253,6 @@ test("TW (TWD, UI zh-TW): full RMA refund approved by ADMIN in the UI; case = or
     await a.page.goto(`/admin/refund-cases/${c0.id}`);
     await expect(a.page.getByText(`${centsText(w.totalC)} TWD`).first()).toBeVisible();
     await expect(a.page.getByText(tr(L, "refundCases.status.CLOSED")).first()).toBeVisible();
-    await expect(a.page.getByText(tr(L, "refundCases.kind.full")).first()).toBeVisible();
     expect(await walletPrint(w.buyer)).toBe(before.buyer);
     expect(await walletPrint(w.seller.user)).toBe(before.seller);
     for (const [n, h] of [["buyer", b.health], ["seller", s.health], ["admin", a.health]] as const) h.assertClean(`${n} pages`);

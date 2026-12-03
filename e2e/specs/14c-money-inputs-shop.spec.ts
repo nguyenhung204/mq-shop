@@ -1,111 +1,12 @@
 import { test, expect, type Page } from "@playwright/test";
-import { createUser, createSellerWithSku, placeOrder, deliverOrder, openRma, decimalToCents } from "../support/factory";
-import { getRma } from "../support/ui";
+import { createUser, createSellerWithSku } from "../support/factory";
 import { ok } from "../support/api";
 import { LOCALES, pageIn, watchRequests, saveResults, row, tr, type Locale, type ResultRow } from "../support/money-inputs";
 
 /**
- * FLOW 14 - money inputs, SHOP cells (RMA refund, seller promotions, SKU price, price filter, stock/quantity). Wallet cells: 14-money-inputs.spec.ts.
- *
- * RMA REFUND AMOUNT (seller /seller/rma -> Approve dialog). Validator: lib/rma/refund-amount.ts (ASCII only, NOT locale aware).
- *  Order total 1005.00 (1000 unit + 5 shipping) => cap 1005.00. Messages: admin.rmaPage.approveModal.errors.{invalid,zero,exceeds}.
- *  valid:   100, 100.5, 100.50, "  250.75  " (trimmed), "100<NBSP>" (trim removes NBSP), "1005" (== cap, full refund), blank (= refund everything left)
- *  zero:    0, 0.00                                 -> errors.zero
- *  exceeds: 1005.01, 1000001, 999999999999.99       -> errors.exceeds
- *  invalid: -5, -0, +5, 1e3, abc, 12abc, .5, 5., 100.555, 0.001, 1 000, NT$100, $50, 100d, NaN, Infinity, fullwidth digits, zero-width space,
- *           13 digits, 1,234.50 (en) and 1.234,50 / 100,5 (vi)  -> errors.invalid
- *  CLASSIFICATION: the audit says RMA "kept the standard" and lists it as locale-formatted in TEST-GUIDE 8.1. In reality it only takes plain ASCII
- *  (1,234.50 / 1.234,50 / fullwidth / 100,5 are refused with the generic "enter 250 or 250.50" message). Different from the document but SAFE
- *  (refused, never mis-read): recorded as "khac tai lieu, an toan", not a bug.
+ * FLOW 14 - money inputs, SHOP cells (seller promotions, SKU price, price filter, stock/quantity). Wallet cells: 14-money-inputs.spec.ts.
  */
 test.describe.configure({ timeout: 240_000 });
-
-const approveUrl = /\/rma\/[^/]+\/approve$/;
-
-type RmaVerdict = { kind: "ok"; canonical: string | null } | { kind: "invalid" | "zero" | "exceeds" };
-const CAP = 100500n;
-function rmaVerdict(raw: string): RmaVerdict {
-  const t = raw.trim();
-  if (t === "") return { kind: "ok", canonical: null };
-  const m = /^(\d{1,12})(?:\.(\d{1,2}))?$/.exec(t);
-  if (!m) return { kind: "invalid" };
-  const cents = BigInt(m[1] + (m[2] ?? "").padEnd(2, "0"));
-  if (cents === 0n) return { kind: "zero" };
-  if (cents > CAP) return { kind: "exceeds" };
-  return { kind: "ok", canonical: `${m[1].replace(/^0+(?=\d)/, "") || "0"}.${(m[2] ?? "").padEnd(2, "0")}` };
-}
-
-/** [typed value, label]. The vi-only separators are included for every language (the validator ignores the language). */
-const RMA_VALUES: Array<[string, string]> = [
-  ["100", "100"], ["100.5", "100.5"], ["100.50", "100.50"], ["  250.75  ", "padded"], ["100 ", "NBSP"], ["1005", "cap"],
-  ["0", "0"], ["0.00", "0.00"], ["-5", "-5"], ["-0", "-0"], ["+5", "+5"], ["1e3", "1e3"], ["abc", "abc"], ["12abc", "12abc"], [".5", ".5"],
-  ["5.", "5."], ["100.555", "100.555"], ["0.001", "0.001"], ["1 000", "space inside"], ["NT$100", "NT$100"], ["$50", "$50"], ["100đ", "100d"],
-  ["NaN", "NaN"], ["Infinity", "Infinity"], ["１２３．４５", "fullwidth"], ["1​00", "zero-width"], ["1000000000000", "13 digits"],
-  ["1,234.50", "1,234.50 (en format)"], ["1.234,50", "1.234,50 (vi format)"], ["100,5", "100,5 (vi decimal)"],
-  ["1005.01", "cap+0.01"], ["1000001", "1000001"], ["999999999999.99", "max"],
-];
-
-async function openDialog(page: Page, locale: Locale) {
-  await page.goto("/seller/rma");
-  await page.getByRole("button", { name: tr(locale, "seller.rmaPage.approve"), exact: true }).first().click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText(tr(locale, "admin.rmaPage.approveModal.totalHint", { amount: "1005.00" }))).toBeVisible();
-  return dialog;
-}
-
-for (const locale of LOCALES) {
-  test(`RMA refund amount [${locale}]: rejected values show the exact message, keep the text and never call the API`, async ({ browser }) => {
-    const seller = await createSellerWithSku({ unitPrice: "1000.00", prefix: "rma-bad" });
-    const buyer = await createUser({ prefix: "rma-buyer" });
-    const order = await placeOrder(buyer, seller);
-    await deliverOrder(seller, order.id);
-    const rma = await openRma(buyer, order.id);
-    const { page, context } = await pageIn(browser, seller.user, locale);
-    const reqs = watchRequests(page, "POST", approveUrl);
-    const dialog = await openDialog(page, locale);
-    const input = dialog.getByLabel(tr(locale, "admin.rmaPage.approveModal.amountLabel"));
-    const submit = dialog.getByRole("button", { name: new RegExp(`${tr(locale, "admin.rmaPage.approveModal.confirmPartial")}|${tr(locale, "admin.rmaPage.approveModal.confirmFull")}`) });
-    const rows: ResultRow[] = [];
-    for (const [raw, label] of RMA_VALUES) {
-      const v = rmaVerdict(raw);
-      if (v.kind === "ok") continue;
-      await input.fill(raw);
-      const n0 = reqs.count();
-      await submit.click();
-      let msg = "(no message)";
-      try { await dialog.getByRole("alert").first().waitFor({ state: "visible", timeout: 3000 }); msg = (await dialog.getByRole("alert").first().innerText()).trim(); } catch { /* none */ }
-      const kept = (await input.inputValue()) === raw;
-      row(rows, label, raw, `${tr(locale, `admin.rmaPage.approveModal.errors.${v.kind}`)} | kept=true | req=0`, `${msg} | kept=${kept} | req=${reqs.count() - n0}`, v.kind);
-    }
-    saveResults("rma/invalid", locale, rows);
-    await context.close();
-    expect((await getRma(seller.user.api, rma.id)).status).toBe("REQUESTED");
-  });
-
-  test(`RMA refund amount [${locale}]: accepted values are sent as 2-decimal strings and stored in cents`, async ({ browser }) => {
-    const seller = await createSellerWithSku({ unitPrice: "1000.00", prefix: "rma-ok" });
-    const buyer = await createUser({ prefix: "rma-buyer" });
-    const { page, context } = await pageIn(browser, seller.user, locale);
-    const rows: ResultRow[] = [];
-    for (const [raw, label] of RMA_VALUES.filter(([r]) => { const v = rmaVerdict(r); return v.kind === "ok" && v.canonical !== null; })) {
-      const v = rmaVerdict(raw) as Extract<RmaVerdict, { kind: "ok" }>;
-      const order = await placeOrder(buyer, seller);
-      await deliverOrder(seller, order.id);
-      const rma = await openRma(buyer, order.id);
-      const dialog = await openDialog(page, locale);
-      await dialog.getByLabel(tr(locale, "admin.rmaPage.approveModal.amountLabel")).fill(raw);
-      const resp = page.waitForResponse((r) => approveUrl.test(r.url()) && r.request().method() === "POST");
-      await dialog.getByRole("button", { name: new RegExp(`${tr(locale, "admin.rmaPage.approveModal.confirmPartial")}|${tr(locale, "admin.rmaPage.approveModal.confirmFull")}`) }).click();
-      const r = await resp;
-      const body = JSON.parse(r.request().postData() ?? "{}");
-      const stored = await getRma(seller.user.api, rma.id);
-      row(rows, label, raw, `status=200 sent=${v.canonical} stored=${decimalToCents(v.canonical!)} status=APPROVED`, `status=${r.status()} sent=${body.refundAmount} stored=${decimalToCents(stored.refundAmount)} status=${stored.status}`);
-    }
-    saveResults("rma/valid", locale, rows);
-    await context.close();
-    void ok;
-  });
-}
 
 // ---------------------------------------------------------------------------------------------------------------------
 // SELLER PROMOTIONS (discount % / fixed amount / budget). Errors appear in ONE banner (.mq-alert-error) at the top of the form, not under the field.

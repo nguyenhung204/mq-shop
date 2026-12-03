@@ -468,7 +468,7 @@ test.describe("F. cross-account isolation", () => {
     await deliverOrder(sellerA, orderA.id);
     const rmaA = await openRma(buyerA, orderA.id);
     // an RMA refund approval opens the C2 refund case (tracked off-platform); may stay null when the flow needs more steps
-    await ok(await sellerA.user.api.post(`rma/${rmaA.id}/approve`, { refundAmount: "10.00" }));
+    await ok(await sellerA.user.api.post(`rma/${rmaA.id}/approve`, {}));
     await ok(await buyerA.api.post(`rma/${rmaA.id}/return-shipped`, { trackingCode: "TRK-PERM-1", carrier: "E2E" }));
     await ok(await sellerA.user.api.post(`rma/${rmaA.id}/return-received`, {}));
     await ok(await sellerA.user.api.post(`rma/${rmaA.id}/accept-return`, {})); // REFUND_PENDING: the tracking case opens here

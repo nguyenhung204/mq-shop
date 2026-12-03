@@ -69,14 +69,6 @@ function RefundCasesInner() {
               </select>
             </label>
             <label className="space-y-1">
-              <span className="text-xs text-mq-text-muted">{t("refundCases.filter.kind")}</span>
-              <select className="mq-input" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as AdminFilterState["kind"] })}>
-                <option value="">{t("admin.common.all")}</option>
-                <option value="partial">{t("refundCases.kind.partial")}</option>
-                <option value="full">{t("refundCases.kind.full")}</option>
-              </select>
-            </label>
-            <label className="space-y-1">
               <span className="text-xs text-mq-text-muted">{t("refundCases.filter.shopId")}</span>
               <input className="mq-input" value={draft.shopId} autoComplete="off" onChange={(e) => setDraft({ ...draft, shopId: e.target.value })} />
             </label>

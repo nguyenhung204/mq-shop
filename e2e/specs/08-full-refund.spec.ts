@@ -1,0 +1,120 @@
+import { test, expect, type Page } from "@playwright/test";
+import { apiAs, ok } from "../support/api";
+import {
+  adjustWallet, clawedBackCents, commissionRowsOfOrder, completeRmaAfterApproval, createCreditedReferralOrder,
+  createSellerWithSku, decimalToCents, getOrder, openRma, walletOf, type ReferralSetup,
+} from "../support/factory";
+import { runReversalSweep } from "../support/backend-ctl";
+import { getRma, uiPageFor } from "../support/ui";
+
+/**
+ * MQ-02: only a whole order can be refunded. A refund takes back 100% of the commission credited for the order.
+ * The referral commission needs a subtotal >= 2000 TWD, so the order is 100000 (+5 shipping); the referrer earns 310.00 points
+ * (see factory.createCreditedReferralOrder).
+ */
+test.describe.configure({ timeout: 180_000 });
+
+const cents = (v: string | number) => decimalToCents(String(v));
+const approveUrl = (rmaId: string) => new RegExp(`/rma/${rmaId}/approve$`);
+
+/** Poll until the commission service has debited exactly `expected` hundredths for the order. */
+async function expectClawed(orderId: string, expected: bigint) {
+  await expect.poll(() => clawedBackCents(orderId), { message: "points clawed back", timeout: 15_000 }).toBe(expected);
+}
+
+async function setup(): Promise<ReferralSetup & { total: bigint }> {
+  const s = await createCreditedReferralOrder();
+  return { ...s, total: cents(s.order.total) };
+}
+
+test("buyer opens RMA in the UI; the seller dialog has no amount field; the full refund claws back all commission", async ({ browser }) => {
+  const s = await setup();
+  expect(s.creditedCents).toBe(31000n); // 310.00 points
+  const orderId = s.order.id;
+
+  const buyerUi = await uiPageFor(browser, s.buyer);
+  await buyerUi.page.goto(`/orders/${orderId}/rma`);
+  await buyerUi.page.getByPlaceholder("Reason").fill("Item not as described (e2e)");
+  await buyerUi.page.getByPlaceholder("Bank name").fill("E2E Bank");
+  await buyerUi.page.getByPlaceholder("Account number").fill("99999999");
+  await buyerUi.page.getByPlaceholder("Account name").fill("E2E Buyer");
+  const created = buyerUi.page.waitForResponse((r) => r.url().endsWith(`/orders/${orderId}/rma`) && r.request().method() === "POST");
+  await buyerUi.page.getByRole("button", { name: "Submit RMA" }).click();
+  const createdBody = (await (await created).json()).data;
+  const rmaId: string = createdBody.id ?? createdBody.rma.id;
+  await buyerUi.context.close();
+
+  const sellerUi = await uiPageFor(browser, s.referrer.user);
+  await sellerUi.page.goto("/seller/rma");
+  await sellerUi.page.getByRole("button", { name: "Approve", exact: true }).first().click();
+  const dialog = sellerUi.page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator("input")).toHaveCount(0);
+  const resp = sellerUi.page.waitForResponse((r) => approveUrl(rmaId).test(r.url()) && r.request().method() === "POST");
+  await dialog.getByRole("button", { name: "Approve full refund", exact: true }).click();
+  const r = await resp;
+  expect(r.status()).toBe(200);
+  expect(JSON.parse(r.request().postData() ?? "{}").refundAmount).toBeUndefined();
+  const rma = await getRma(s.referrer.user.api, rmaId);
+  expect(rma.status).toBe("APPROVED");
+  expect(cents(rma.refundAmount)).toBe(s.total);
+  await sellerUi.context.close();
+
+  await completeRmaAfterApproval(s.buyer, s.referrer.user.api, rmaId);
+  await expectClawed(orderId, s.creditedCents);
+  await expect.poll(async () => (await getOrder(s.buyer.api, orderId)).status).toBe("REFUNDED");
+  expect((await walletOf(s.referrer.user)).availableCents).toBe(0n);
+  const referral = (await commissionRowsOfOrder(orderId)).find((x) => x.type === "REFERRAL")!;
+  expect(referral.status).toBe("VOID");
+});
+
+test("an amount below the order total is refused for seller and staff (RMA_PARTIAL_REFUND_NOT_ALLOWED); another shop is 403", async () => {
+  const s = await setup();
+  const rma = await openRma(s.buyer, s.order.id);
+  const callers = [s.referrer.user.api, await apiAs("SUPER_ADMIN"), await apiAs("ADMIN"), await apiAs("CS"), await apiAs("WAREHOUSE")];
+  for (const api of callers) {
+    const bad = await api.post(`rma/${rma.id}/approve`, { refundAmount: "100.00" });
+    expect(bad.status()).toBe(400);
+    expect(await bad.text()).toContain("RMA_PARTIAL_REFUND_NOT_ALLOWED");
+  }
+  const other = await createSellerWithSku({ prefix: "other" });
+  for (const body of [{ refundAmount: "100.00" }, {}]) {
+    expect((await other.user.api.post(`rma/${rma.id}/approve`, body)).status(), JSON.stringify(body)).toBe(403);
+  }
+  expect((await getRma(s.buyer.api, rma.id)).status).toBe("REQUESTED");
+  expect(await clawedBackCents(s.order.id)).toBe(0n);
+  await ok(await callers[3].post(`rma/${rma.id}/approve`, {})); // CS may approve the whole order
+  expect(cents((await getRma(s.buyer.api, rma.id)).refundAmount)).toBe(s.total);
+});
+
+test("referrer wallet short of points: wallet never negative, shortfall recorded, collected by the retry sweep once points exist", async () => {
+  const s = await setup();
+  await adjustWallet(s.referrer.user.id, "-300.00", "e2e: leave 10.00 of 310.00 points"); // admin debit
+  expect((await walletOf(s.referrer.user)).availableCents).toBe(1000n);
+
+  const rma = await openRma(s.buyer, s.order.id);
+  await ok(await s.referrer.user.api.post(`rma/${rma.id}/approve`, {}));
+  await completeRmaAfterApproval(s.buyer, s.referrer.user.api, rma.id);
+  const expected = s.creditedCents; // 31000 > 1000 available
+
+  // refund itself completed; the clawback is parked (whole step), nothing debited, wallet untouched and >= 0
+  await expect.poll(async () => {
+    const row = (await commissionRowsOfOrder(s.order.id)).find((r) => r.type === "REFERRAL")!;
+    return row.meta?.reversalPending === true;
+  }, { message: "shortfall recorded on the ledger row", timeout: 15_000 }).toBe(true);
+  const parked = (await commissionRowsOfOrder(s.order.id)).find((r) => r.type === "REFERRAL")!;
+  expect(parked.meta.reversalPendingReason).toBe("insufficient_available_balance");
+  expect(await clawedBackCents(s.order.id)).toBe(0n);
+  expect((await walletOf(s.referrer.user)).availableCents).toBe(1000n);
+  expect((await getOrder(s.buyer.api, s.order.id)).status).toBe("REFUNDED");
+
+  // points arrive; the sweep (hourly cron '17 * * * *', run once through the backend DI container) collects the shortfall
+  await adjustWallet(s.referrer.user.id, "500.00", "e2e: top-up");
+  await runReversalSweep();
+  await expectClawed(s.order.id, expected);
+  const after = (await walletOf(s.referrer.user)).availableCents;
+  expect(after).toBe(1000n + 50000n - expected);
+  expect(after).toBeGreaterThanOrEqual(0n);
+  const row = (await commissionRowsOfOrder(s.order.id)).find((r) => r.type === "REFERRAL")!;
+  expect(row.meta.reversalPending).toBeFalsy();
+});

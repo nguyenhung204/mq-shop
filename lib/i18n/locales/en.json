@@ -1690,21 +1690,9 @@
       "forceCloseGoodsReturned": "Close (goods returned to buyer)",
       "approveModal": {
         "title": "Approve refund",
-        "desc": "Approving records the refund owed to the buyer. You can refund less than the full remaining amount.",
-        "amountLabel": "Refund amount (TWD, optional)",
-        "totalHint": "Leave empty to refund everything that is left. At most {amount} (order total; earlier partial refunds are checked when you confirm).",
-        "remainingHint": "Leave empty to refund everything that is left. At most {amount} is still refundable on this order.",
-        "loadingTotal": "Loading the order total…",
-        "fullNote": "Full refund: the whole remaining amount is refunded and the order is marked refunded.",
-        "partialNote": "Partial refund of {amount}: the order stays delivered, and the commission paid on it is reduced in proportion to the refunded amount.",
-        "confirmFull": "Approve full refund",
-        "confirmPartial": "Approve partial refund",
-        "errors": {
-          "invalid": "Enter an amount like 250 or 250.50 (at most 2 decimals).",
-          "zero": "The refund must be greater than 0.",
-          "exceeds": "The refund is more than what is left to refund on this order."
-        },
-        "displayEquivalent": "About {amount} in the buyer's display currency (the refund itself is recorded in TWD)."
+        "desc": "Approving records the refund owed to the buyer. Only the whole order can be refunded.",
+        "fullNote": "Full refund: the order is marked refunded, all commission credited for it is taken back, and it no longer counts towards dividend sales.",
+        "confirmFull": "Approve full refund"
       }
     },
     "financePage": {
@@ -3415,7 +3403,8 @@
     "dividendQuarterLocked": "This quarter is locked and can no longer be edited.",
     "dividendSlotCapExceeded": "The slot cap would be exceeded.",
     "dividendSlotInsufficient": "The source account does not hold enough slots.",
-    "rmaRefundAmountInvalid": "The refund amount is not valid (it must be greater than 0 and not exceed the remaining refundable amount).",
+    "rmaRefundAmountInvalid": "There is nothing left to refund on this order.",
+    "rmaPartialRefundNotAllowed": "Only the whole order can be refunded, not part of it.",
     "orderPaidAtInvalid": "The payment date is not valid.",
     "regionInvalid": "This region is not available."
   },
@@ -3876,10 +3865,6 @@
       "BUYER_CONFIRMED": "Confirmed by the buyer",
       "CLOSED": "Closed"
     },
-    "kind": {
-      "partial": "Partial refund",
-      "full": "Full refund"
-    },
     "source": {
       "CANCEL": "Cancelled order",
       "RMA": "Return request"
@@ -3946,7 +3931,6 @@
     "filter": {
       "status": "Status",
       "source": "Source",
-      "kind": "Type",
       "shopId": "Shop ID",
       "orderCode": "Order code (exact)",
       "from": "Opened from (GMT+8)",
