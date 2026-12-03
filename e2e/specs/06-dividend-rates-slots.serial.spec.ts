@@ -169,6 +169,19 @@ test.describe("06 dividend slots (current quarter)", () => {
       await page.getByRole("button", { name: "Save slots" }).click();
       expect((await lowered).status()).toBe(201);
       expect((await heldBy(capped)).slots).toBe(40);
+      // UI: an expiry inside the quarter is stopped by the form, with the reason and the quarter end; nothing is sent
+      let posts = 0;
+      const countPost = (r: { url(): string; method(): string }) => { if (r.url().endsWith("/admin/dividend/slots") && r.method() === "POST") posts += 1; };
+      page.on("request", countPost);
+      await page.getByLabel("Slots (total)").fill("50");
+      await page.getByLabel("Expires at (optional, Taipei time)").fill(`${q.slice(0, 4)}-${String(Number(q.slice(5)) * 3).padStart(2, "0")}-15T00:00`);
+      await page.locator("form").filter({ hasText: "Save slots" }).getByLabel("Reason").fill("UI early expiry");
+      await page.getByRole("button", { name: "Save slots" }).click();
+      await expect(page.getByRole("alert").filter({ hasText: `Quarter ${q} ends at` })).toContainText("The expiry must be after that moment");
+      expect(posts).toBe(0);
+      page.off("request", countPost);
+      expect((await heldBy(capped)).slots).toBe(40);
+      await page.getByLabel("Expires at (optional, Taipei time)").fill("");
 
       // ---- raised from 1 to 3 inside the (open) quarter: the end-of-quarter number (3) is what counts
       await ok(await set(riser, 1));

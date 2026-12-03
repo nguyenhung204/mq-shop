@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SlotHolding } from "@/lib/api/dividend";
-import { quarterStartIso, validateSetSlots, validateTransfer, type SlotsContext } from "./slots-form";
+import { quarterEndIso, quarterStartIso, validateSetSlots, validateTransfer, type SlotsContext } from "./slots-form";
 
 const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
@@ -33,8 +33,8 @@ describe("validateSetSlots", () => {
     });
   });
   it("converts the expiry from Taipei wall clock to ISO", () => {
-    const r = validateSetSlots({ ...base, expiresAtLocal: "2027-01-01T00:00" }, ctx());
-    expect(r.ok && r.body.expiresAt).toBe("2026-12-31T16:00:00.000Z");
+    const r = validateSetSlots({ ...base, expiresAtLocal: "2027-01-01T00:01" }, ctx());
+    expect(r.ok && r.body.expiresAt).toBe("2026-12-31T16:01:00.000Z");
     expect(codes(validateSetSlots({ ...base, expiresAtLocal: "garbage" }, ctx()))).toEqual(["expiresAt:invalid"]);
   });
   it("UI3: a locked quarter can never validate", () => {
@@ -53,11 +53,11 @@ describe("validateSetSlots", () => {
   });
   it("flags no-change like the server, but a new expiry is a change", () => {
     expect(codes(validateSetSlots({ ...base, slots: "5" }, ctx()))).toEqual(["slots:unchanged"]);
-    expect(validateSetSlots({ ...base, slots: "5", expiresAtLocal: "2027-01-01T00:00" }, ctx()).ok).toBe(true);
+    expect(validateSetSlots({ ...base, slots: "5", expiresAtLocal: "2027-01-01T00:01" }, ctx()).ok).toBe(true);
     expect(codes(validateSetSlots({ ...base, slots: "0", userId: B }, ctx()))).toEqual(["slots:unchanged"]);
   });
   it("an expiry makes no sense with 0 slots", () => {
-    expect(codes(validateSetSlots({ ...base, slots: "0", expiresAtLocal: "2027-01-01T00:00" }, ctx()))).toContain("expiresAt:withZero");
+    expect(codes(validateSetSlots({ ...base, slots: "0", expiresAtLocal: "2027-01-01T00:01" }, ctx()))).toContain("expiresAt:withZero");
   });
   it("requires a real user id and a reason", () => {
     expect(codes(validateSetSlots({ ...base, userId: "" }, ctx()))).toEqual(["userId:required"]);
@@ -135,17 +135,20 @@ describe("expiry rules mirrored from the server", () => {
       expect(codes(validateSetSlots({ ...base, expiresAtLocal: bad }, ctx())), bad).toEqual(["expiresAt:invalid"]);
     }
   });
-  it("must be after the start of the quarter (Taipei midnight, exclusive)", () => {
-    expect(codes(validateSetSlots({ ...base, expiresAtLocal: "2026-10-01T00:00" }, ctx()))).toEqual(["expiresAt:beforeQuarter"]);
-    expect(codes(validateSetSlots({ ...base, expiresAtLocal: "2026-09-30T23:59" }, ctx()))).toEqual(["expiresAt:beforeQuarter"]);
-    expect(validateSetSlots({ ...base, expiresAtLocal: "2026-10-01T00:01" }, ctx()).ok).toBe(true);
+  it("must be after the END of the quarter (Taipei midnight, exclusive)", () => {
+    for (const bad of ["2026-09-30T23:59", "2026-11-29T00:00", "2026-12-31T23:59", "2027-01-01T00:00"]) {
+      expect(codes(validateSetSlots({ ...base, expiresAtLocal: bad }, ctx())), bad).toEqual(["expiresAt:beforeQuarterEnd"]);
+    }
+    expect(validateSetSlots({ ...base, expiresAtLocal: "2027-01-01T00:01" }, ctx()).ok).toBe(true);
   });
-  it("an expiry already in the past is not refused (the server does not refuse it either)", () => {
-    const r = validateSetSlots({ ...base, expiresAtLocal: "2026-10-02T00:00" }, ctx({ now: new Date("2026-12-01T00:00:00Z") }));
+  it("an expiry already in the past is not refused when it is after the end of the selected quarter", () => {
+    const r = validateSetSlots({ ...base, expiresAtLocal: "2026-07-02T00:00" }, ctx({ quarter: "2026Q2", holdings: [], now: new Date("2026-12-01T00:00:00Z") }));
     expect(r.ok).toBe(true);
   });
   it("quarterStartIso is Taipei midnight of the first day", () => {
     expect(quarterStartIso("2026Q4")).toBe("2026-09-30T16:00:00.000Z");
     expect(quarterStartIso("2026Q1")).toBe("2025-12-31T16:00:00.000Z");
+    expect(quarterEndIso("2026Q4")).toBe("2026-12-31T16:00:00.000Z");
+    expect(quarterEndIso("2026Q1")).toBe("2026-03-31T16:00:00.000Z");
   });
 });

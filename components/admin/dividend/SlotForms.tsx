@@ -5,7 +5,10 @@ import { AccountPicker } from "@/components/admin/dividend/AccountPicker";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { REASON_MAX } from "@/lib/admin/reason";
 import type { SetSlotsBody, SlotHolding, TransferSlotsBody } from "@/lib/api/dividend";
+import { formatDateTimeGmt8 } from "@/lib/i18n/gmt8-calendar";
+import { toIntlLocale } from "@/lib/i18n/locale-format";
 import {
+  quarterEndIso,
   validateSetSlots,
   validateTransfer,
   type SlotsContext,
@@ -34,13 +37,17 @@ function a11y(errors: SlotsFormError[], errId: string, ...fields: string[]) {
   return { "aria-invalid": bad || undefined, "aria-describedby": bad ? errId : undefined } as const;
 }
 
-function ErrorList({ errors, id }: { errors: SlotsFormError[]; id: string }) {
-  const { t } = useLanguage();
+function ErrorList({ errors, id, quarter }: { errors: SlotsFormError[]; id: string; quarter: string }) {
+  const { t, locale } = useLanguage();
   if (errors.length === 0) return null;
   return (
     <ul id={id} className="mq-admin-modal-error" role="alert">
       {errors.map((e) => (
-        <li key={`${e.field}-${e.code}`}>{t(errorKey(e))}</li>
+        <li key={`${e.field}-${e.code}`}>
+          {e.code === "beforeQuarterEnd"
+            ? t(errorKey(e), { quarter, date: formatDateTimeGmt8(quarterEndIso(quarter), toIntlLocale(locale)) })
+            : t(errorKey(e))}
+        </li>
       ))}
     </ul>
   );
@@ -139,7 +146,7 @@ export function SetSlotsForm({
         </label>
         <textarea id={reasonId} className="mq-input mq-admin-modal-textarea" rows={2} maxLength={REASON_MAX} value={reason} disabled={locked || busy} {...a11y(errors, errId, "reason")} placeholder={`3–${REASON_MAX}`} onChange={(e) => setReason(e.target.value.slice(0, REASON_MAX))} />
       </div>
-      <ErrorList errors={errors} id={errId} />
+      <ErrorList errors={errors} id={errId} quarter={quarter} />
       <button type="submit" className="mq-btn mq-btn-primary" disabled={locked || busy}>
         {busy ? t("admin.common.working") : t("admin.dividend.slots.setSubmit")}
       </button>
@@ -211,7 +218,7 @@ export function TransferSlotsForm({
         </label>
         <textarea id={reasonId} className="mq-input mq-admin-modal-textarea" rows={2} maxLength={REASON_MAX} value={reason} disabled={locked || busy} {...a11y(errors, errId, "reason")} placeholder={`3–${REASON_MAX}`} onChange={(e) => setReason(e.target.value.slice(0, REASON_MAX))} />
       </div>
-      <ErrorList errors={errors} id={errId} />
+      <ErrorList errors={errors} id={errId} quarter={quarter} />
       <button type="submit" className="mq-btn mq-btn-primary" disabled={locked || busy}>
         {busy ? t("admin.common.working") : t("admin.dividend.slots.transferSubmit")}
       </button>

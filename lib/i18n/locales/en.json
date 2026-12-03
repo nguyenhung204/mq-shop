@@ -2350,7 +2350,7 @@
           "expiresAt": {
             "invalid": "The expiry is not a valid date and time.",
             "withZero": "An expiry makes no sense with 0 slots.",
-            "beforeQuarter": "The expiry must be after the start of the quarter the change applies from."
+            "beforeQuarterEnd": "Quarter {quarter} ends at {date} (Taipei time). The expiry must be after that moment, or leave it empty for no expiry."
           }
         }
       },

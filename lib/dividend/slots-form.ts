@@ -1,7 +1,7 @@
 import { validateReason, type ReasonError } from "@/lib/admin/reason";
 import type { SetSlotsBody, SlotHolding, TransferSlotsBody } from "@/lib/api/dividend";
 import { gmt8DateTimeLocalToIso, gmt8DayStartIso } from "@/lib/i18n/gmt8-calendar";
-import { currentQuarter, isQuarterLabel } from "./dates";
+import { currentQuarter, isQuarterLabel, shiftQuarter } from "./dates";
 
 export const MAX_SLOTS = 1_000_000;
 
@@ -21,7 +21,7 @@ export type SlotsFormError =
   | { field: "userId" | "fromUserId" | "toUserId"; code: "required" | "invalid" }
   | { field: "toUserId"; code: "same" | "expiryMismatch" }
   | { field: "slots"; code: "required" | "notInteger" | "tooLow" | "tooHigh" | "unchanged" | "insufficient" }
-  | { field: "expiresAt"; code: "invalid" | "withZero" | "beforeQuarter" }
+  | { field: "expiresAt"; code: "invalid" | "withZero" | "beforeQuarterEnd" }
   | { field: "reason"; code: ReasonError };
 
 type Result<B> = { ok: true; body: B } | { ok: false; errors: SlotsFormError[] };
@@ -56,6 +56,11 @@ export function quarterStartIso(quarter: string): string {
   return gmt8DayStartIso(`${y}-${String(startMonth).padStart(2, "0")}-01`);
 }
 
+/** The instant a quarter ends = first instant of the next one. */
+export function quarterEndIso(quarter: string): string {
+  return quarterStartIso(shiftQuarter(quarter, 1)!);
+}
+
 export type SetSlotsInput = { userId: string; slots: string; expiresAtLocal: string; reason: string };
 
 /** Mirror of POST /admin/dividend/slots (absolute slots, optional expiry, reason, quarter not locked / not in the future). */
@@ -71,10 +76,10 @@ export function validateSetSlots(input: SetSlotsInput, ctx: SlotsContext): Resul
   if (input.expiresAtLocal.trim() !== "") {
     const iso = gmt8DateTimeLocalToIso(input.expiresAtLocal.trim());
     if (!iso) errors.push({ field: "expiresAt", code: "invalid" });
-    else if (isQuarterLabel(ctx.quarter) && Date.parse(iso) <= Date.parse(quarterStartIso(ctx.quarter))) {
-      // Server rule: the expiry must be after the start of the quarter the change applies from.
-      // (The server does not refuse an expiry already in the past, so neither do we.)
-      errors.push({ field: "expiresAt", code: "beforeQuarter" });
+    else if (isQuarterLabel(ctx.quarter) && Date.parse(iso) <= Date.parse(quarterEndIso(ctx.quarter))) {
+      // Server rule: the expiry must be after the END of the quarter the change applies from (slots that expire earlier count 0
+      // at quarter end). The server does not refuse an expiry already in the past, so neither do we.
+      errors.push({ field: "expiresAt", code: "beforeQuarterEnd" });
     } else expiresAt = iso;
   }
 

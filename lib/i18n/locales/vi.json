@@ -2350,7 +2350,7 @@
           "expiresAt": {
             "invalid": "Thời điểm hết hạn không hợp lệ.",
             "withZero": "Không thể đặt hạn khi số suất là 0.",
-            "beforeQuarter": "Thời điểm hết hạn phải sau thời điểm bắt đầu của quý áp dụng."
+            "beforeQuarterEnd": "Quý {quarter} kết thúc lúc {date} (giờ Đài Bắc). Hạn dùng phải sau thời điểm đó, hoặc để trống nếu suất không có hạn."
           }
         }
       },

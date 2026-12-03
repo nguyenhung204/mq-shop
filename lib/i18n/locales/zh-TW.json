@@ -2350,7 +2350,7 @@
           "expiresAt": {
             "invalid": "到期時間無效。",
             "withZero": "名額為 0 時不能設定到期日。",
-            "beforeQuarter": "到期時間必須晚於變更適用季度的開始時間。"
+            "beforeQuarterEnd": "{quarter} 於 {date}（台北時間）結束。到期時間必須晚於該時間，或留空表示不設到期。"
           }
         }
       },
