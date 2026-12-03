@@ -722,6 +722,10 @@ function CommissionReportInner() {
               <StatCard label={tr("globalPoolPerTier")} value={formatMoney(data.globalPoolPerTier ?? "0")} />
               <StatCard label={tr("grandTotalPayout")} value={formatMoney(data.grandTotalPayout ?? "0")} accent />
               <StatCard label={tr("companyKeptTotal")} value={formatMoney(data.kpi?.companyKeptTotal ?? "0")} />
+              <StatCard
+                label={tr("roundingDifference")}
+                value={`${formatMoney(data.roundingDifference?.twd ?? "0")} + ${data.roundingDifference?.points ?? "0.00"} PTS`}
+              />
               {data.globalFxAsOf ? (
                 <StatCard
                   label={tr("globalFxAsOf")}

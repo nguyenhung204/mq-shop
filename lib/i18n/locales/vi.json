@@ -2044,6 +2044,7 @@
         "totalEntries": "Tổng bản ghi hoa hồng",
         "totalRecipients": "Tổng người nhận",
         "companyKeptTotal": "Công ty giữ lại",
+        "roundingDifference": "Khoản thu từ tính toán chênh lệch",
         "failedEntries": "Bản ghi lỗi",
         "batchStatus": "Trạng thái batch",
         "generatedAt": "Thời điểm tạo",

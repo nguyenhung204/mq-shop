@@ -15,7 +15,7 @@ import {
  *
  * Expected values come from an independent BigInt oracle (no product import), cents everywhere:
  *   G = commission TWD cents (10000.00 TWD = 1000000)
- *   points at flush = round-half-up(twdCents * 0.031 / 0.99999) = (2*n + d) / (2*d), n = twdCents*3100, d = 99999   (FX 0.031, peg 0.99999)
+ *   points at flush = whole points, cut (MQ-03): floor(twd * 0.031 / 0.99999), returned in hundredths   (FX 0.031, peg 0.99999)
  * MQ-02: only whole-order refunds, so a held commission is cancelled in full and a released one is debited in full.
  */
 test.describe.configure({ mode: "serial", timeout: 240_000 });
@@ -40,7 +40,7 @@ test.beforeAll(() => setHold(true));
 test.afterAll(() => setHold(false));
 
 const G = 1000000n; // 10000.00 TWD commission
-const pointsOf = (twdCents: bigint) => { const n = twdCents * 3100n, d = 99999n; return (2n * n + d) / (2n * d); };
+const pointsOf = (twdCents: bigint) => ((twdCents * 3100n) / (99999n * 100n)) * 100n;
 const referral = async (orderId: string): Promise<CommissionRow> => (await commissionRowsOfOrder(orderId)).find((r) => r.type === "REFERRAL")!;
 const cents = (v: string | number) => decimalToCents(String(v));
 

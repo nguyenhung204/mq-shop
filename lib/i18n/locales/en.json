@@ -2044,6 +2044,7 @@
         "totalEntries": "Total Commission Entries",
         "totalRecipients": "Total Recipients",
         "companyKeptTotal": "Company Kept Total",
+        "roundingDifference": "Rounding difference income",
         "failedEntries": "Failed Entries",
         "batchStatus": "Batch Status",
         "generatedAt": "Generated At",

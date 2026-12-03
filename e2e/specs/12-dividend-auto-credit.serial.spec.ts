@@ -31,12 +31,12 @@ function frac(s: string): { n: bigint; d: bigint } {
   const [w, f = ""] = String(s).split(".");
   return { n: BigInt(w + f), d: 10n ** BigInt(f.length) };
 }
-/** points in hundredths = round-half-up(TWD * 100 * fx / peg) */
+/** points in hundredths: whole points, cut (MQ-03) = floor(TWD * fx / peg) * 100 */
 function pointsOracle(twd: bigint, fx: string, peg: string): bigint {
   const a = frac(fx), b = frac(peg);
   const num = twd * 100n * a.n * b.d;
   const den = a.d * b.n;
-  return (2n * num + den) / (2n * den);
+  return (num / (den * 100n)) * 100n;
 }
 /** slots -> whole-TWD share = floor(pool_cents * slots / (total * 100)) */
 const shareTwd = (poolCents: bigint, slots: bigint, total: bigint) => (poolCents * slots) / (total * 100n);

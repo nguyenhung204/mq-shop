@@ -2044,6 +2044,7 @@
         "totalEntries": "佣金總筆數",
         "totalRecipients": "總受益人數",
         "companyKeptTotal": "公司保留合計",
+        "roundingDifference": "計算差額收入",
         "failedEntries": "失敗筆數",
         "batchStatus": "批次狀態",
         "generatedAt": "產生時間",

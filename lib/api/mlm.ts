@@ -513,6 +513,8 @@ export type CommissionReport = {
   globalFundPercent: number;
   globalPoolPerTier: string;
   grandTotalPayout: string;
+  /** MQ-03: what truncating bonuses to whole units left with the company (TWD, and parts of a point) */
+  roundingDifference?: { twd: string; points: string };
   kpi: CommissionReportKpi;
   referral: CommissionTypeSummary<ReferralCommissionEntry>;
   team: CommissionTypeSummary<TeamCommissionEntry>;
