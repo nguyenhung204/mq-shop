@@ -24,3 +24,8 @@ export function transferPreviewLabel(preview: TransferPreviewResult): {
     ? { primary: preview.maskedName, secondary: preview.maskedEmail }
     : { primary: preview.maskedEmail, secondary: null };
 }
+
+/** MQ-04: a clawback can leave a wallet below zero; the API sends it as "-70.00". */
+export function isNegativeBalance(value: string | null | undefined): boolean {
+  return Number(value) < 0;
+}

@@ -51,6 +51,8 @@ export type AuthUser = {
   createdAt?: string;
   /** Direct upline (MLM 009). */
   referrerId?: string | null;
+  /** MQ-04: wallet available balance; admin user list only. */
+  walletAvailableBalance?: string;
   /** Shareable referral code. */
   referralCode?: string | null;
   /** Business region of the account (TW, VN, MY, SG). Absent on an older API / cached profile. */

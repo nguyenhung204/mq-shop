@@ -138,6 +138,8 @@ function walletErrorMessage(e: unknown, fallback: string): string {
         return tt("toast.walletPinInvalid");
       case "WALLET_INSUFFICIENT_BALANCE":
         return tt("toast.walletInsufficientBalance");
+      case "WALLET_NEGATIVE_BALANCE":
+        return tt("toast.walletNegativeBalance");
       case "WALLET_TRANSFER_SELF":
         return tt("toast.walletTransferSelf");
       case "WALLET_RECIPIENT_NOT_FOUND":
@@ -420,6 +422,7 @@ export function useAdjustWalletBalance() {
       suppressNotificationToasts();
       void qc.invalidateQueries({ queryKey: walletKeys.all });
       void qc.invalidateQueries({ queryKey: adminWalletKeys.all });
+      void qc.invalidateQueries({ queryKey: ["admin", "users"] }); // the picker shows each balance
     },
     onError: (e) => {
       onWalletIdempotencyError(e, idempotency);

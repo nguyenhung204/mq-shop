@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { toast } from "sonner";
 import { formatPoints } from "@/lib/api/utils";
+import { isNegativeBalance } from "@/lib/wallet/display";
 import type { WalletTransaction, WalletTxReason } from "@/lib/api/wallet";
 import {
   useConfirmWalletPin,
@@ -353,12 +354,20 @@ function WalletInner({ embedded = false }: { embedded?: boolean }) {
             </div>
           ) : null}
 
+          {isNegativeBalance(balance?.availableBalance) ? (
+            <div className="mq-alert mq-alert-error">{t("wallet.negativeBalanceBanner")}</div>
+          ) : null}
+
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="mq-card p-5">
               <p className="text-xs uppercase tracking-wider text-mq-text-muted">
                 {t("wallet.available")}
               </p>
-              <p className="text-2xl mt-2 tabular-nums">
+              <p
+                className={`text-2xl mt-2 tabular-nums ${
+                  isNegativeBalance(balance?.availableBalance) ? "text-red-600 dark:text-red-400" : ""
+                }`}
+              >
                 {formatPoints(balance?.availableBalance, t("common.pointUnit"))}
               </p>
             </div>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { formatPoints } from "@/lib/api/utils";
 import type { TransferPreviewResult } from "@/lib/api/wallet";
-import { transferPreviewLabel } from "@/lib/wallet/display";
+import { isNegativeBalance, transferPreviewLabel } from "@/lib/wallet/display";
 import {
   useTransferPreview,
   useTransferRecipients,
@@ -59,6 +59,7 @@ function P2pPanel({
 
   const needsPin = user ? user.hasWalletPin === false : false;
   const busy = previewMut.isPending || transferMut.isPending;
+  const negative = isNegativeBalance(balance?.availableBalance);
 
   useEffect(() => {
     const id = window.setTimeout(() => setDebouncedQ(networkQuery.trim()), 300);
@@ -221,6 +222,14 @@ function P2pPanel({
           </Link>
         </div>
       ) : null}
+      {negative ? (
+        <div className="mq-alert mq-alert-error">
+          {t("wallet.negativeBalanceBanner")}{" "}
+          <span className="font-medium tabular-nums">
+            {t("wallet.available")}: {formatPoints(balance?.availableBalance, t("common.pointUnit"))}
+          </span>
+        </div>
+      ) : null}
       {localError ? <div className="mq-alert mq-alert-error">{localError}</div> : null}
       {done ? <div className="mq-alert mq-alert-success">{t("wallet.p2pSuccess")}</div> : null}
 
@@ -266,7 +275,7 @@ function P2pPanel({
             </label>
             <button
               className="mq-btn mq-btn-primary w-full"
-              disabled={busy || (!pickedUserId && !email.trim())}
+              disabled={busy || negative || (!pickedUserId && !email.trim())}
             >
               {busy ? t("wallet.loading") : t("wallet.p2pLookup")}
             </button>
@@ -357,7 +366,7 @@ function P2pPanel({
             >
               {t("wallet.back")}
             </button>
-            <button className="mq-btn mq-btn-primary w-full" disabled={busy}>
+            <button className="mq-btn mq-btn-primary w-full" disabled={busy || negative}>
               {busy ? t("wallet.loading") : t("wallet.p2pConfirm")}
             </button>
           </form>

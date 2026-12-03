@@ -49,6 +49,7 @@ export const API_ERROR_I18N: Record<string, string> = {
   WALLET_PIN_REQUIRED: "toast.walletPinRequired",
   WALLET_PIN_INVALID: "toast.walletPinInvalid",
   WALLET_INSUFFICIENT_BALANCE: "toast.walletInsufficientBalance",
+  WALLET_NEGATIVE_BALANCE: "toast.walletNegativeBalance",
   WAREHOUSE_CODE_TAKEN: "toast.warehouseCodeTaken",
   WAREHOUSE_NOT_FOUND: "toast.warehouseNotFound",
   VARIANT_SKU_TAKEN: "toast.variantSkuTaken",

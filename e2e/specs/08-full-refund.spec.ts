@@ -4,7 +4,7 @@ import {
   adjustWallet, clawedBackCents, commissionRowsOfOrder, completeRmaAfterApproval, createCreditedReferralOrder,
   createSellerWithSku, decimalToCents, getOrder, openRma, walletOf, type ReferralSetup,
 } from "../support/factory";
-import { runReversalSweep } from "../support/backend-ctl";
+import { setWalletPin } from "../support/money-inputs";
 import { getRma, uiPageFor } from "../support/ui";
 
 /**
@@ -87,34 +87,48 @@ test("an amount below the order total is refused for seller and staff (RMA_PARTI
   expect(cents((await getRma(s.buyer.api, rma.id)).refundAmount)).toBe(s.total);
 });
 
-test("referrer wallet short of points: wallet never negative, shortfall recorded, collected by the retry sweep once points exist", async () => {
+test("referrer wallet short of points: full clawback at once, negative balance, withdraw and transfer blocked until covered (MQ-04)", async ({ browser }) => {
   const s = await setup();
+  await setWalletPin(s.referrer.user, "123456");
   await adjustWallet(s.referrer.user.id, "-300.00", "e2e: leave 10.00 of 310.00 points"); // admin debit
   expect((await walletOf(s.referrer.user)).availableCents).toBe(1000n);
 
   const rma = await openRma(s.buyer, s.order.id);
   await ok(await s.referrer.user.api.post(`rma/${rma.id}/approve`, {}));
   await completeRmaAfterApproval(s.buyer, s.referrer.user.api, rma.id);
-  const expected = s.creditedCents; // 31000 > 1000 available
+  await expectClawed(s.order.id, s.creditedCents); // 310.00 taken from 10.00
+  expect((await walletOf(s.referrer.user)).availableCents).toBe(-30000n);
+  expect((await commissionRowsOfOrder(s.order.id)).find((r) => r.type === "REFERRAL")!.status).toBe("VOID");
 
-  // refund itself completed; the clawback is parked (whole step), nothing debited, wallet untouched and >= 0
-  await expect.poll(async () => {
-    const row = (await commissionRowsOfOrder(s.order.id)).find((r) => r.type === "REFERRAL")!;
-    return row.meta?.reversalPending === true;
-  }, { message: "shortfall recorded on the ledger row", timeout: 15_000 }).toBe(true);
-  const parked = (await commissionRowsOfOrder(s.order.id)).find((r) => r.type === "REFERRAL")!;
-  expect(parked.meta.reversalPendingReason).toBe("insufficient_available_balance");
-  expect(await clawedBackCents(s.order.id)).toBe(0n);
-  expect((await walletOf(s.referrer.user)).availableCents).toBe(1000n);
-  expect((await getOrder(s.buyer.api, s.order.id)).status).toBe("REFUNDED");
+  const bankInfo = { bankName: "B", accountNumber: "1", accountName: "N" };
+  for (const [url, body] of [
+    ["wallet/withdraw", { amount: "10", bankInfo, pin: "123456" }],
+    ["wallet/transfer", { userId: s.buyer.id, amount: "10", pin: "123456" }],
+  ] as const) {
+    const res = await s.referrer.user.api.post(url, body);
+    expect(res.status(), url).toBe(400);
+    expect(await res.text(), url).toContain("WALLET_NEGATIVE_BALANCE");
+  }
 
-  // points arrive; the sweep (hourly cron '17 * * * *', run once through the backend DI container) collects the shortfall
-  await adjustWallet(s.referrer.user.id, "500.00", "e2e: top-up");
-  await runReversalSweep();
-  await expectClawed(s.order.id, expected);
-  const after = (await walletOf(s.referrer.user)).availableCents;
-  expect(after).toBe(1000n + 50000n - expected);
-  expect(after).toBeGreaterThanOrEqual(0n);
-  const row = (await commissionRowsOfOrder(s.order.id)).find((r) => r.type === "REFERRAL")!;
-  expect(row.meta.reversalPending).toBeFalsy();
+  const ui = await uiPageFor(browser, s.referrer.user);
+  for (const path of ["/wallet", "/wallet/withdraw", "/wallet/p2p"]) {
+    await ui.page.goto(path);
+    await expect(ui.page.getByText("Your wallet balance is negative").first(), path).toBeVisible();
+    await expect(ui.page.getByText("-300 points").first(), path).toBeVisible();
+  }
+  await ui.page.goto("/wallet/withdraw");
+  await expect(ui.page.getByRole("button", { name: "Submit withdrawal", exact: true })).toBeDisabled();
+  await ui.context.close();
+
+  // the admin sees the negative number, in red
+  const admin = await uiPageFor(browser, { api: await apiAs("SUPER_ADMIN") });
+  await admin.page.goto("/admin/users");
+  await admin.page.getByPlaceholder("Search by email or name…").fill(s.referrer.user.email);
+  const cell = admin.page.getByRole("cell", { name: "-300 points", exact: true });
+  await expect(cell).toBeVisible();
+  await expect(cell).toHaveClass(/text-red-600/);
+  await admin.context.close();
+
+  await adjustWallet(s.referrer.user.id, "500.00", "e2e: new points cover the debt first");
+  expect((await walletOf(s.referrer.user)).availableCents).toBe(20000n);
 });

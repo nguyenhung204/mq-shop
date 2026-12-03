@@ -6,6 +6,7 @@ import { adminApi } from "@/lib/api";
 import type { AuthUser } from "@/lib/api/types";
 import { formatPoints, parsePage } from "@/lib/api/utils";
 import { useAdjustWalletBalance } from "@/lib/queries/wallet";
+import { isNegativeBalance } from "@/lib/wallet/display";
 import { AuthGuard } from "@/components/guards/AuthGuard";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -145,6 +146,15 @@ function WalletAdjustInner() {
               <p className="truncate font-medium">{selected.fullName || selected.email}</p>
               {selected.fullName ? (
                 <p className="truncate text-mq-text-muted">{selected.email}</p>
+              ) : null}
+              {selected.walletAvailableBalance != null ? (
+                <p
+                  className={`tabular-nums ${
+                    isNegativeBalance(selected.walletAvailableBalance) ? "text-red-600 dark:text-red-400 font-medium" : ""
+                  }`}
+                >
+                  {t("admin.usersPage.walletBalance")}: {formatPoints(selected.walletAvailableBalance, t("common.pointUnit"))}
+                </p>
               ) : null}
             </div>
           ) : null}

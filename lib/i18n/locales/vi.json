@@ -1566,6 +1566,7 @@
       "qty": "SL"
     },
     "usersPage": {
+      "walletBalance": "Số dư ví",
       "empty": "Không có người dùng trong bộ lọc này.",
       "confirmLockTitle": "Khoá tài khoản này?",
       "confirmLockDesc": "{email} sẽ không thể đăng nhập cho đến khi được mở khoá.",
@@ -2913,6 +2914,7 @@
     "p2pAmountInvalid": "Nhập số tiền hợp lệ lớn hơn 0.",
     "p2pConfirm": "Xác nhận chuyển",
     "p2pSuccess": "Chuyển tiền thành công.",
+    "negativeBalanceBanner": "Số dư ví đang âm do bị thu hồi hoa hồng. Bạn chưa rút điểm hoặc chuyển điểm được cho đến khi điểm mới bù đủ phần âm.",
     "back": "Quay lại",
     "withdrawHint": "Bạn rút điểm. Số dư khả dụng bị đóng băng đến khi từ chối hoặc hoàn tất. Chi ngân hàng bằng TWD; số khu vực chỉ là ước tính FX.",
     "bankName": "Ngân hàng",
@@ -3321,6 +3323,7 @@
     "walletPinRequired": "Cần đặt PIN ví trước.",
     "walletPinInvalid": "PIN ví hoặc xác nhận không hợp lệ.",
     "walletInsufficientBalance": "Số dư khả dụng không đủ.",
+    "walletNegativeBalance": "Số dư ví đang âm. Bạn chưa rút điểm hoặc chuyển điểm được cho đến khi điểm mới bù đủ phần âm.",
     "walletTransferSelf": "Không thể chuyển cho chính mình.",
     "walletRecipientNotFound": "Không tìm thấy người nhận.",
     "walletRecipientUseEmail": "Người nhận không nằm trong mạng lưới của bạn. Vui lòng nhập email thay vì mã người dùng.",

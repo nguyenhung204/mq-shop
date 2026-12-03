@@ -1566,6 +1566,7 @@
       "qty": "Qty"
     },
     "usersPage": {
+      "walletBalance": "Wallet balance",
       "empty": "No users for this filter.",
       "confirmLockTitle": "Lock this account?",
       "confirmLockDesc": "{email} will not be able to sign in until unlocked.",
@@ -2913,6 +2914,7 @@
     "p2pAmountInvalid": "Enter a valid amount greater than zero.",
     "p2pConfirm": "Confirm transfer",
     "p2pSuccess": "Transfer completed.",
+    "negativeBalanceBanner": "Your wallet balance is negative after a commission clawback. Withdrawals and transfers are blocked until new points cover it.",
     "back": "Back",
     "withdrawHint": "You withdraw points. Available balance freezes until reject or complete. Bank payout is in TWD; regional amount is an FX estimate.",
     "bankName": "Bank name",
@@ -3321,6 +3323,7 @@
     "walletPinRequired": "Set a wallet PIN first.",
     "walletPinInvalid": "Invalid wallet PIN or confirmation.",
     "walletInsufficientBalance": "Insufficient available balance.",
+    "walletNegativeBalance": "Your wallet balance is negative. Withdrawals and transfers are blocked until new points cover it.",
     "walletTransferSelf": "You cannot transfer to yourself.",
     "walletRecipientNotFound": "Recipient not found.",
     "walletRecipientUseEmail": "That user is outside your downline — transfer by email instead.",

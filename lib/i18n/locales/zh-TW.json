@@ -1566,6 +1566,7 @@
       "qty": "數量"
     },
     "usersPage": {
+      "walletBalance": "錢包餘額",
       "empty": "此篩選條件無使用者。",
       "confirmLockTitle": "鎖定此帳號？",
       "confirmLockDesc": "{email} 將無法登入，直到帳號被解鎖。",
@@ -2913,6 +2914,7 @@
     "p2pAmountInvalid": "請輸入大於 0 的有效金額。",
     "p2pConfirm": "確認轉帳",
     "p2pSuccess": "轉帳完成。",
+    "negativeBalanceBanner": "錢包餘額因佣金追回而為負數，在新入帳點數補足之前無法提領或轉點。",
     "back": "返回",
     "withdrawHint": "您提領的是點數。可用餘額會凍結至拒絕或完成。銀行撥款為 TWD；地區金額為 FX 估算。",
     "bankName": "銀行名稱",
@@ -3321,6 +3323,7 @@
     "walletPinRequired": "請先設定錢包 PIN。",
     "walletPinInvalid": "錢包 PIN 或確認不符。",
     "walletInsufficientBalance": "可用餘額不足。",
+    "walletNegativeBalance": "錢包餘額為負數，在新入帳點數補足之前無法提領或轉點。",
     "walletTransferSelf": "無法轉給自己。",
     "walletRecipientNotFound": "找不到收款人。",
     "walletRecipientUseEmail": "此使用者不在您的下線 — 請改用電子郵件轉帳。",

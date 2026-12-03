@@ -5,6 +5,7 @@ import { FormEvent, useMemo, useState } from "react";
 import type { PayoutRequestStatus } from "@/lib/api/wallet";
 import { formatPoints } from "@/lib/api/utils";
 import {
+  useWallet,
   useWalletWithdraw,
   useWalletWithdrawals,
 } from "@/lib/queries/wallet";
@@ -19,6 +20,7 @@ import {
   formatWalletPayoutWhen,
   walletPayoutStatusBadgeClass,
 } from "@/components/wallet/walletPayoutUi";
+import { isNegativeBalance } from "@/lib/wallet/display";
 import { usePointsDisplayFx } from "@/lib/hooks/usePointsDisplayFx";
 import { getMoneyInputErrorMessage, parseLocaleMoneyInput } from "@/lib/money";
 
@@ -43,6 +45,8 @@ function WithdrawPanel({
   const { t, locale } = useLanguage();
   const { user } = useAuth();
   const withdraw = useWalletWithdraw();
+  const { data: balance } = useWallet();
+  const negative = isNegativeBalance(balance?.availableBalance);
   const {
     displayCurrency,
     onePointDisplay,
@@ -139,6 +143,14 @@ function WithdrawPanel({
           <Link href={walletHref} className="underline">
             {t("wallet.title")}
           </Link>
+        </div>
+      ) : null}
+      {negative ? (
+        <div className="mq-alert mq-alert-error">
+          {t("wallet.negativeBalanceBanner")}{" "}
+          <span className="font-medium tabular-nums">
+            {t("wallet.available")}: {formatPoints(balance?.availableBalance, t("common.pointUnit"))}
+          </span>
         </div>
       ) : null}
       {localError ? <div className="mq-alert mq-alert-error">{localError}</div> : null}
@@ -256,7 +268,7 @@ function WithdrawPanel({
           </label>
           <button
             className="mq-btn mq-btn-primary w-full"
-            disabled={needsPin || withdraw.isPending}
+            disabled={needsPin || negative || withdraw.isPending}
           >
             {withdraw.isPending ? t("wallet.loading") : t("wallet.withdrawSubmit")}
           </button>

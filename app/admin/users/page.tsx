@@ -7,7 +7,8 @@ import { toast } from "sonner";
 import { Lock, Trash2, Unlock } from "lucide-react";
 import { adminApi } from "@/lib/api";
 import type { AuthUser } from "@/lib/api/types";
-import { parsePage } from "@/lib/api/utils";
+import { formatPoints, parsePage } from "@/lib/api/utils";
+import { isNegativeBalance } from "@/lib/wallet/display";
 import { getErrorMessage } from "@/lib/queries/utils";
 import { AuthGuard } from "@/components/guards/AuthGuard";
 import { AdminConfirmModal } from "@/components/admin/AdminConfirmModal";
@@ -146,6 +147,7 @@ function UsersInner() {
                   <th className="py-2.5 px-3">{t("admin.common.status")}</th>
                   <th className="py-2.5 px-3">{t("admin.common.roles")}</th>
                   <th className="py-2.5 px-3">{t("admin.common.region")}</th>
+                  <th className="py-2.5 px-3 text-right">{t("admin.usersPage.walletBalance")}</th>
                   <th className="py-2.5 px-3" />
                 </tr>
               </thead>
@@ -159,6 +161,13 @@ function UsersInner() {
                     <td className="py-2.5 px-3">{u.status ? translateStatus(t, "user", u.status) : "—"}</td>
                     <td className="py-2.5 px-3">{translateRoles(t, u.roles)}</td>
                     <td className="py-2.5 px-3">{u.regionCode ?? "—"}</td>
+                    <td
+                      className={`py-2.5 px-3 whitespace-nowrap text-right tabular-nums ${
+                        isNegativeBalance(u.walletAvailableBalance) ? "text-red-600 dark:text-red-400 font-medium" : ""
+                      }`}
+                    >
+                      {u.walletAvailableBalance == null ? "—" : formatPoints(u.walletAvailableBalance, t("common.pointUnit"))}
+                    </td>
                     <td className="py-2.5 px-3 whitespace-nowrap text-right">
                       <AdminActions>
                         <Link href={`/admin/accounts/${u.id}/sub-accounts`} className="mq-admin-btn mq-admin-btn-secondary text-xs">
