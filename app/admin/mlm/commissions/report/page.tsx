@@ -35,6 +35,8 @@ import type {
   ReferralCommissionEntry,
   TeamCommissionEntry,
 } from "@/lib/api/mlm";
+import { formatMoneyExact } from "@/lib/fx/convert";
+import { stripZeroFraction } from "@/lib/money";
 
 // ─── Badge helpers ────────────────────────────────────────────────────────────
 
@@ -512,12 +514,12 @@ function GlobalSection({
                   Tier {tier.tier}
                 </span>
               </Td>
-              <Td right>{formatMoney(tier.poolAmount)}</Td>
+              <Td right>{formatMoneyExact(tier.poolAmount)}</Td>
               <Td right muted>{tier.eligibleCount}</Td>
               <Td right>
                 <span className="font-semibold">{formatMoney(tier.paidTotal)}</span>
               </Td>
-              <Td right muted>{formatMoney(tier.companyKept)}</Td>
+              <Td right muted>{formatMoneyExact(tier.companyKept)}</Td>
               <Td>
                 <span className={tierStatusBadge(tier.status)}>
                   {t(`admin.mlm.tierStatus.${tier.status}`)}
@@ -536,7 +538,7 @@ function GlobalSection({
                     {tier.users.length === 0 ? (
                       <div className="flex items-center gap-3 text-xs">
                         <span className="text-mq-text-muted">{tr("tierEmpty")}</span>
-                        <span className="font-semibold text-mq-text">{t("admin.mlm.companyKept")}: {formatMoney(tier.companyKept)}</span>
+                        <span className="font-semibold text-mq-text">{t("admin.mlm.companyKept")}: {formatMoneyExact(tier.companyKept)}</span>
                       </div>
                     ) : (
                       <ReportTable>
@@ -719,12 +721,12 @@ function CommissionReportInner() {
               <StatCard label={tr("globalPeriod")} value={data.globalPeriodKey ?? "—"} />
               <StatCard label={tr("globalGmv")} value={formatMoney(data.globalGmv ?? data.gmv)} />
               <StatCard label={tr("globalFundPercent")} value={`${data.globalFundPercent ?? 0}%`} />
-              <StatCard label={tr("globalPoolPerTier")} value={formatMoney(data.globalPoolPerTier ?? "0")} />
+              <StatCard label={tr("globalPoolPerTier")} value={formatMoneyExact(data.globalPoolPerTier ?? "0")} />
               <StatCard label={tr("grandTotalPayout")} value={formatMoney(data.grandTotalPayout ?? "0")} accent />
-              <StatCard label={tr("companyKeptTotal")} value={formatMoney(data.kpi?.companyKeptTotal ?? "0")} />
+              <StatCard label={tr("companyKeptTotal")} value={formatMoneyExact(data.kpi?.companyKeptTotal ?? "0")} />
               <StatCard
                 label={tr("roundingDifference")}
-                value={`${formatMoney(data.roundingDifference?.twd ?? "0")} + ${data.roundingDifference?.points ?? "0.00"} PTS`}
+                value={`${formatMoneyExact(data.roundingDifference?.twd ?? "0")} + ${stripZeroFraction(data.roundingDifference?.points ?? "0")} PTS`}
               />
               {data.globalFxAsOf ? (
                 <StatCard

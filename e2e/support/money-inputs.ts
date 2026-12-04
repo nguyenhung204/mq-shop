@@ -50,7 +50,7 @@ export function moneyMsg(locale: Locale, code: MoneyCode, o: { maxDecimals?: num
     case "EMPTY": return tr(locale, "moneyInput.empty");
     case "INVALID_CHARS": return tr(locale, "moneyInput.invalidChars", { example });
     case "AMBIGUOUS_FORMAT": return tr(locale, "moneyInput.ambiguousFormat", { example });
-    case "TOO_MANY_DECIMALS": return tr(locale, "moneyInput.tooManyDecimals", { maxDecimals: String(md), example });
+    case "TOO_MANY_DECIMALS": return md === 0 ? tr(locale, "moneyInput.wholeOnly", { example }) : tr(locale, "moneyInput.tooManyDecimals", { maxDecimals: String(md), example });
     case "NEGATIVE_NOT_ALLOWED": return tr(locale, "moneyInput.negativeNotAllowed");
     case "ZERO_NOT_ALLOWED": return tr(locale, "moneyInput.zeroNotAllowed");
     case "TOO_LARGE": return tr(locale, "moneyInput.tooLarge");

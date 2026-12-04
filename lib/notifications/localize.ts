@@ -8,6 +8,7 @@ import { mlmRankLabel } from "@/lib/i18n/mlm-rank";
 import { statusLabel } from "@/lib/i18n/status";
 import type { Locale } from "@/lib/i18n/types";
 import type { ApiNotification } from "@/lib/api/types";
+import { cutFraction } from "@/lib/money";
 
 /** Inbox types whose `{amount}` is wallet points (not TWD shop payout). */
 const POINT_AMOUNT_TYPES = new Set([
@@ -137,6 +138,11 @@ function buildVars(
           : ` Reason: ${vars.reason.trim()}`;
   } else {
     vars.reason = "";
+  }
+
+  // MQ-07: money/points from the server meta ("1234.00") show as whole numbers
+  for (const key of ["amount", "amountTwd", "points"] as const) {
+    if (vars[key]) vars[key] = cutFraction(vars[key]);
   }
 
   if (POINT_AMOUNT_TYPES.has(type) && vars.amount) {

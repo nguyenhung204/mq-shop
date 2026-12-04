@@ -11,12 +11,12 @@ import {
  *
  * EXPECTATION MATRIX (from .forge/MONEY-INPUT-AUDIT.md + TEST-GUIDE 8; table lives in support/money-inputs.ts VALUES/expectMoney)
  *  Cell                      validator                    decimals  zero   negative  max                 error shown
- *  wallet withdraw           parseLocaleMoneyInput        2         NO     NO        999999999999.99     inline <p role=alert> under the field
- *  wallet P2P (amount)       parseLocaleMoneyInput        2         NO     NO        999999999999.99     inline <p role=alert>
- *  admin wallet adjust       parseLocaleMoneyInput        2         NO     YES       -1e6..1e6           inline <p role=alert>
+ *  wallet withdraw           parseLocaleMoneyInput        0         NO     NO        999999999999        inline <p role=alert> under the field
+ *  wallet P2P (amount)       parseLocaleMoneyInput        0         NO     NO        999999999999        inline <p role=alert>
+ *  admin wallet adjust       parseLocaleMoneyInput        0         NO     YES       -1e6..1e6           inline <p role=alert>
  *
  *  Typed value -> verdict (en = zh-TW; vi swaps the separators):
- *   100, 100.5, 100.50, 1,234.50 (en) / 1.234,50 (vi), 1,234 (en) / 1.234 (vi), 007, "  123.45  ", fullwidth digits, zero-width space, NBSP -> valid
+ *   MQ-07 whole numbers only: 100, 1,234 (en) / 1.234 (vi), 007, zero-width space, NBSP -> valid; anything with a fraction -> TOO_MANY_DECIMALS
  *   0, 0.00 -> ZERO_NOT_ALLOWED;  -5, -0 -> NEGATIVE_NOT_ALLOWED (adjust: -5 valid, -0 ZERO_NOT_ALLOWED)
  *   +5, 1e3, abc, 12abc, .5, 5., NaN, Infinity, "1 000", NT$100, $50, 100d -> INVALID_CHARS;  blank spaces -> EMPTY;  "" -> native `required` (no request)
  *   100.555, 0.001 -> TOO_MANY_DECIMALS;  1234.50 in vi / 1234,50 in en, swapped separators, 1,23,4 -> AMBIGUOUS_FORMAT
@@ -27,8 +27,8 @@ import {
 
 test.describe.configure({ timeout: 240_000 });
 
-const WITHDRAW: MoneyProfile = { maxDec: 2, allowZero: false, allowNeg: false, max: 999999999999.99 };
-const ADJUST: MoneyProfile = { maxDec: 2, allowZero: false, allowNeg: true, min: -1000000, max: 1000000 };
+const WITHDRAW: MoneyProfile = { maxDec: 0, allowZero: false, allowNeg: false, max: 999999999999 };
+const ADJUST: MoneyProfile = { maxDec: 0, allowZero: false, allowNeg: true, min: -1000000, max: 1000000 };
 
 const PIN = "123456";
 const st = (s: number) => (s === 200 || s === 201 ? "2xx" : String(s));
@@ -197,17 +197,17 @@ test("P2P double submit: two quick UI clicks and two API calls with one Idempote
   const reqs = watchRequests(page, "POST", /\/wallet\/transfer$/);
   await page.goto("/wallet/p2p");
   await p2pToPreview(page, "en", rcpt.email);
-  await page.getByLabel(tr("en", "wallet.p2pAmount")).fill("100.50");
+  await page.getByLabel(tr("en", "wallet.p2pAmount")).fill("100");
   await page.getByRole("button", { name: tr("en", "wallet.p2pConfirm") }).dblclick();
   await expect(page.getByText(tr("en", "wallet.p2pSuccess"))).toBeVisible();
   const keys = new Set(reqs.all.map((r) => r.headers()["idempotency-key"]));
   expect(keys.size).toBe(1); // every request the UI made carried the same key
-  expect((await walletOf(sender)).availableCents).toBe(50000n - 10050n);
-  expect((await walletOf(rcpt)).availableCents).toBe(10050n);
+  expect((await walletOf(sender)).availableCents).toBe(50000n - 10000n);
+  expect((await walletOf(rcpt)).availableCents).toBe(10000n);
   await context.close();
   // 2. API: two concurrent POSTs with the same key and body
   const key = crypto.randomUUID();
-  const body = { email: rcpt.email, amount: "20.25", pin: PIN };
+  const body = { email: rcpt.email, amount: "20", pin: PIN };
   const [a, b] = await Promise.all([
     sender.api.post("wallet/transfer", body, { "idempotency-key": key }),
     sender.api.post("wallet/transfer", body, { "idempotency-key": key }),
@@ -215,9 +215,9 @@ test("P2P double submit: two quick UI clicks and two API calls with one Idempote
   const sts = [a.status(), b.status()];
   expect(sts.every((s) => s === 200 || s === 201 || s === 409), `statuses ${sts} ${await a.text()} ${await b.text()}`).toBe(true);
   expect([a.status(), b.status()].some((s) => s === 200 || s === 201)).toBe(true);
-  expect((await walletOf(sender)).availableCents).toBe(50000n - 10050n - 2025n);
-  expect((await walletOf(rcpt)).availableCents).toBe(10050n + 2025n);
-  const txs = await sql("select count(*)::int c from wallet_transactions where user_id=$1 and direction='OUT' and amount=20.25", [sender.id]);
+  expect((await walletOf(sender)).availableCents).toBe(50000n - 10000n - 2000n);
+  expect((await walletOf(rcpt)).availableCents).toBe(10000n + 2000n);
+  const txs = await sql("select count(*)::int c from wallet_transactions where user_id=$1 and direction='OUT' and amount=20", [sender.id]);
   expect(txs[0].c).toBe(1);
 });
 

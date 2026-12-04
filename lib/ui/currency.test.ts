@@ -32,17 +32,17 @@ describe("currency utilities", () => {
   });
 
   describe("getCurrencyDecimals", () => {
-    it("returns 0 for VND, JPY, KRW and 2 for TWD (TWD keeps its cents)", () => {
+    it("is 0 for VND, JPY, KRW and TWD", () => {
       expect(getCurrencyDecimals("VND")).toBe(0);
-      expect(getCurrencyDecimals("TWD")).toBe(2);
+      expect(getCurrencyDecimals("TWD")).toBe(0);
       expect(getCurrencyDecimals("JPY")).toBe(0);
       expect(getCurrencyDecimals("KRW")).toBe(0);
     });
 
-    it("returns 2 for USD, MYR, SGD", () => {
-      expect(getCurrencyDecimals("USD")).toBe(2);
-      expect(getCurrencyDecimals("MYR")).toBe(2);
-      expect(getCurrencyDecimals("SGD")).toBe(2);
+    it("is 0 for USD, MYR, SGD (MQ-07: no money decimals)", () => {
+      expect(getCurrencyDecimals("USD")).toBe(0);
+      expect(getCurrencyDecimals("MYR")).toBe(0);
+      expect(getCurrencyDecimals("SGD")).toBe(0);
     });
   });
 

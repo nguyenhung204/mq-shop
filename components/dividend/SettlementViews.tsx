@@ -8,6 +8,7 @@ import type { AutoCreditState, RunOutcome, SettlementItem, SettlementView } from
 import { formatDateTimeGmt8 } from "@/lib/i18n/gmt8-calendar";
 import { toIntlLocale } from "@/lib/i18n/locale-format";
 import { armedState, formatBps, formatMoney, periodKeyLabel, runOutcomeKey, runQuarterParam } from "@/lib/dividend/settlement";
+import { cutFraction } from "@/lib/money";
 
 /** Prominent warning: the switch must not be turned on in a real environment yet. Always shown on the settings screen. */
 export function AutoCreditWarning({ compact = false }: { compact?: boolean }) {
@@ -165,7 +166,7 @@ export function ItemsTable({ items, owner = false }: { items: SettlementItem[]; 
               </td>
               <td className="p-3 tabular-nums">{i.slots}</td>
               <td className="p-3 tabular-nums whitespace-nowrap">{formatMoney(i.amountTwd, intl)} TWD</td>
-              <td className="p-3 tabular-nums whitespace-nowrap">{i.points}</td>
+              <td className="p-3 tabular-nums whitespace-nowrap">{cutFraction(i.points)}</td>
               <td className="p-3 space-y-1">
                 <StatusBadge status={i.status} prefix="itemStatus" />
                 {i.status === "SKIPPED_NO_WALLET" && i.meta?.reason ? (

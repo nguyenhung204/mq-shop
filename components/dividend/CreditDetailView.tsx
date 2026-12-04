@@ -6,6 +6,7 @@ import type { SettlementItem } from "@/lib/api/dividend-settlements";
 import { formatDateTimeGmt8 } from "@/lib/i18n/gmt8-calendar";
 import { toIntlLocale } from "@/lib/i18n/locale-format";
 import { formatMoney, periodKeyLabel } from "@/lib/dividend/settlement";
+import { cutFraction } from "@/lib/money";
 
 /** One of my dividend lines: amount in TWD and in points, status, wallet transaction. */
 export function CreditDetailView({ item }: { item: SettlementItem }) {
@@ -27,7 +28,7 @@ export function CreditDetailView({ item }: { item: SettlementItem }) {
       </p>
       <p>
         <span className="text-mq-text-muted">{t("dividendSettlements.col.points")}: </span>
-        <strong className="tabular-nums">{item.points}</strong> {t("common.pointUnit")}
+        <strong className="tabular-nums">{cutFraction(item.points)}</strong> {t("common.pointUnit")}
       </p>
       <p>
         <span className="text-mq-text-muted">{t("dividendSettlements.col.slots")}: </span>

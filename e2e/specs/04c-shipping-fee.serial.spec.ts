@@ -5,7 +5,7 @@ import { pageAs, putSetting, settingOf } from "../support/admin-flows";
 import { createSellerWithSku, createUser, placeOrder } from "../support/factory";
 
 /**
- * Spec 11/11 s2.2: the shipping fee is a setting (shippingFeeTwd, default 5.00). SERIAL because it changes a global setting; the
+ * Spec 11/11 s2.2: the shipping fee is a setting (shippingFeeTwd, a whole number since MQ-07, default 5). SERIAL because it changes a global setting; the
  * original value is restored in `finally`. Checks the whole chain: UI edit -> setting -> quote -> order total -> old orders keep their fee.
  */
 const KEY = "shippingFeeTwd";
@@ -31,19 +31,19 @@ test("SUPER_ADMIN changes the shipping fee in the UI: new quotes and orders use 
     await expect(row).toBeVisible();
     await row.getByRole("button", { name: "Edit" }).click();
     const dialog = page.getByRole("dialog");
-    await dialog.getByLabel("Value", { exact: true }).fill("12.50");
+    await dialog.getByLabel("Value", { exact: true }).fill("12");
     await dialog.getByLabel("Reason").fill("e2e shipping fee");
     const saved = page.waitForResponse((r) => r.request().method() === "PUT" && r.url().includes(`/admin/settings/${KEY}`));
     await dialog.getByRole("button", { name: "Save setting" }).click();
     expect((await saved).status()).toBe(200);
-    await expect(row).toContainText("12.5");
+    await expect(row).toContainText("12");
 
     const quote = await ok<any>(await buyer.api.post("orders/shipping-quote", { items, shippingAddress: ADDRESS }));
-    expect((quote.data ?? quote).shippingFee).toBe(12.5);
+    expect((quote.data ?? quote).shippingFee).toBe(12);
 
     const after = await placeOrder(buyer, seller);
-    expect(Number(after.shippingFee)).toBe(12.5);
-    expect(Number(after.total)).toBe(Number(after.subtotal) + 12.5);
+    expect(Number(after.shippingFee)).toBe(12);
+    expect(Number(after.total)).toBe(Number(after.subtotal) + 12);
 
     // the old order is not touched
     const old = await ok<any>(await buyer.api.get(`orders/${before.id}`));

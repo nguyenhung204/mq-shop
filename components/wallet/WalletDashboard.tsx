@@ -249,8 +249,7 @@ function WalletInner({ embedded = false }: { embedded?: boolean }) {
     onePointTwd,
     pointUsdLabel,
     isRegionTwd,
-    formatRegion,
-    formatTwd,
+    formatRate,
   } = usePointsDisplayFx();
   const [txPage, setTxPage] = useState(1);
   const [txReason, setTxReason] = useState<WalletTxReason | "">("");
@@ -389,14 +388,14 @@ function WalletInner({ embedded = false }: { embedded?: boolean }) {
             {onePointDisplay != null ? (
               <p className="text-xs text-mq-text-muted">
                 {t("wallet.pointsRateToday", {
-                  amount: formatRegion(onePointDisplay) ?? "",
+                  amount: formatRate(onePointDisplay),
                 })}
               </p>
             ) : null}
             {!isRegionTwd && onePointTwd != null ? (
               <p className="text-xs text-mq-text-muted">
                 {t("wallet.pointsRateTwd", {
-                  amount: formatTwd(onePointTwd) ?? "",
+                  amount: formatRate(onePointTwd, "TWD"),
                 })}
               </p>
             ) : null}

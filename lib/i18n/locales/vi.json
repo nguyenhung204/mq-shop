@@ -2210,7 +2210,7 @@
         },
         "shippingFeeTwd": {
           "label": "Phí vận chuyển (TWD)",
-          "description": "Phí vận chuyển tính cho mỗi đơn khi thanh toán (0 đến 1.000.000, tối đa 2 chữ số thập phân), ghi vào đơn. Đơn đã tạo giữ phí cũ. Mặc định 5.00."
+          "description": "Phí vận chuyển tính cho mỗi đơn khi thanh toán (số nguyên từ 0 đến 1.000.000), ghi vào đơn. Đơn đã tạo giữ phí cũ. Mặc định 5."
         }
       },
       "on": "Bật",
@@ -4374,6 +4374,7 @@
     "invalidChars": "Chỉ cho phép chữ số và dấu phân cách hợp lệ (vd: {example}).",
     "ambiguousFormat": "Định dạng số không rõ ràng theo ngôn ngữ hiện tại. Vui lòng nhập theo dạng {example}.",
     "tooManyDecimals": "Tối đa {maxDecimals} chữ số thập phân (vd: {example}).",
+    "wholeOnly": "Chỉ nhập số nguyên (vd: {example}).",
     "negativeNotAllowed": "Không được nhập số âm.",
     "zeroNotAllowed": "Giá trị phải lớn hơn 0.",
     "tooLarge": "Giá trị quá lớn.",

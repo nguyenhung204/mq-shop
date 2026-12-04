@@ -38,7 +38,7 @@ test("02 dividend report of a locked quarter (SUPER_ADMIN)", async ({ browser })
   const claim = await claimQuarter();
   let ctx: Awaited<ReturnType<typeof pageAs>> | null = null;
   try {
-    const seller = await createSellerWithSku({ unitPrice: "14285.71", prefix: "shotdiv" });
+    const seller = await createSellerWithSku({ unitPrice: "14285.00", prefix: "shotdiv" });
     const buyer = await createUser({ prefix: "shotdivbuyer" });
     const holders = [await createUser({ prefix: "shotholder", fullName: "e2e screenshot holder 0" }), await createUser({ prefix: "shotholder", fullName: "e2e screenshot holder 1" })];
     claim.track({ userIds: holders.map((h) => h.id) });
@@ -105,7 +105,7 @@ test("06 withdraw of 999999999999.99 shows the error", async ({ browser }) => {
     await page.getByLabel(tr("en", "wallet.bankName")).fill("E2E Bank");
     await page.getByLabel(tr("en", "wallet.accountNumber")).fill("123456789");
     await page.getByLabel(tr("en", "wallet.accountName"), { exact: true }).fill("E2E Holder");
-    await amount.fill("999999999999.99");
+    await amount.fill("999999999999");
     const resp = page.waitForResponse((r) => /\/wallet\/withdraw$/.test(r.url()) && r.request().method() === "POST");
     await page.getByRole("button", { name: tr("en", "wallet.withdrawSubmit") }).click();
     expect((await resp).status()).toBeGreaterThanOrEqual(400);

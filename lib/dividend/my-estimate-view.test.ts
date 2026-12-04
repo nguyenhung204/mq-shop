@@ -36,7 +36,7 @@ describe("buildMyEstimateView", () => {
     const v = buildMyEstimateView(
       base({ locked: true, estimate: { currentNtd: 1444, withProvisionalNtd: null }, settlement: { status: "CREDITED", amountTwdCents: 144400, points: "44.76", creditedAt: "2026-11-24T05:00:00.000Z" } }),
     );
-    expect(v).toMatchObject({ state: "settled", credited: { amount: "1,444.00 TWD", points: "44.76", done: true } });
+    expect(v).toMatchObject({ state: "settled", credited: { amount: "1,444 TWD", points: "44.76", done: true } });
     expect(buildMyEstimateView(base({ settlement: { status: "PENDING", amountTwdCents: 100, points: "0", creditedAt: null } })).credited?.done).toBe(false);
   });
   it("slots that expire before the quarter end show 0 and the expiry", () => {

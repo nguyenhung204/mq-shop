@@ -12,8 +12,8 @@ import { tr, type Locale } from "./money-inputs";
  */
 
 export const INTL: Record<Locale, string> = { en: "en-US", vi: "vi-VN", "zh-TW": "zh-TW" };
-/** TWD keeps cents (owner decision N2): 2 dp in the exact amount; fmtShown drops the .00 of a whole amount. */
-export const DEC: Record<string, number> = { TWD: 2, VND: 0, MYR: 2, SGD: 2, USD: 2 };
+/** MQ-07: every currency is shown as a whole number. */
+export const DEC: Record<string, number> = { TWD: 0, VND: 0, MYR: 0, SGD: 0, USD: 0 };
 
 export const REGIONS = [
   { id: "tw", code: "TW", cur: "TWD", lang: "zh-TW" as Locale },
@@ -31,30 +31,17 @@ export const toCents = (v: string | number): bigint => {
 };
 export const centsText = (c: bigint): string => `${c / 100n}.${String(c % 100n).padStart(2, "0")}`;
 
-/**
- * Oracle: amount in `cur` of a TWD amount, as a decimal text with DEC[cur] decimals, round-half-up on the exact product
- * (twdCents x rate, rate = decimal text of the fx_rates row). Throws when the product is an exact tie at the display precision
- * (the product converts with floats, a tie is the only place where float and exact may differ: tests must not sit on one).
- */
+/** Oracle (MQ-07): whole amount in `cur` of a TWD amount, the exact product twdCents x rate cut toward zero. */
 export function displayAmount(twdCents: bigint, rate: string, cur: string): string {
-  const d = BigInt(DEC[cur]);
+  if (!(cur in DEC)) throw new Error(`unknown currency ${cur}`);
   const [w, f = ""] = rate.split(".");
-  const num = BigInt(w + f);
-  const den = 10n ** BigInt(f.length);
-  const n = twdCents * num * 10n ** d;
-  const dn = 100n * den;
-  if ((2n * n) % (2n * dn) === dn) throw new Error(`tie: ${twdCents} x ${rate} at ${cur}`);
-  const scaled = (2n * n + dn) / (2n * dn);
-  if (d === 0n) return String(scaled);
-  const p = 10n ** d;
-  return `${scaled / p}.${String(scaled % p).padStart(Number(d), "0")}`;
+  return String((twdCents * BigInt(w + f)) / (100n * 10n ** BigInt(f.length)));
 }
 
 /** What the page shows for `amountText` (decimal text) in `cur` and `locale`. */
 export function fmtShown(amountText: string, cur: string, locale: Locale): string {
-  const wholeTwd = cur === "TWD" && /^-?\d+(?:\.0+)?$/.test(amountText);
-  const nf = new Intl.NumberFormat(INTL[locale], { style: "currency", currency: cur, minimumFractionDigits: wholeTwd ? 0 : DEC[cur], maximumFractionDigits: DEC[cur] });
-  return nf.format(amountText as unknown as number);
+  const nf = new Intl.NumberFormat(INTL[locale], { style: "currency", currency: cur, minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  return nf.format(amountText.replace(/\.\d+$/, "") as unknown as number);
 }
 /** Shown text of a TWD amount (cents) in the currency of a region. */
 export function shownOf(twdCents: bigint, cur: string, rate: string, locale: Locale): string {
@@ -77,10 +64,10 @@ export interface Variant { id: string; sku: string; price: string; options: Reco
 export interface VariantShop { seller: TestSeller; productId: string; productTitle: string; variants: Variant[]; warehouseCode: string }
 
 /**
- * Shop (seller) + ONE product with two SKUs of different prices (variant S 1234.00 TWD, M 2350.50 TWD by default), both stocked.
+ * Shop (seller) + ONE product with two SKUs of different prices (variant S 1234.00 TWD, M 2350.00 TWD by default), both stocked.
  * Built on createSellerWithSku (shop, warehouse, approvals); the two-SKU product is created through the same real API.
  */
-export async function createVariantShop(prices: [string, string] = ["1234.00", "2350.50"], stock = 40, opts_: { countryCodes?: string[] } = {}): Promise<VariantShop> {
+export async function createVariantShop(prices: [string, string] = ["1234.00", "2350.00"], stock = 40, opts_: { countryCodes?: string[] } = {}): Promise<VariantShop> {
   const seller = await createSellerWithSku({ unitPrice: "1000.00", stock: 1, prefix: "cartseller" });
   const api = seller.user.api;
   const whs = await ok<any>(await api.get("inventory/warehouses"));

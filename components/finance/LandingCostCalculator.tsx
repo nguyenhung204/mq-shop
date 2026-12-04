@@ -55,10 +55,10 @@ export function LandingCostCalculator() {
 
     const moneyOpts = {
       locale,
-      maxDecimals: 2,
+      maxDecimals: 0,
       allowZero: true,
       allowNegative: false,
-      max: 999999999999.99,
+      max: 999999999999,
     };
 
     const items: LandingCostItemInput[] = [];

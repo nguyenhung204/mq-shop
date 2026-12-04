@@ -134,7 +134,8 @@ describe("views", () => {
       createElement(ItemsTable, { items: [item(), item({ id: "i2", status: "SKIPPED_NO_WALLET", walletTxId: null, creditedAt: null, meta: { reason: "PENDING_ACTIVATION" } })] }),
     );
     expect(html).toContain("123,456,789,012,345,678.90 TWD");
-    expect(html).toContain("398.40");
+    expect(html).toContain(">398<");
+    expect(html).not.toContain("398.40");
     expect(html).toContain('mq-badge-teal">CREDITED');
     expect(html).toContain('mq-badge-muted">SKIPPED_NO_WALLET');
     expect(html).toContain("dividendSettlements.skipReason.PENDING_ACTIVATION");
@@ -149,7 +150,8 @@ describe("views", () => {
   it("owner detail: TWD and points, never someone else's data", () => {
     const html = wrap(createElement(CreditDetailView, { item: item({ userId: undefined, email: undefined, settlementStatus: "COMPLETED" }) }));
     expect(html).toContain("123,456,789,012,345,678.90 TWD");
-    expect(html).toContain("398.40");
+    expect(html).toContain(">398<");
+    expect(html).not.toContain("398.40");
     expect(html).toContain("dividendCredits.settlement");
   });
   it("run panel: explains that the run is synchronous; the list form asks for a quarter, the detail one does not", () => {

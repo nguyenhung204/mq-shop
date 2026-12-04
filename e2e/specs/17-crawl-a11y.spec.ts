@@ -51,6 +51,11 @@ async function ctxFor(browser: Browser, who: Who, w: World, vp = { width: 1280, 
 
 const routes = listAppRoutes();
 
+// MQ-07: no money / points with decimals on screen. Rates ("1 point ≈ NT$32.26", "1 TWD = 0.03 USD") and the report
+// figures whose remainder keeps the totals right (dividend pool, commission pool / company kept) are the exceptions.
+const MONEY_WITH_DECIMALS = /(?:NT\$|MYR|SGD|VND|₫|\$)\s?-?\d[\d,]*\.\d+|\d[\d,]*\.\d+\s?(?:TWD|PTS|points?\b|MYR|SGD|VND|₫)/;
+const DECIMALS_ALLOWED_ROUTE = /^\/admin\/(dividend|mlm)/;
+
 test.describe("crawl: every page", () => {
   for (const route of routes) {
     test(route, async ({ browser }) => {
@@ -76,6 +81,9 @@ test.describe("crawl: every page", () => {
       const body = (await page.locator("body").innerText()).trim();
       expect(body.length, "blank page").toBeGreaterThan(20);
       expect(body).not.toMatch(/Application error|This page couldn.t load/);
+      if (!DECIMALS_ALLOWED_ROUTE.test(route)) {
+        expect(body.split("\n").filter((l) => MONEY_WITH_DECIMALS.test(l) && !/[≈=]|USD/.test(l)), "money shown with decimals").toEqual([]);
+      }
       if (fourXX.length) { fs.mkdirSync(REPORT_DIR, { recursive: true }); fs.appendFileSync(path.join(REPORT_DIR, "crawl-4xx.jsonl"), JSON.stringify({ route, fallbackId: FALLBACK.has(route), calls: [...new Set(fourXX)] }) + "\n"); }
       expect(fiveXX, "HTTP 5xx").toEqual([]);
       expect(errors, "console / page errors").toEqual([]);

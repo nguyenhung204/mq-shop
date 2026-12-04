@@ -16,7 +16,7 @@ const usdOrder = {
 describe("payableView (R4)", () => {
   it("shows payableAmount in payableCurrency, not the TWD total or a re-converted figure", () => {
     const v = payableView(usdOrder);
-    expect(v.amount).toBe("$31.50");
+    expect(v.amount).toBe("$31");
     expect(v.currency).toBe("USD");
     expect(v.amount).not.toContain("1,000");
     expect(v.ledgerTwd).toBe("NT$1,000");
@@ -26,7 +26,7 @@ describe("payableView (R4)", () => {
     expect(payableView({ ...usdOrder, fxRateLocked: null }).lockedRate).toBeNull();
   });
   it("is stable when the live rate would differ (uses the order's own fields only)", () => {
-    expect(payableView({ ...usdOrder, fxRate: 0.5, displayTotal: 500 }).amount).toBe("$31.50");
+    expect(payableView({ ...usdOrder, fxRate: 0.5, displayTotal: 500 }).amount).toBe("$31");
   });
   it("TWD orders: payable in TWD, no rate, no separate ledger hint", () => {
     const v = payableView({ total: 500, currency: "TWD", payableAmount: 500, payableCurrency: "TWD", fxRateLocked: null });
@@ -42,21 +42,21 @@ describe("payableView (R4)", () => {
   });
   it("older API without payable fields falls back to the order snapshot", () => {
     const v = payableView({ total: 1000, currency: "TWD", displayCurrency: "USD", fxRate: 0.031, displayTotal: 31 });
-    expect(v.amount).toBe("$31.00");
+    expect(v.amount).toBe("$31");
     expect(v.lockedRate).toBeNull();
   });
 });
 
 describe("formatOrderMoney with payable fields", () => {
   it("total uses payable", () => {
-    expect(formatOrderMoney(usdOrder, "total").primary).toBe("$31.50");
+    expect(formatOrderMoney(usdOrder, "total").primary).toBe("$31");
   });
   it("subtotal / shipping are not replaced by the payable total", () => {
     const m = formatOrderMoney({ ...usdOrder, subtotal: 900, shippingFee: 100 }, "shippingFee");
-    expect(m.primary).not.toBe("$31.50");
+    expect(m.primary).not.toBe("$31");
   });
   it("a line amount never reuses the order payable", () => {
-    expect(formatOrderLineMoney(usdOrder, 200).primary).not.toBe("$31.50");
+    expect(formatOrderLineMoney(usdOrder, 200).primary).not.toBe("$31");
   });
 });
 

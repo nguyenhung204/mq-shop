@@ -71,7 +71,7 @@ function WalletAdjustInner() {
     }
     const parsedAmount = parseLocaleMoneyInput(amount, {
       locale,
-      maxDecimals: 2,
+      maxDecimals: 0,
       allowZero: false,
       allowNegative: true,
       min: -1000000,
@@ -81,7 +81,7 @@ function WalletAdjustInner() {
       setAmountError(
         getMoneyInputErrorMessage(parsedAmount.error, t, {
           locale,
-          maxDecimals: 2,
+          maxDecimals: 0,
           min: -1000000,
           max: 1000000,
         }),

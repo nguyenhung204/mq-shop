@@ -44,7 +44,7 @@ export function runQuarterParam(raw: string): string | null {
   return `${Math.floor(code / 10)}Q${code % 10}`;
 }
 
-/** Whole TWD part with grouping + 2 decimals from integer cents TEXT, with BigInt (no float at any step). */
+/** Whole TWD part with grouping (+ 2 decimals only when there are cents) from integer cents TEXT, with BigInt (no float at any step). */
 export function formatCentsText(cents: string | null | undefined, locale = "en-US"): string {
   if (cents == null || !/^-?\d+$/.test(cents)) return "—";
   const neg = cents.startsWith("-");
@@ -54,7 +54,7 @@ export function formatCentsText(cents: string | null | undefined, locale = "en-U
   const frac = padded.slice(-2);
   const wholeFmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(BigInt(whole));
   const sep = new Intl.NumberFormat(locale, { minimumFractionDigits: 1 }).formatToParts(1.1).find((p) => p.type === "decimal")?.value ?? ".";
-  return `${neg ? "-" : ""}${wholeFmt}${sep}${frac}`;
+  return `${neg ? "-" : ""}${wholeFmt}${frac === "00" ? "" : `${sep}${frac}`}`;
 }
 
 export function formatMoney(m: Money | null | undefined, locale = "en-US"): string {

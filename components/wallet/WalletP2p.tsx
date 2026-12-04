@@ -21,16 +21,16 @@ import {
 import { Container, PageHero } from "@/components/ui/shared";
 import { getErrorMessage } from "@/lib/queries/utils";
 import {
-  formatBlurMoneyInput,
   getMoneyInputErrorMessage,
   parseLocaleMoneyInput,
 } from "@/lib/money";
+import { truncWhole } from "@/lib/fx/convert";
 
 const AMOUNT_PRESETS = [10, 20, 50, 100, 200, 500] as const;
 
 function formatPreset(n: number): string {
   if (!Number.isFinite(n)) return "0";
-  return String(Number(n.toFixed(2)));
+  return String(truncWhole(n));
 }
 
 function P2pPanel({
@@ -87,11 +87,8 @@ function P2pPanel({
       label: formatPreset(n),
       value: formatPreset(n),
     }));
-    if (available > 0) {
-      const maxCanonical = (Math.round(available * 100) / 100).toFixed(2).replace(/\.?0+$/, "");
-      const maxVal = maxCanonical.includes(".")
-        ? formatBlurMoneyInput(maxCanonical, locale ?? "en", 2)
-        : maxCanonical;
+    if (truncWhole(available) > 0) {
+      const maxVal = String(truncWhole(available));
       if (!chips.some((c) => c.value === maxVal)) {
         chips.push({
           key: "all",
@@ -174,17 +171,17 @@ function P2pPanel({
     setAmountError("");
     const parsedAmount = parseLocaleMoneyInput(amount, {
       locale,
-      maxDecimals: 2,
+      maxDecimals: 0,
       allowZero: false,
       allowNegative: false,
-      max: 999999999999.99,
+      max: 999999999999,
     });
     if (!parsedAmount.ok) {
       setAmountError(
         getMoneyInputErrorMessage(parsedAmount.error, t, {
           locale,
-          maxDecimals: 2,
-          max: 999999999999.99,
+          maxDecimals: 0,
+          max: 999999999999,
         }),
       );
       return;

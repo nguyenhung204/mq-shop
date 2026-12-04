@@ -82,6 +82,6 @@ describe("region display conversion", () => {
 
   it("formats VND without fraction digits", () => {
     expect(formatDisplayMoney(25808, "VND")).toMatch(/25,?808/);
-    expect(formatDisplayMoney(32.26, "TWD")).toContain("32.26");
+    expect(formatDisplayMoney(32.26, "TWD")).toBe("NT$32");
   });
 });

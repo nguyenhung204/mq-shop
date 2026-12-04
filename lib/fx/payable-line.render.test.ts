@@ -20,7 +20,7 @@ describe("PayableLine (rendered, R4)", () => {
       payableCurrency: "USD",
       fxRateLocked: 0.0315,
     });
-    expect(html).toContain("$31.50");
+    expect(html).toContain("$31");
     expect(html).toContain("orders.payable.amountDue");
     expect(html).toContain("orders.payable.rateLocked");
     expect(html).toContain("orders.payable.ledgerNote");

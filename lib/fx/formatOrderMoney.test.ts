@@ -9,7 +9,7 @@ describe("formatOrderMoney", () => {
       fxRate: 0.1269,
       displayTotal: 12.69,
     });
-    expect(result.primary).toContain("12.69");
+    expect(result.primary).toBe("MYR\u00a012");
     expect(result.ledgerHint).toBeTruthy();
     expect(result.showCurrencySuffix).toBe(false);
   });
@@ -20,7 +20,7 @@ describe("formatOrderMoney", () => {
       displayCurrency: "USD",
       fxRate: 0.031,
     });
-    expect(result.primary).toContain("3.10");
+    expect(result.primary).toBe("$3");
     expect(result.ledgerHint).toBeTruthy();
   });
 
@@ -49,7 +49,7 @@ describe("formatOrderMoney", () => {
 describe("formatOrderLineMoney", () => {
   it("uses the line total, not the order total (legacy TWD order)", () => {
     const line = formatOrderLineMoney({ currency: "TWD" }, 89.97);
-    expect(line.primary).toContain("89.97");
+    expect(line.primary).toBe("NT$89");
     expect(line.primary).not.toContain("2,094.97");
   });
 
@@ -58,7 +58,7 @@ describe("formatOrderLineMoney", () => {
       { displayCurrency: "USD", fxRate: 0.03, displayTotal: 62.85 },
       2000,
     );
-    expect(line.primary).toContain("60.00");
+    expect(line.primary).toBe("$60");
     expect(line.ledgerHint).toContain("2,000");
   });
 });
@@ -67,7 +67,7 @@ describe("formatOrderLineMoney with a full order object (M15 regression)", () =>
   it("TWD order: uses the line total even though the order has a different total", () => {
     const order = { total: 999, displayTotal: 99999, currency: "TWD" };
     const line = formatOrderLineMoney(order, 89.97);
-    expect(line.primary).toContain("89.97");
+    expect(line.primary).toBe("NT$89");
     expect(line.primary).not.toContain("999");
   });
 
@@ -75,8 +75,8 @@ describe("formatOrderLineMoney with a full order object (M15 regression)", () =>
     const order = { total: 999, displayTotal: 99999, displayCurrency: "USD", fxRate: 0.03, currency: "TWD" };
     const a = formatOrderLineMoney(order, 2000);
     const b = formatOrderLineMoney(order, 100);
-    expect(a.primary).toContain("60.00");
-    expect(b.primary).toContain("3.00");
+    expect(a.primary).toBe("$60");
+    expect(b.primary).toBe("$3");
     expect(a.ledgerHint).toContain("2,000");
     expect(a.primary).not.toContain("99,999");
   });

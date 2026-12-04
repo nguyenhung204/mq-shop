@@ -21,7 +21,7 @@ import {
  *  - promotions (MK-02..05) do NOT change the checkout price (flows-audit H-04; business-rules "out of MVP"; open finding, no owner decision recorded).
  *
  * Oracle: BigInt on the raw DB rows (fx_rates, orders, order_items), independent of lib/fx and of the backend money util.
- * Cart: two lines of ONE two-variant product (S 1234.00 TWD x1, M 2350.50 TWD x2) => subtotal 5935.00, shipping 5.00, total 5940.00 TWD.
+ * Cart: two lines of ONE two-variant product (S 1234.00 TWD x1, M 2350.00 TWD x2) => subtotal 5934.00, shipping 5.00, total 5939.00 TWD.
  */
 test.describe.configure({ timeout: 240_000 });
 test.use({ actionTimeout: 20_000 }); // a wrong selector fails in 20 s, not at the test timeout
@@ -35,7 +35,7 @@ test.describe("19 cart -> checkout -> order (UI)", () => {
   let promoId: string;
 
   test.beforeAll(async () => {
-    shop = await createVariantShop(["1234.00", "2350.50"], 60);
+    shop = await createVariantShop(["1234.00", "2350.00"], 60);
     // an ACTIVE seller promotion on variant M (10% off): by spec it should lower the price, by H-04 the checkout ignores it
     const api = shop.seller.user.api;
     const promo = await ok<any>(
@@ -67,7 +67,7 @@ test.describe("19 cart -> checkout -> order (UI)", () => {
         const subC = cS * BigInt(QTY_S) + cM * BigInt(QTY_M);
         const shipC = 500n;
         const totC = subC + shipC;
-        expect(centsText(subC)).toBe("5935.00");
+        expect(centsText(subC)).toBe("5934.00");
 
         const stockBefore = await stockOf([S.id, M.id]);
 
@@ -143,7 +143,7 @@ test.describe("19 cart -> checkout -> order (UI)", () => {
         const items = await sql<any>(`SELECT variant_id, unit_price, quantity, line_total, sku FROM order_items WHERE order_id = $1 ORDER BY unit_price`, [orderId]);
         expect(items.map((i) => [i.variant_id, i.unit_price, i.quantity, i.line_total])).toEqual([
           [S.id, "1234.00", QTY_S, "1234.00"],
-          [M.id, "2350.50", QTY_M, "4701.00"], // list price: the active 10% promotion on M did not reduce it (H-04)
+          [M.id, "2350.00", QTY_M, "4700.00"], // list price: the active 10% promotion on M did not reduce it (H-04)
         ]);
         // stock reserved
         const stockAfter = await stockOf([S.id, M.id]);
@@ -152,7 +152,7 @@ test.describe("19 cart -> checkout -> order (UI)", () => {
         expect(stockBefore[M.id].available - stockAfter[M.id].available).toBe(QTY_M);
 
         // 5. thank-you box and the order page show the amount to pay in the region currency with the locked rate
-        const payableText = fmtShown(centsDecimalAt(o.display_total, r.cur), r.cur, r.lang);
+        const payableText = fmtShown(o.display_total, r.cur, r.lang);
         await expect(page.locator("[data-payable]")).toContainText(payableText);
         const cartAfter = await page.evaluate(() => (JSON.parse(localStorage.getItem("mq-cart-v2") ?? "{}")?.state?.items ?? []).length);
         expect(cartAfter).toBe(0);
@@ -165,7 +165,7 @@ test.describe("19 cart -> checkout -> order (UI)", () => {
         }
         const api = await ok<any>(await buyer.api.get(`orders/${orderId}`));
         const ord = api.order ?? api;
-        expect(ord.total).toBe(5940);
+        expect(ord.total).toBe(5939);
         expect(ord.payableCurrency).toBe(r.cur);
         expect(centsText(BigInt(Math.round(ord.payableAmount * 100)))).toBe(o.display_total);
         health.assertClean(`${r.code} cart flow`);
@@ -192,42 +192,9 @@ test.describe("19 cart -> checkout -> order (UI)", () => {
       }),
     );
     const order = o.order ?? o;
-    expect(order.total).toBe(2355.5); // 2350.50 + 5.00, no discount line
+    expect(order.total).toBe(2355); // 2350 + 5, no discount line
     const [row] = await sql<any>(`SELECT subtotal::text AS s, total::text AS t FROM orders WHERE id = $1`, [order.id]);
-    expect([row.s, row.t]).toEqual(["2350.50", "2355.50"]);
-  });
-
-  test("TWD amount with cents (2350.50): product page, cart and 'amount to pay' show the exact ledger amount, not a rounded one", async ({ browser }) => {
-    // Spec: ledger amounts are TWD numeric(12,2) and "the buyer pays displayTotal" (payable-amount.ts doc: 2 dp). A buyer told to pay a
-    // rounded NT$2,356 for an order of 2355.50 would pay 0.50 more than the shop's ledger says.
-    const M = shop.variants[1];
-    const b = await buyerInRegion("TW", "twdcents");
-    const o = await ok<any>(
-      await b.api.post("orders/checkout", {
-        items: [{ variantId: M.id, quantity: 1 }],
-        shippingAddress: { fullName: "E2E", phone: "0900000000", line1: "1 Test Road", city: "Taipei", country: "TW" },
-        paymentMethod: "OFF_PLATFORM",
-      }),
-    );
-    const orderId: string = (o.order ?? o).id;
-    const [row] = await sql<any>(`SELECT total::text AS t, display_total::text AS dt FROM orders WHERE id = $1`, [orderId]);
-    expect([row.t, row.dt]).toEqual(["2355.50", "2355.50"]);
-    const exact = (v: string) => new Intl.NumberFormat("zh-TW", { style: "currency", currency: "TWD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v as unknown as number);
-    const { page, context } = await uiAs(browser, b, { lang: "zh-TW", region: "tw" });
-    try {
-      const seen: Record<string, string> = {};
-      await page.goto(`/product/${shop.productId}`);
-      await page.getByRole("button", { name: M.label, exact: true }).click();
-      seen.pdp = (await page.locator("span.text-2xl").first().innerText()).trim();
-      await page.goto(`/orders/${orderId}`);
-      seen.payable = (await page.locator("[data-payable] strong").innerText()).trim();
-      const wants = { pdp: exact("2350.50"), payable: exact("2355.50") };
-      test.info().annotations.push({ type: "observed", description: JSON.stringify({ seen, wants, dbTotal: row.t }) });
-      expect.soft(seen.pdp, "product page price of a 2350.50 TWD variant").toBe(wants.pdp);
-      expect.soft(seen.payable, "amount to pay of a 2355.50 TWD order").toBe(wants.payable);
-    } finally {
-      await context.close();
-    }
+    expect([row.s, row.t]).toEqual(["2350.00", "2355.00"]);
   });
 
   test("USD (no region, API only): the order page shows the amount in USD at the locked rate; the cart UI has no USD", async ({ browser }) => {
@@ -272,11 +239,6 @@ const toDecimal8 = (v: string): string => {
   return `${w}.${f.padEnd(8, "0").slice(0, 8)}`;
 };
 /** DB display_total (2 dp text) as the decimal text at the precision of the currency, round-half-up (what the order page prints). */
-function centsDecimalAt(twoDp: string, cur: string): string {
-  const c = toCents(twoDp);
-  if (cur === "VND") return String((c * 2n + 100n) / 200n);
-  return twoDp;
-}
 async function stockOf(variantIds: string[]): Promise<Record<string, { available: number; reserved: number }>> {
   // SQL: read-only ground truth of the stock counters
   const rows = await sql<any>(`SELECT variant_id, sum(available_stock)::int AS a, sum(reserved_stock)::int AS r FROM warehouse_inventories WHERE variant_id = ANY($1::uuid[]) GROUP BY variant_id`, [variantIds]);

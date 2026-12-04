@@ -73,9 +73,10 @@ export function CurrencyInput({
 
   const [displayString, setDisplayString] = useState<string>(() => {
     if (value == null || !Number.isFinite(value)) return "";
+    // MQ-07: an older fractional value is shown as it is (with the error), never silently rounded
     return formatLocaleNumber(value, activeLocale, {
-      minDecimals: decimals > 0 ? decimals : 0,
-      maxDecimals: decimals,
+      minDecimals: 0,
+      maxDecimals: Number.isInteger(value) ? decimals : 2,
     });
   });
 
@@ -134,8 +135,8 @@ export function CurrencyInput({
     }
     setDisplayString(
       formatLocaleNumber(value, activeLocale, {
-        minDecimals: decimals > 0 ? decimals : 0,
-        maxDecimals: decimals,
+        minDecimals: 0,
+        maxDecimals: Number.isInteger(value) ? decimals : 2,
       }),
     );
   }, [value, activeLocale, decimals, displayString, min, max, onChange]);

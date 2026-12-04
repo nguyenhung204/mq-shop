@@ -4,7 +4,7 @@ import { commissionAmounts, transferPreviewLabel } from "./display";
 describe("commissionAmounts (M2)", () => {
   it("shows credited points as main and TWD as secondary, not TWD as points", () => {
     const r = commissionAmounts({ points: 31.5, payoutAmount: "1000.00" }, "pts");
-    expect(r.main).toBe("31.5 pts");
+    expect(r.main).toBe("31 pts");
     expect(r.twd).toContain("1,000");
     expect(r.main).not.toContain("1,000");
   });

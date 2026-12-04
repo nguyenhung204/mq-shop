@@ -8,7 +8,7 @@ import type {
 } from "@/lib/api/refund-cases";
 import { REFUND_CASE_STATUSES } from "@/lib/api/refund-cases";
 import { gmt8DayStartIso } from "@/lib/i18n/gmt8-calendar";
-import { centsToDecimalString, parseDecimalToCents } from "@/lib/money";
+import { centsToDecimalString, parseDecimalToCents, cutFraction } from "@/lib/money";
 
 export const NOTE_MAX = 1000;
 export const REFERENCE_MAX = 120;
@@ -196,7 +196,8 @@ export function amountCents(amount: string | null | undefined): number | null {
 export function formatCaseAmount(amount: string | null | undefined, currency: string): string {
   const c = amountCents(amount);
   if (c === null) return "—";
-  return currency ? `${centsToDecimalString(c)} ${currency}` : centsToDecimalString(c);
+  const text = cutFraction(centsToDecimalString(c)); // MQ-07
+  return currency ? `${text} ${currency}` : text;
 }
 
 // ---- admin filters ----------------------------------------------------------------------------

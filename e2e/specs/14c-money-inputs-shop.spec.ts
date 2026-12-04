@@ -19,8 +19,8 @@ import { sql } from "../support/db";
 import { expectMoney, rawFor, centsOf, moneyMsg, VALUES, type MoneyProfile } from "../support/money-inputs";
 
 const PROMO_PERCENT: MoneyProfile = { maxDec: 2, allowZero: false, allowNeg: false, max: 100 };
-const PROMO_FIXED: MoneyProfile = { maxDec: 2, allowZero: false, allowNeg: false, max: 9999999999.99 };
-const PROMO_BUDGET: MoneyProfile = { maxDec: 2, allowZero: false, allowNeg: false, max: 999999999999.99 };
+const PROMO_FIXED: MoneyProfile = { maxDec: 0, allowZero: false, allowNeg: false, max: 9999999999 };
+const PROMO_BUDGET: MoneyProfile = { maxDec: 0, allowZero: false, allowNeg: false, max: 999999999999 };
 
 async function openPromoForm(page: Page, locale: Locale, sku: string, type: "PERCENT" | "FIXED") {
   await page.goto("/seller/promotions");
@@ -63,7 +63,7 @@ for (const locale of LOCALES) {
         let msg = "(no message)";
         try { await form.locator(".mq-alert-error").first().waitFor({ state: "visible", timeout: 3000 }); msg = (await form.locator(".mq-alert-error").first().innerText()).trim(); } catch { /* none */ }
         const kept = (await input.inputValue()) === raw;
-        row(rows, v.id, raw, `${moneyMsg(locale, exp.code, { maxDecimals: 2, max: profile.max })} | kept=true | req=0`, `${msg} | kept=${kept} | req=${reqs.count() - n0}`, exp.code);
+        row(rows, v.id, raw, `${moneyMsg(locale, exp.code, { maxDecimals: profile.maxDec, max: profile.max })} | kept=true | req=0`, `${msg} | kept=${kept} | req=${reqs.count() - n0}`, exp.code);
         await input.fill(""); // clears the banner state is not needed; the next fill replaces it
       }
       saveResults(`${cellName}/invalid`, locale, rows);
@@ -114,7 +114,7 @@ test("promotion PERCENT 100 is the top of the range, 100.01 is refused (stored e
 
 // ---------------------------------------------------------------------------------------------------------------------
 // CurrencyInput cells: SKU selling price (seller /seller/inventory "Add SKU") and storefront price filter (/shop).
-//  Both use <CurrencyInput currency="TWD"> = 2 decimals (TWD keeps its cents), min 0 (no negatives), zero allowed, SKU max 9999999999.99. The error is shown on blur
+//  Both use <CurrencyInput currency="TWD"> = whole numbers (MQ-07), min 0 (no negatives), zero allowed, SKU max 9999999999.99. The error is shown on blur
 //  under the field (role=alert) and the typed text must stay. Documented verdicts (TEST-GUIDE 8.1/8.2): "1.234" -> AMBIGUOUS_FORMAT on en/zh-TW,
 //  100.5 / 100.555 / 0.001 -> decimals error, NT$100 / 12abc / abc / 1e3 / +5 -> invalid chars, "1 000" -> invalid, fullwidth 123.45 -> normalised then
 //  TOO_MANY_DECIMALS, 1,234 (en) / 1.234 (vi) -> 1234.
@@ -130,16 +130,11 @@ function blankMsg(locale: Locale, id: string, actualMsg: string, strict: string)
   return actualMsg === "(no message)" || actualMsg === tr(locale, "moneyInput.empty") ? actualMsg : tr(locale, "moneyInput.empty");
 }
 
-const CURRENCY0: MoneyProfile = { maxDec: 2, allowZero: true, allowNeg: false, max: 9999999999.99 };
-const FILTER0: MoneyProfile = { maxDec: 2, allowZero: true, allowNeg: false };
+const CURRENCY0: MoneyProfile = { maxDec: 0, allowZero: true, allowNeg: false, max: 9999999999.99 };
+const FILTER0: MoneyProfile = { maxDec: 0, allowZero: true, allowNeg: false };
 
-/** Blur display the product should show for a canonical integer: grouped by the language. */
-/** TWD inputs keep their cents: on blur the product shows the integer part grouped by the language and ALWAYS two decimals (100 -> 100.00 en / 100,00 vi). */
-const blurDisplay = (canonical: string, locale: Locale) => {
-  const [int, frac = ""] = canonical.split(".");
-  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, locale === "vi" ? "." : ",");
-  return `${grouped}${locale === "vi" ? "," : "."}${frac.padEnd(2, "0").slice(0, 2)}`;
-};
+/** On blur the product groups the whole number by the language (MQ-07: no decimals). */
+const blurDisplay = (canonical: string, locale: Locale) => canonical.replace(/\B(?=(\d{3})+(?!\d))/g, locale === "vi" ? "." : ",");
 
 for (const locale of LOCALES) {
   test(`SKU selling price [${locale}]: rejected values show the exact message on blur, keep the text, no API call`, async ({ browser }) => {
@@ -167,7 +162,7 @@ for (const locale of LOCALES) {
       try { await form.locator("p[role=alert]").first().waitFor({ state: "visible", timeout: 1000 }); msg = (await form.locator("p[role=alert]").first().innerText()).trim(); } catch { /* none */ }
       await form.getByRole("button", { name: tr(locale, "seller.inventoryPage.createSku") }).click();
       await form.waitFor({ state: "hidden", timeout: 1500 }).catch(() => undefined); // an accepted submit closes the form; bounded wait before counting requests
-      row(rows, v.id, raw, `${blankMsg(locale, v.id, msg, moneyMsg(locale, exp.code, { maxDecimals: 2, min: 0, max: 9999999999.99 }))} | kept=true | req=0`, `${msg} | kept=${shown === raw}${shown === raw ? "" : ` (field became ${JSON.stringify(shown)})`} | req=${reqs.count() - n0}`, exp.code);
+      row(rows, v.id, raw, `${blankMsg(locale, v.id, msg, moneyMsg(locale, exp.code, { maxDecimals: 0, min: 0, max: 9999999999.99 }))} | kept=true | req=0`, `${msg} | kept=${shown === raw}${shown === raw ? "" : ` (field became ${JSON.stringify(shown)})`} | req=${reqs.count() - n0}`, exp.code);
     }
     saveResults("sku-price/invalid", locale, rows);
     await context.close();
@@ -210,7 +205,7 @@ for (const locale of LOCALES) {
     const listing = watchRequests(page, "GET", /minPrice=|maxPrice=/);
     await page.goto("/shop");
     const form = page.locator("form").filter({ has: page.getByPlaceholder(tr(locale, "storefront.minPrice")) });
-    await expect(form.getByText("TWD", { exact: true })).toBeVisible(); // display currency pinned: TWD (2 decimals input)
+    await expect(form.getByText("TWD", { exact: true })).toBeVisible(); // display currency pinned: TWD
     const input = form.getByPlaceholder(tr(locale, "storefront.minPrice"));
     const rows: ResultRow[] = [];
     for (const v of VALUES) {
@@ -226,7 +221,7 @@ for (const locale of LOCALES) {
       try { await form.locator("p[role=alert]").first().waitFor({ state: "visible", timeout: 1500 }); msg = (await form.locator("p[role=alert]").first().innerText()).trim(); } catch { /* none */ }
       const shown = await input.inputValue();
       const urlFiltered = /minPrice=/.test(page.url());
-      row(rows, v.id, raw, `${blankMsg(locale, v.id, msg, moneyMsg(locale, exp.code, { maxDecimals: 2, min: 0 }))} | kept=true | filtered=false`, `${msg} | kept=${shown === raw}${shown === raw ? "" : ` (field became ${JSON.stringify(shown)})`} | filtered=${urlFiltered || listing.count() > n0}`, exp.code);
+      row(rows, v.id, raw, `${blankMsg(locale, v.id, msg, moneyMsg(locale, exp.code, { maxDecimals: 0, min: 0 }))} | kept=true | filtered=false`, `${msg} | kept=${shown === raw}${shown === raw ? "" : ` (field became ${JSON.stringify(shown)})`} | filtered=${urlFiltered || listing.count() > n0}`, exp.code);
       if (urlFiltered) await page.goto("/shop");
     }
     saveResults("price-filter/invalid", locale, rows);

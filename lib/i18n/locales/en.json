@@ -2210,7 +2210,7 @@
         },
         "shippingFeeTwd": {
           "label": "Shipping fee (TWD)",
-          "description": "Shipping fee charged on every checkout (0 to 1,000,000, up to 2 decimals) and recorded on the order. Orders already placed keep their fee. Default 5.00."
+          "description": "Shipping fee charged on every checkout (a whole number from 0 to 1,000,000) and recorded on the order. Orders already placed keep their fee. Default 5."
         }
       },
       "on": "On",
@@ -4374,6 +4374,7 @@
     "invalidChars": "Only digits and valid separators are allowed (e.g. {example}).",
     "ambiguousFormat": "Ambiguous number format for your language. Use {example}.",
     "tooManyDecimals": "At most {maxDecimals} decimal place(s) allowed (e.g. {example}).",
+    "wholeOnly": "Whole numbers only (e.g. {example}).",
     "negativeNotAllowed": "Negative values are not allowed.",
     "zeroNotAllowed": "Value must be greater than zero.",
     "tooLarge": "Value is too large.",

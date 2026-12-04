@@ -71,8 +71,8 @@ describe("CaseCard buttons come from actions[] only", () => {
   });
   it("shows the amount by integer split plus the display amount, overdue badge and no partial/full kind", () => {
     const html = card({ isPartial: true, overdue: true, amount: "250.50" });
-    expect(html).toContain("250.50 TWD");
-    expect(html).toContain("31.00 SGD");
+    expect(html).toContain("250 TWD");
+    expect(html).toContain("31 SGD");
     expect(html).not.toContain("refundCases.kind");
     expect(html).toContain("refundCases.overdue");
   });
@@ -124,8 +124,9 @@ describe("admin views", () => {
   it("summary shows every counter, the amounts per currency and the overdue rule", () => {
     const html = wrap(createElement(RefundSummaryView, { summary }));
     for (const k of ["open", "awaitingBuyer", "disputed", "buyerConfirmed", "closed", "overdue", "total"]) expect(html).toContain(`refundCases.summary.${k}`);
-    expect(html).toContain("1500.50");
-    expect(html).toContain("250.00");
+    expect(html).toContain("1500");
+    expect(html).not.toContain("1500.50");
+    expect(html).toContain("250");
     expect(html).toContain("refundCases.summary.overdueRule");
     expect(wrap(createElement(RefundSummaryView, { summary: { ...summary, overdueDays: null } }))).toContain("refundCases.summary.overdueOff");
   });
@@ -195,7 +196,7 @@ describe("admin views: formatting details", () => {
   };
   it("summary amounts carry no trailing space", () => {
     const html = wrap(createElement(RefundSummaryView, { summary }));
-    expect(html).toContain(">100.00</td>");
+    expect(html).toContain(">100</td>");
     expect(html).not.toMatch(/\d\.\d\d\s+<\/td>/);
   });
   it("the RMA status of a case goes through translateStatus and every RMA status has a label in all locales", async () => {

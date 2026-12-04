@@ -28,7 +28,7 @@ import { AdminCardListSkeleton } from "@/components/ui/Skeleton";
 import { getErrorMessage } from "@/lib/queries/utils";
 import { formatDateTimeGmt8, gmt8DateTimeLocalToIso } from "@/lib/i18n/gmt8-calendar";
 import { toIntlLocale } from "@/lib/i18n/locale-format";
-import { getMoneyInputErrorMessage, parseLocaleMoneyInput } from "@/lib/money";
+import { getMoneyInputErrorMessage, parseLocaleMoneyInput, stripZeroFraction, cutFraction } from "@/lib/money";
 
 const TYPES: PromotionType[] = ["PERCENT", "FIXED", "FREE_SHIP", "VOUCHER"];
 const STATUSES: Array<PromotionStatus | ""> = [
@@ -112,17 +112,17 @@ function buildBody(
   if (form.budget.trim()) {
     const budgetParsed = parseLocaleMoneyInput(form.budget, {
       locale,
-      maxDecimals: 2,
+      maxDecimals: 0,
       allowZero: false,
       allowNegative: false,
-      max: 999999999999.99,
+      max: 999999999999,
     });
     if (!budgetParsed.ok) {
       return {
         error: getMoneyInputErrorMessage(budgetParsed.error, t, {
           locale,
-          maxDecimals: 2,
-          max: 999999999999.99,
+          maxDecimals: 0,
+          max: 999999999999,
         }),
       };
     }
@@ -130,10 +130,11 @@ function buildBody(
   }
 
   if (form.type !== "FREE_SHIP") {
-    const maxDiscount = form.type === "PERCENT" ? 100 : 9999999999.99;
+    const maxDiscount = form.type === "PERCENT" ? 100 : 9999999999;
+    const discDecimals = form.type === "PERCENT" ? 2 : 0;
     const discParsed = parseLocaleMoneyInput(form.discountValue, {
       locale,
-      maxDecimals: 2,
+      maxDecimals: discDecimals,
       allowZero: false,
       allowNegative: false,
       max: maxDiscount,
@@ -142,7 +143,7 @@ function buildBody(
       return {
         error: getMoneyInputErrorMessage(discParsed.error, t, {
           locale,
-          maxDecimals: 2,
+          maxDecimals: discDecimals,
           max: maxDiscount,
         }),
       };
@@ -442,10 +443,10 @@ function PromotionsInner() {
             {items.map((p) => {
               const metaParts = [
                 p.type !== "FREE_SHIP"
-                  ? t("admin.promotions.discount", { value: p.discountValue })
+                  ? t("admin.promotions.discount", { value: stripZeroFraction(p.discountValue) })
                   : null,
                 p.code ? t("admin.promotions.code", { code: p.code }) : null,
-                p.budget ? t("admin.promotions.budgetLine", { budget: p.budget }) : null,
+                p.budget ? t("admin.promotions.budgetLine", { budget: cutFraction(p.budget) }) : null,
                 `${formatDateTimeGmt8(p.startAt, toIntlLocale(locale))} → ${formatDateTimeGmt8(p.endAt, toIntlLocale(locale))}`,
               ].filter(Boolean);
 

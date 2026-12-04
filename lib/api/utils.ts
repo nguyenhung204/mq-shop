@@ -1,5 +1,5 @@
 import { tt } from "@/lib/i18n/tt";
-import { formatMoneyForCurrency } from "@/lib/fx/convert";
+import { formatMoneyForCurrency, truncWhole } from "@/lib/fx/convert";
 
 export function asArray<T>(data: unknown): T[] {
   if (!data) return [];
@@ -106,9 +106,8 @@ export function formatPoints(
   const n = typeof value === "string" ? Number(value) : value ?? 0;
   if (!Number.isFinite(n)) return `0 ${suffix}`;
   return `${new Intl.NumberFormat("en-US", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(n)} ${suffix}`;
+    maximumFractionDigits: 0,
+  }).format(truncWhole(n))} ${suffix}`;
 }
 
 /** Format BE percent strings (e.g. `"5.0000"`) as `5%` / `6.5%`. */

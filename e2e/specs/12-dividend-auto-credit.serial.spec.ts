@@ -256,7 +256,8 @@ test("dividend auto credit: off by default, needs the first quarter, pays each a
       await ownerUi.page.goto("/dividend-credits");
       const row = ownerUi.page.locator("tbody tr").first();
       await expect(row).toContainText(`${QX.slice(0, 4)} Q${QX.slice(5)}`);
-      await expect(row).toContainText(cents2(pointsOracle(a.twd, String(s.fxRateTwdUsd), String(s.pointUsdValue))));
+      // MQ-07: the points cell shows a whole number
+      await expect(row.getByRole("cell", { name: String(pointsOracle(a.twd, String(s.fxRateTwdUsd), String(s.pointUsdValue)) / 100n), exact: true })).toBeVisible();
       await expect(row).toContainText("Credited");
       await ownerUi.context.close();
       void i;
@@ -302,7 +303,7 @@ test("dividend auto credit: off by default, needs the first quarter, pays each a
     const csv = await sa.get(`admin/accounting-export/dividend-settlements?quarter=${QX}`);
     const text = await csv.text();
     expect(text).toContain(`TOTAL ITEMS rows=${holders.length}`);
-    expect(text).toContain(`TOTAL REMAINDER settlements=1,,,,,${cents2(remainderCents)}`);
+    expect(text).toContain(`TOTAL REMAINDER settlements=1,,,,,${cents2(remainderCents).replace(/\.00$/, "")}`);
     await settlementUi.context.close();
   } finally {
     // always back to the safe default: switch OFF, first quarter cleared (the settled quarter stays: it is final by design)

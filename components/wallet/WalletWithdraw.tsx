@@ -57,6 +57,7 @@ function WithdrawPanel({
     formatRegion,
     formatTwd,
     formatTwdAsRegion,
+    formatRate,
   } = usePointsDisplayFx();
 
   const [amount, setAmount] = useState("");
@@ -83,10 +84,10 @@ function WithdrawPanel({
     () =>
       parseLocaleMoneyInput(amount, {
         locale,
-        maxDecimals: 2,
+        maxDecimals: 0,
         allowZero: false,
         allowNegative: false,
-        max: 999999999999.99,
+        max: 999999999999,
       }),
     [amount, locale],
   );
@@ -102,17 +103,17 @@ function WithdrawPanel({
     setAmountError("");
     const parsedAmount = parseLocaleMoneyInput(amount, {
       locale,
-      maxDecimals: 2,
+      maxDecimals: 0,
       allowZero: false,
       allowNegative: false,
-      max: 999999999999.99,
+      max: 999999999999,
     });
     if (!parsedAmount.ok) {
       setAmountError(
         getMoneyInputErrorMessage(parsedAmount.error, t, {
           locale,
-          maxDecimals: 2,
-          max: 999999999999.99,
+          maxDecimals: 0,
+          max: 999999999999,
         }),
       );
       return;
@@ -161,14 +162,14 @@ function WithdrawPanel({
         {onePointDisplay != null ? (
           <p className="text-xs text-mq-text-muted">
             {t("wallet.pointsRateToday", {
-              amount: formatRegion(onePointDisplay) ?? "",
+              amount: formatRate(onePointDisplay),
             })}
           </p>
         ) : null}
         {!isRegionTwd && onePointTwd != null ? (
           <p className="text-xs text-mq-text-muted">
             {t("wallet.pointsRateTwd", {
-              amount: formatTwd(onePointTwd) ?? "",
+              amount: formatRate(onePointTwd, "TWD"),
             })}
           </p>
         ) : null}

@@ -13,6 +13,7 @@ import {
   seedSlots,
   type QuarterClaim,
 } from "../support/admin-flows";
+import { sql } from "../support/db";
 
 /**
  * Flow 6 (report part): quarter report numbers, lock and the client's worked examples.
@@ -40,7 +41,9 @@ interface World {
 async function build(unitPrice: string, versions: number[][]): Promise<World> {
   const claim = await claimQuarter();
   try {
-    const seller = await createSellerWithSku({ unitPrice, prefix: "divseller" });
+    // the client example needs a fractional sales base: prices are whole since MQ-07, so it is written to the DB directly
+    const seller = await createSellerWithSku({ unitPrice: unitPrice.replace(/\.\d+$/, ".00"), prefix: "divseller" });
+    if (!unitPrice.endsWith(".00")) await sql(`UPDATE inventory_variants SET selling_price = $2 WHERE id = $1`, [seller.variantId, unitPrice]);
     const buyer = await createUser({ prefix: "divbuyer" });
     const holders: TestUser[] = [];
     for (let i = 0; i < versions.length; i++) holders.push(await createUser({ prefix: "divholder", fullName: `${HOLD} ${i}` }));

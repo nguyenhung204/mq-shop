@@ -2210,7 +2210,7 @@
         },
         "shippingFeeTwd": {
           "label": "運費（TWD）",
-          "description": "每筆結帳收取的運費（0 至 1,000,000，最多 2 位小數），並記錄於訂單。已成立的訂單維持原運費。預設 5.00。"
+          "description": "每筆結帳收取的運費（0 至 1,000,000 的整數），並記錄於訂單。已成立的訂單維持原運費。預設 5。"
         }
       },
       "on": "開啟",
@@ -4374,6 +4374,7 @@
     "invalidChars": "僅允許數字與有效分隔符號（例如：{example}）。",
     "ambiguousFormat": "數字格式在目前語言下有歧義，請使用 {example}。",
     "tooManyDecimals": "最多允許 {maxDecimals} 位小數（例如：{example}）。",
+    "wholeOnly": "僅能輸入整數（例如：{example}）。",
     "negativeNotAllowed": "不允許輸入負數。",
     "zeroNotAllowed": "數值必須大於 0。",
     "tooLarge": "數值過大。",

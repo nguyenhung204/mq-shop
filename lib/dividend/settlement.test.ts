@@ -45,9 +45,9 @@ describe("quarter code YYYYQ", () => {
 
 describe("money from integer cents TEXT (BigInt, no float)", () => {
   it("formats small, zero and negative amounts", () => {
-    expect(formatCentsText("0")).toBe("0.00");
+    expect(formatCentsText("0")).toBe("0");
     expect(formatCentsText("5")).toBe("0.05");
-    expect(formatCentsText("100")).toBe("1.00");
+    expect(formatCentsText("100")).toBe("1");
     expect(formatCentsText("123456")).toBe("1,234.56");
     expect(formatCentsText("-123456")).toBe("-1,234.56");
     expect(formatCentsText("007")).toBe("0.07");
@@ -64,7 +64,7 @@ describe("money from integer cents TEXT (BigInt, no float)", () => {
   it("refuses malformed text instead of showing a wrong number", () => {
     for (const bad of ["12.5", "1e3", "abc", "", "--1", null, undefined]) expect(formatCentsText(bad as never), String(bad)).toBe("—");
     expect(formatMoney(undefined)).toBe("—");
-    expect(formatMoney({ cents: "2500", amount: "25.00" })).toBe("25.00");
+    expect(formatMoney({ cents: "2500", amount: "25.00" })).toBe("25");
   });
   it("tax in basis points by integer split", () => {
     expect(formatBps(500)).toBe("5.00%");

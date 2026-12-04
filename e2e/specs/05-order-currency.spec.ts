@@ -10,19 +10,19 @@ import { escalateIfStale } from "../support/orders-ctl";
  * payment proof -> seller confirms -> DELIVERED, and the "needs handling" (Cần xử lý) label after 48 h.
  * The FX-change part (old orders keep their amount) is 05-order-currency.serial.spec.ts.
  *
- * Product facts used: displayTotal = round(total x rate x 100) / 100 with the rate/fxAsOf of GET /fx/rates at checkout time;
+ * Product facts used: displayTotal = trunc(total x rate) with the rate/fxAsOf of GET /fx/rates at checkout time;
  * USD is only a display currency (no US region), so checkout is done through the API with displayCurrency for all four.
  */
 const ADDRESS = { fullName: "E2E Buyer", phone: "0900000000", line1: "1 Test Road", city: "Taipei", country: "TW" };
-const DECIMALS: Record<string, number> = { USD: 2, MYR: 2, SGD: 2, VND: 0 };
+const DECIMALS: Record<string, number> = { USD: 0, MYR: 0, SGD: 0, VND: 0 };
 const UNIT_PRICE = "1234.00"; // total = 1234 + 5 shipping = 1239 TWD, no round-half ties with any seeded rate
 
-/** Independent oracle: round-half-up of totalCents x rate (decimal text) -> display cents. */
+/** Independent oracle: totalCents x rate (decimal text) cut to a whole amount (MQ-07), returned in cents. */
 export function displayCents(totalCents: bigint, rate: string): bigint {
   const [w, f = ""] = rate.split(".");
   const num = BigInt(w + f);
   const den = 10n ** BigInt(f.length);
-  return (totalCents * num * 2n + den) / (den * 2n);
+  return ((totalCents * num) / (den * 100n)) * 100n;
 }
 export const fmt = (cents: bigint, cur: string, locale = "en-US") =>
   new Intl.NumberFormat(locale, { style: "currency", currency: cur, minimumFractionDigits: DECIMALS[cur], maximumFractionDigits: DECIMALS[cur] }).format(

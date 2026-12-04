@@ -45,17 +45,17 @@ export function ShopContent() {
   const [searchDraft, setSearchDraft] = useState(q);
   // Display drafts in user's active display currency
   const [minDraft, setMinDraft] = useState<number | null>(() =>
-    minPrice != null ? Math.round(convert(minPrice) * 100) / 100 : null,
+    minPrice != null ? Math.round(convert(minPrice)) : null,
   );
   const [maxDraft, setMaxDraft] = useState<number | null>(() =>
-    maxPrice != null ? Math.round(convert(maxPrice) * 100) / 100 : null,
+    maxPrice != null ? Math.round(convert(maxPrice)) : null,
   );
   const [priceError, setPriceError] = useState("");
 
   useEffect(() => {
     setSearchDraft(q);
-    setMinDraft(minPrice != null ? Math.round(convert(minPrice) * 100) / 100 : null);
-    setMaxDraft(maxPrice != null ? Math.round(convert(maxPrice) * 100) / 100 : null);
+    setMinDraft(minPrice != null ? Math.round(convert(minPrice)) : null);
+    setMaxDraft(maxPrice != null ? Math.round(convert(maxPrice)) : null);
   }, [q, minPrice, maxPrice, convert]);
 
   // Reset price range when active currency/region changes to prevent cross-currency mismatch

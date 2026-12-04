@@ -313,6 +313,7 @@ export function getMoneyInputErrorMessage(
     case "AMBIGUOUS_FORMAT":
       return t("moneyInput.ambiguousFormat", { example });
     case "TOO_MANY_DECIMALS":
+      if (maxDecimals === 0) return t("moneyInput.wholeOnly", { example });
       return t("moneyInput.tooManyDecimals", {
         maxDecimals: String(maxDecimals),
         example,
@@ -355,6 +356,16 @@ export function centsToDecimalString(cents: number): string {
   return `${neg ? "-" : ""}${whole}.${frac}`;
 }
 
+/** "100.00" -> "100"; a real fraction and non-numbers are unchanged. */
+export function stripZeroFraction(value: string): string {
+  return value.replace(/^(-?\d+)\.0+$/, "$1");
+}
+
+/** MQ-07: "100.50" -> "100" for money/points text from the API (cut toward zero); anything else is unchanged. */
+export function cutFraction(value: string): string {
+  return value.replace(/^(-?\d+)\.\d+$/, "$1");
+}
+
 /** 1250 -> "12.50"; bps share the same 2-decimal layout. */
 export const bpsToPercentString = centsToDecimalString;
 
@@ -378,7 +389,7 @@ export function toCents(value: string | number | null | undefined): number | nul
   return parseDecimalToCents(value.toFixed(2));
 }
 
-/** Display with grouping for the locale and exactly 2 decimals, via integer split. */
+/** Grouping for the locale via integer split; no decimals when whole, a real fraction keeps 2 (MQ-07). */
 export function formatCentsDisplay(cents: number, locale = "en-US", currency?: string): string {
   let dec: string;
   try {
@@ -393,7 +404,7 @@ export function formatCentsDisplay(cents: number, locale = "en-US", currency?: s
     new Intl.NumberFormat(locale, { minimumFractionDigits: 1 })
       .formatToParts(1.1)
       .find((p) => p.type === "decimal")?.value ?? ".";
-  const body = `${neg ? "-" : ""}${wholeFmt}${sep}${frac}`;
+  const body = `${neg ? "-" : ""}${wholeFmt}${frac === "00" ? "" : `${sep}${frac}`}`;
   return currency ? `${body} ${currency}` : body;
 }
 

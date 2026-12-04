@@ -242,8 +242,8 @@ describe("buildAdminQuery", () => {
 
 describe("formatCaseAmount", () => {
   it("formats decimal strings by integer split and refuses malformed amounts", () => {
-    expect(formatCaseAmount("250.5", "TWD")).toBe("250.50 TWD");
-    expect(formatCaseAmount("0.10", "TWD")).toBe("0.10 TWD");
+    expect(formatCaseAmount("250.5", "TWD")).toBe("250 TWD");
+    expect(formatCaseAmount("0.10", "TWD")).toBe("0 TWD");
     expect(formatCaseAmount("1.234", "TWD")).toBe("—");
     expect(formatCaseAmount(null, "TWD")).toBe("—");
   });

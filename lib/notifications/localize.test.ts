@@ -10,9 +10,9 @@ describe("localizeNotification point unit", () => {
       meta: { amount: "12.5" },
       metaNames: null,
     };
-    expect(localizeNotification(n, "vi").body).toContain("12.5 điểm");
-    expect(localizeNotification(n, "en").body).toContain("12.5 points");
-    expect(localizeNotification(n, "zh-TW").body).toContain("12.5 點");
+    expect(localizeNotification(n, "vi").body).toContain("12 điểm");
+    expect(localizeNotification(n, "en").body).toContain("12 points");
+    expect(localizeNotification(n, "zh-TW").body).toContain("12 點");
     expect(localizeNotification(n, "vi").body).not.toContain("PTS");
   });
 
@@ -104,8 +104,10 @@ describe("dividend notification copy (C5)", () => {
     for (const loc of ["en", "vi", "zh-TW"] as const) {
       const out = localizeNotification(n, loc);
       expect(out.body, loc).toContain("2026Q4");
-      expect(out.body, loc).toContain("1234.50");
-      expect(out.body, loc).toContain("39.19");
+      expect(out.body, loc).toContain("1234");
+      expect(out.body, loc).not.toContain("1234.50");
+      expect(out.body, loc).toContain("39");
+      expect(out.body, loc).not.toContain("39.19");
       expect(out.body, loc).not.toMatch(/[{}]/);
       expect(out.title, loc).not.toBe("Server title");
       titles.add(out.title);

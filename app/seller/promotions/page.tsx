@@ -26,7 +26,7 @@ import { TableSkeleton } from "@/components/ui/Skeleton";
 import { getErrorMessage } from "@/lib/queries/utils";
 import { formatDateTimeGmt8, gmt8DateTimeLocalToIso, isoToGmt8DateTimeLocal } from "@/lib/i18n/gmt8-calendar";
 import { toIntlLocale } from "@/lib/i18n/locale-format";
-import { getMoneyInputErrorMessage, localizeDecimalString, parseLocaleMoneyInput } from "@/lib/money";
+import { getMoneyInputErrorMessage, localizeDecimalString, parseLocaleMoneyInput, stripZeroFraction } from "@/lib/money";
 
 const TYPES: PromotionType[] = ["PERCENT", "FIXED", "FREE_SHIP", "VOUCHER"];
 const STATUSES: Array<PromotionStatus | ""> = [
@@ -91,9 +91,9 @@ function formFromPromotion(p: Promotion, locale: string | null): FormState {
     discountValue:
       p.discountValue === "0" && p.type === "FREE_SHIP"
         ? ""
-        : localizeDecimalString(p.discountValue, locale ?? "en"),
+        : localizeDecimalString(stripZeroFraction(p.discountValue), locale ?? "en"),
     code: p.code ?? "",
-    budget: localizeDecimalString(p.budget, locale ?? "en"),
+    budget: localizeDecimalString(stripZeroFraction(p.budget ?? ""), locale ?? "en"),
     startAt: toLocalInput(p.startAt),
     endAt: toLocalInput(p.endAt),
     skus: [...p.skus],
@@ -125,17 +125,17 @@ function buildBody(
   if (form.budget.trim()) {
     const budgetParsed = parseLocaleMoneyInput(form.budget, {
       locale,
-      maxDecimals: 2,
+      maxDecimals: 0,
       allowZero: false,
       allowNegative: false,
-      max: 999999999999.99,
+      max: 999999999999,
     });
     if (!budgetParsed.ok) {
       return {
         error: getMoneyInputErrorMessage(budgetParsed.error, t, {
           locale,
-          maxDecimals: 2,
-          max: 999999999999.99,
+          maxDecimals: 0,
+          max: 999999999999,
         }),
       };
     }
@@ -143,10 +143,11 @@ function buildBody(
   }
 
   if (form.type !== "FREE_SHIP") {
-    const maxDiscount = form.type === "PERCENT" ? 100 : 9999999999.99;
+    const maxDiscount = form.type === "PERCENT" ? 100 : 9999999999;
+    const discDecimals = form.type === "PERCENT" ? 2 : 0;
     const discParsed = parseLocaleMoneyInput(form.discountValue, {
       locale,
-      maxDecimals: 2,
+      maxDecimals: discDecimals,
       allowZero: false,
       allowNegative: false,
       max: maxDiscount,
@@ -155,7 +156,7 @@ function buildBody(
       return {
         error: getMoneyInputErrorMessage(discParsed.error, t, {
           locale,
-          maxDecimals: 2,
+          maxDecimals: discDecimals,
           max: maxDiscount,
         }),
       };
@@ -354,7 +355,7 @@ function PromotionsInner() {
                   inputMode="decimal"
                   value={form.discountValue}
                   onChange={(e) => setForm({ ...form, discountValue: e.target.value })}
-                  placeholder={form.type === "PERCENT" ? "10" : "5.00"}
+                  placeholder={form.type === "PERCENT" ? "10" : "5"}
                   required
                 />
               </label>
@@ -383,7 +384,7 @@ function PromotionsInner() {
                 inputMode="decimal"
                 value={form.budget}
                 onChange={(e) => setForm({ ...form, budget: e.target.value })}
-                placeholder="1000.00"
+                placeholder="1000"
               />
             </label>
 
@@ -519,7 +520,7 @@ function PromotionsInner() {
                   <td className="py-2.5 px-3">
                     {translateStatus(t, "promoType", p.type)}
                     {p.type !== "FREE_SHIP" && (
-                      <span className="text-mq-text-muted"> · {p.discountValue}</span>
+                      <span className="text-mq-text-muted"> · {stripZeroFraction(p.discountValue)}</span>
                     )}
                   </td>
                   <td className="py-2.5 px-3">

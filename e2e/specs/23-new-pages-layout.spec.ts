@@ -31,7 +31,7 @@ interface World {
 let worldP: Promise<World> | null = null;
 async function world(browser: Browser): Promise<World> {
   worldP ??= (async () => {
-    const shop = await createVariantShop(["1234.00", "2350.50"], 60);
+    const shop = await createVariantShop(["1234.00", "2350.00"], 60);
     const buyer = await buyerInRegion("TW", "layoutbuyer");
     // two real orders of the buyer (OFF_PLATFORM, bill + confirm + delivered): A gets an RMA, B stays eligible for the RMA form
     const mk = async () => {

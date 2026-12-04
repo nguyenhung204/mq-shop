@@ -4,14 +4,14 @@ import type { TestSeller, TestUser } from "./factory";
 
 /** Helpers for the display-currency flow (5). Same arithmetic as the oracle in 05-order-currency.spec.ts. */
 export const ADDRESS = { fullName: "E2E Buyer", phone: "0900000000", line1: "1 Test Road", city: "Taipei", country: "TW" };
-export const DECIMALS: Record<string, number> = { USD: 2, MYR: 2, SGD: 2, VND: 0 };
+export const DECIMALS: Record<string, number> = { USD: 0, MYR: 0, SGD: 0, VND: 0 };
 
-/** Independent oracle: round-half-up of totalCents x rate (decimal text) -> display cents. */
+/** Independent oracle: totalCents x rate (decimal text) cut to a whole amount (MQ-07), returned in cents. */
 export function displayCents(totalCents: bigint, rate: string): bigint {
   const [w, f = ""] = rate.split(".");
   const num = BigInt(w + f);
   const den = 10n ** BigInt(f.length);
-  return (totalCents * num * 2n + den) / (den * 2n);
+  return ((totalCents * num) / (den * 100n)) * 100n;
 }
 
 export const fmt = (cents: bigint, cur: string, locale = "en-US") =>

@@ -15,6 +15,7 @@ import {
   formatPointUsdValue,
   resolvePointUsdValue,
 } from "@/lib/points";
+import { formatMoneyExact, truncWhole } from "@/lib/fx/convert";
 
 /** Region currency + FX helpers for PTS value notes and withdraw estimates. */
 export function usePointsDisplayFx() {
@@ -61,8 +62,9 @@ export function usePointsDisplayFx() {
       ) {
         return { twd: null, display: null };
       }
-      const twd = convertPointsToTwd(points, rateTwdToUsd, 2, pointUsdValue);
-      const display = convertTwdToDisplay(twd, displayCurrency, rates);
+      // MQ-07: same as the server payout: whole TWD, cut not rounded
+      const twd = truncWhole(convertPointsToTwd(points, rateTwdToUsd, 8, pointUsdValue));
+      const display = truncWhole(convertTwdToDisplay(twd, displayCurrency, rates, 8));
       return { twd, display };
     },
     [rateTwdToUsd, displayCurrency, rates, pointUsdValue],
@@ -82,6 +84,13 @@ export function usePointsDisplayFx() {
       return formatDisplayMoney(amount, FX_BASE_CURRENCY);
     },
     [],
+  );
+
+  /** The value of one point is a rate: it keeps its decimals. */
+  const formatRate = useCallback(
+    (amount: number, currency: string = displayCurrency): string =>
+      formatMoneyExact(amount, currency),
+    [displayCurrency],
   );
 
   const formatTwdAsRegion = useCallback(
@@ -109,6 +118,7 @@ export function usePointsDisplayFx() {
     estimateWithdraw,
     formatRegion,
     formatTwd,
+    formatRate,
     formatTwdAsRegion,
   };
 }

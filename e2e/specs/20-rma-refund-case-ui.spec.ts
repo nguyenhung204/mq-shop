@@ -4,10 +4,13 @@ import { sql } from "../support/db";
 import { PNG, createSellerWithSku, getOrder, uniq, walletOf, type TestSeller, type TestUser } from "../support/factory";
 import { getRma } from "../support/ui";
 import { checkoutPending } from "../support/currency";
-import { centsText, buyerInRegion, toCents, uiAs } from "../support/cart-ui";
+import { buyerInRegion, toCents, uiAs } from "../support/cart-ui";
 import { tr, type Locale } from "../support/money-inputs";
 import { staffApi, uploadProof } from "../support/kit-flows-9-13";
 import { deliverOrder } from "../support/factory";
+
+/** MQ-07: case amounts are shown without decimals. */
+const shownAmount = (c: bigint): string => String(c / 100n);
 
 /**
  * FLOW 20 - refund case that is BORN FROM AN RMA (not a cancel), on a REAL (non-MOCK) order with every document: checkout OFF_PLATFORM in
@@ -128,21 +131,21 @@ test("VN (VND, UI vi): full RMA refund approved by the seller, buyer + seller in
     await b.page.goto("/refunds");
     const bCard = b.page.locator("div.mq-card").filter({ hasText: w.order.code });
     await expect(bCard).toHaveCount(1);
-    await expect(bCard).toContainText(`${centsText(refundC)} TWD`);
-    await expect(bCard).toContainText(`${centsText(expDisplay)} VND`);
+    await expect(bCard).toContainText(`${shownAmount(refundC)} TWD`);
+    await expect(bCard).toContainText(`${shownAmount(expDisplay)} VND`);
     await expect(bCard).toContainText(tr(L, "refundCases.status.OPEN"));
     await expect(bCard).toContainText(tr(L, "refundCases.source.RMA"));
     await s.page.goto("/seller/refunds");
     const sCard = s.page.locator("div.mq-card").filter({ hasText: w.order.code });
-    await expect(sCard).toContainText(`${centsText(refundC)} TWD`);
+    await expect(sCard).toContainText(`${shownAmount(refundC)} TWD`);
     await expect(sCard.getByText(tr(L, "refundCases.rma.hint"), { exact: false })).toBeVisible(); // proof first
     await expect(sCard.getByRole("button", { name: tr(L, "refundCases.action.MARK_PAID"), exact: true })).toHaveCount(0);
     const admin = await staffApi("ADMIN");
     const a = await uiAs(browser, { api: admin }, { lang: L, region: "vn" });
     try {
       await a.page.goto(`/admin/refund-cases/${c0.id}`);
-      await expect(a.page.getByText(`${centsText(refundC)} TWD`).first()).toBeVisible();
-      await expect(a.page.getByText(`${centsText(expDisplay)} VND`).first()).toBeVisible();
+      await expect(a.page.getByText(`${shownAmount(refundC)} TWD`).first()).toBeVisible();
+      await expect(a.page.getByText(`${shownAmount(expDisplay)} VND`).first()).toBeVisible();
       await expect(a.page.getByText(tr(L, "refundCases.detail.proofNo"))).toBeVisible();
       // the API refuses to mark paid before the proof exists
       const early = await w.seller.user.api.post(`refund-cases/${c0.id}/mark-paid`, { reference: "TRF-EARLY" });
@@ -251,7 +254,7 @@ test("TW (TWD, UI zh-TW): full RMA refund approved by ADMIN in the UI; case = or
 
     // admin reads the closed case: amounts and the RMA behind it
     await a.page.goto(`/admin/refund-cases/${c0.id}`);
-    await expect(a.page.getByText(`${centsText(w.totalC)} TWD`).first()).toBeVisible();
+    await expect(a.page.getByText(`${shownAmount(w.totalC)} TWD`).first()).toBeVisible();
     await expect(a.page.getByText(tr(L, "refundCases.status.CLOSED")).first()).toBeVisible();
     expect(await walletPrint(w.buyer)).toBe(before.buyer);
     expect(await walletPrint(w.seller.user)).toBe(before.seller);

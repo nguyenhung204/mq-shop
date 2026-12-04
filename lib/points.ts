@@ -66,23 +66,7 @@ export function formatDisplayMoney(
   currency = FX_BASE_CURRENCY,
 ): string {
   const n = typeof value === "string" ? Number(value) : value ?? 0;
-  const code = (currency || FX_BASE_CURRENCY).toUpperCase();
-  // TWD: exact to the cent when the amount has cents (2,355.50), whole when round (same rule as every other TWD display)
-  if (code === "TWD") return formatMoneyForCurrency(n, "TWD", "en-US");
-  if (!Number.isFinite(n)) {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: code,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: code === "VND" ? 0 : 2,
-    }).format(0);
-  }
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: code,
-    minimumFractionDigits: 0,
-    maximumFractionDigits: code === "VND" ? 0 : 2,
-  }).format(n);
+  return formatMoneyForCurrency(n, (currency || FX_BASE_CURRENCY).toUpperCase(), "en-US");
 }
 
 function roundMoney(n: number, decimalPlaces: number): number {

@@ -55,6 +55,7 @@ import {
   parseLocaleMoneyInput,
 } from "@/lib/money";
 import { toast } from "sonner";
+import { formatMoneyExact } from "@/lib/fx/convert";
 
 function userLabel(u: AuthUser): string {
   const name = u.fullName?.trim();
@@ -411,7 +412,7 @@ function GlobalFundDetail({
                     {formatMoney(tier.paidTotal)}
                   </td>
                   <td className="px-2 py-1.5 text-right text-mq-text-muted">
-                    {formatMoney(tier.companyKept)}
+                    {formatMoneyExact(tier.companyKept)}
                   </td>
                 </tr>
                 {tier.beneficiaries.length > 0 ? (

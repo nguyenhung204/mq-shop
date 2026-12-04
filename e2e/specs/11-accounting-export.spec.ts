@@ -152,7 +152,7 @@ test.describe.serial("exports with data of our own", () => {
     const credit = com.data.find((r) => r.movement === "CREDIT")!;
     const rev = com.data.find((r) => r.movement === "REVERSAL")!;
     expect(c100(credit.wallet_points)).toBe(31000n);
-    expect(rev.wallet_points).toBe("-310.00");
+    expect(rev.wallet_points).toBe("-310");
     expect(rev.original_ledger_id).toBe(credit.movement_id);
     // TOTAL lines vs recomputation, per movement and the wallet net
     for (const mv of ["CREDIT", "REVERSAL"]) {

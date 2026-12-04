@@ -35,7 +35,11 @@ export function WalletBonusGuide({ className = "" }: { className?: string }) {
   const { t, locale } = useLanguage();
   const { hasRole } = useAuth();
   const { data: ranks } = useSellerMlmRankConfigs({ enabled: hasRole("SELLER") });
-  const { onePointDisplay, formatRegion, pointUsdLabel } = usePointsDisplayFx();
+  const {
+    onePointDisplay,
+    pointUsdLabel,
+    formatRate,
+  } = usePointsDisplayFx();
 
   // Only show to SELLER
   if (!hasRole("SELLER")) return null;
@@ -74,7 +78,7 @@ export function WalletBonusGuide({ className = "" }: { className?: string }) {
           {onePointDisplay != null ? (
             <p className="text-xs text-mq-text-muted">
               {t("wallet.bonusGuide.pointsRateToday", {
-                amount: formatRegion(onePointDisplay) ?? "",
+                amount: formatRate(onePointDisplay),
               })}
             </p>
           ) : null}
