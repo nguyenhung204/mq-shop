@@ -140,6 +140,8 @@ function walletErrorMessage(e: unknown, fallback: string): string {
         return tt("toast.walletInsufficientBalance");
       case "WALLET_NEGATIVE_BALANCE":
         return tt("toast.walletNegativeBalance");
+      case "WALLET_TRANSFER_NOT_MULTIPLE":
+        return tt("toast.walletTransferNotMultiple");
       case "WALLET_TRANSFER_SELF":
         return tt("toast.walletTransferSelf");
       case "WALLET_RECIPIENT_NOT_FOUND":

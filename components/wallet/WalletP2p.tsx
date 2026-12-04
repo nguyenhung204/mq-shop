@@ -4,7 +4,12 @@ import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { formatPoints } from "@/lib/api/utils";
 import type { TransferPreviewResult } from "@/lib/api/wallet";
-import { isNegativeBalance, transferPreviewLabel } from "@/lib/wallet/display";
+import {
+  isNegativeBalance,
+  isTransferStep,
+  maxTransferAmount,
+  transferPreviewLabel,
+} from "@/lib/wallet/display";
 import {
   useTransferPreview,
   useTransferRecipients,
@@ -24,14 +29,8 @@ import {
   getMoneyInputErrorMessage,
   parseLocaleMoneyInput,
 } from "@/lib/money";
-import { truncWhole } from "@/lib/fx/convert";
 
-const AMOUNT_PRESETS = [10, 20, 50, 100, 200, 500] as const;
-
-function formatPreset(n: number): string {
-  if (!Number.isFinite(n)) return "0";
-  return String(truncWhole(n));
-}
+const AMOUNT_PRESETS = [1000, 2000, 5000, 10000, 20000, 50000] as const;
 
 function P2pPanel({
   embedded = false,
@@ -84,11 +83,12 @@ function P2pPanel({
     const presets = AMOUNT_PRESETS.filter((n) => n <= available);
     const chips: { key: string; label: string; value: string }[] = presets.map((n) => ({
       key: `p-${n}`,
-      label: formatPreset(n),
-      value: formatPreset(n),
+      label: String(n),
+      value: String(n),
     }));
-    if (truncWhole(available) > 0) {
-      const maxVal = String(truncWhole(available));
+    const max = maxTransferAmount(available);
+    if (max > 0) {
+      const maxVal = String(max);
       if (!chips.some((c) => c.value === maxVal)) {
         chips.push({
           key: "all",
@@ -184,6 +184,10 @@ function P2pPanel({
           max: 999999999999,
         }),
       );
+      return;
+    }
+    if (!isTransferStep(parsedAmount.value)) {
+      setAmountError(t("toast.walletTransferNotMultiple"));
       return;
     }
     if (!/^\d{6}$/.test(pin)) {

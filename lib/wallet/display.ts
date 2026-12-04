@@ -29,3 +29,15 @@ export function transferPreviewLabel(preview: TransferPreviewResult): {
 export function isNegativeBalance(value: string | null | undefined): boolean {
   return Number(value) < 0;
 }
+
+/** MQ-06: members send points in steps of 1000. */
+export const TRANSFER_STEP = 1000;
+
+export function isTransferStep(amount: string | number): boolean {
+  return Number(amount) % TRANSFER_STEP === 0;
+}
+
+/** The largest amount that can be sent from `available`; 0 when it is below one step. */
+export function maxTransferAmount(available: number): number {
+  return available > 0 ? Math.floor(available / TRANSFER_STEP) * TRANSFER_STEP : 0;
+}

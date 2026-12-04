@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { createUser, adjustWallet, walletOf, centsToDecimal } from "../support/factory";
 import { sql } from "../support/db";
-import {
+import { type MoneyValue,
   LOCALES, VALUES, expectMoney, rawFor, centsOf, moneyMsg, pageIn, watchRequests, setWalletPin, runInvalidValues, saveResults, row, tr,
   type Locale, type MoneyProfile, type ResultRow,
 } from "../support/money-inputs";
@@ -12,6 +12,7 @@ import {
  * EXPECTATION MATRIX (from .forge/MONEY-INPUT-AUDIT.md + TEST-GUIDE 8; table lives in support/money-inputs.ts VALUES/expectMoney)
  *  Cell                      validator                    decimals  zero   negative  max                 error shown
  *  wallet withdraw           parseLocaleMoneyInput        0         NO     NO        999999999999        inline <p role=alert> under the field
+ *  MQ-06: P2P also refuses amounts that are not multiples of 1000 (inline toast.walletTransferNotMultiple).
  *  wallet P2P (amount)       parseLocaleMoneyInput        0         NO     NO        999999999999        inline <p role=alert>
  *  admin wallet adjust       parseLocaleMoneyInput        0         NO     YES       -1e6..1e6           inline <p role=alert>
  *
@@ -115,6 +116,13 @@ for (const locale of LOCALES) {
 // ---------------------------------------------------------------------------------------------------------------------
 // P2P TRANSFER
 // ---------------------------------------------------------------------------------------------------------------------
+// MQ-06: only multiples of 1000 are sent. The matrix has few of those, so the accepted run adds its own.
+const P2P_STEPS: MoneyValue[] = [
+  { id: "1000", en: "1000", vi: "1000", int: "1000" },
+  { id: "3000", en: "3000", vi: "3000", int: "3000" },
+  { id: "13,000 grouped", en: "13,000", vi: "13.000", int: "13000" },
+];
+
 async function p2pToPreview(page: Page, locale: Locale, recipientEmail: string) {
   await page.getByLabel(tr(locale, "wallet.p2pEmail")).fill(recipientEmail);
   await page.getByRole("button", { name: tr(locale, "wallet.p2pLookup") }).click();
@@ -137,6 +145,13 @@ for (const locale of LOCALES) {
       const amount = page.getByLabel(tr(locale, "wallet.p2pAmount"));
       const submit = page.getByRole("button", { name: tr(locale, "wallet.p2pConfirm") });
       await runInvalidValues({ cell: "p2p", locale, profile: WITHDRAW, page, input: amount, submit, alert: page.locator("form p[role=alert]"), reqs });
+      // MQ-06: well formed but not a multiple of 1000 -> the inline message, no request
+      for (const raw of ["100", "999", "2500"]) {
+        await amount.fill(raw);
+        await submit.click();
+        await expect(page.locator("form p[role=alert]"), raw).toHaveText(tr(locale, "toast.walletTransferNotMultiple"));
+      }
+      expect(reqs.count()).toBe(0);
       await amount.fill("");
       const n0 = reqs.count();
       await submit.click();
@@ -156,9 +171,9 @@ for (const locale of LOCALES) {
       await page.goto("/wallet/p2p");
       await expect(page.getByLabel(tr(locale, "wallet.p2pEmail"))).toBeEnabled();
       const rows: ResultRow[] = [];
-      for (const v of VALUES) {
+      for (const v of [...VALUES, ...P2P_STEPS]) {
         const exp = expectMoney(v, locale, WITHDRAW);
-        if (!exp.ok) continue;
+        if (!exp.ok || exp.value % 1000 !== 0) continue;
         const raw = rawFor(v, locale);
         const s0 = (await walletOf(sender)).availableCents, r0 = (await walletOf(rcpt)).availableCents;
         await p2pToPreview(page, locale, rcpt.email);
@@ -191,23 +206,23 @@ test("P2P double submit: two quick UI clicks and two API calls with one Idempote
   const sender = await createUser({ prefix: "p2p-dbl" });
   const rcpt = await createUser({ prefix: "p2p-dbl-r" });
   await setWalletPin(sender, PIN);
-  await adjustWallet(sender.id, "500.00", "e2e fund");
+  await adjustWallet(sender.id, "5000.00", "e2e fund");
   // 1. UI: double click on the confirm button
   const { page, context } = await pageIn(browser, sender, "en");
   const reqs = watchRequests(page, "POST", /\/wallet\/transfer$/);
   await page.goto("/wallet/p2p");
   await p2pToPreview(page, "en", rcpt.email);
-  await page.getByLabel(tr("en", "wallet.p2pAmount")).fill("100");
+  await page.getByLabel(tr("en", "wallet.p2pAmount")).fill("1000");
   await page.getByRole("button", { name: tr("en", "wallet.p2pConfirm") }).dblclick();
   await expect(page.getByText(tr("en", "wallet.p2pSuccess"))).toBeVisible();
   const keys = new Set(reqs.all.map((r) => r.headers()["idempotency-key"]));
   expect(keys.size).toBe(1); // every request the UI made carried the same key
-  expect((await walletOf(sender)).availableCents).toBe(50000n - 10000n);
-  expect((await walletOf(rcpt)).availableCents).toBe(10000n);
+  expect((await walletOf(sender)).availableCents).toBe(500000n - 100000n);
+  expect((await walletOf(rcpt)).availableCents).toBe(100000n);
   await context.close();
   // 2. API: two concurrent POSTs with the same key and body
   const key = crypto.randomUUID();
-  const body = { email: rcpt.email, amount: "20", pin: PIN };
+  const body = { email: rcpt.email, amount: "2000", pin: PIN };
   const [a, b] = await Promise.all([
     sender.api.post("wallet/transfer", body, { "idempotency-key": key }),
     sender.api.post("wallet/transfer", body, { "idempotency-key": key }),
@@ -215,9 +230,9 @@ test("P2P double submit: two quick UI clicks and two API calls with one Idempote
   const sts = [a.status(), b.status()];
   expect(sts.every((s) => s === 200 || s === 201 || s === 409), `statuses ${sts} ${await a.text()} ${await b.text()}`).toBe(true);
   expect([a.status(), b.status()].some((s) => s === 200 || s === 201)).toBe(true);
-  expect((await walletOf(sender)).availableCents).toBe(50000n - 10000n - 2000n);
-  expect((await walletOf(rcpt)).availableCents).toBe(10000n + 2000n);
-  const txs = await sql("select count(*)::int c from wallet_transactions where user_id=$1 and direction='OUT' and amount=20", [sender.id]);
+  expect((await walletOf(sender)).availableCents).toBe(500000n - 100000n - 200000n);
+  expect((await walletOf(rcpt)).availableCents).toBe(100000n + 200000n);
+  const txs = await sql("select count(*)::int c from wallet_transactions where user_id=$1 and direction='OUT' and amount=2000", [sender.id]);
   expect(txs[0].c).toBe(1);
 });
 
