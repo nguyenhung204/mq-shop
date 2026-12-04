@@ -109,7 +109,7 @@ function SellerOrdersInner() {
                 <span className="mq-badge mq-badge-orange ml-2">
                   {t("orders.payment.rejectedBadge")}
                 </span>
-              ) : canReviewPay ? (
+              ) : canReviewPay && o.paymentProofUrl ? (
                 <span className="mq-badge mq-badge-orange ml-2">
                   {t("orders.payment.proofPending")}
                 </span>
@@ -134,14 +134,16 @@ function SellerOrdersInner() {
                   >
                     {t("orders.payment.confirmBtn")}
                   </button>
-                  <button
-                    type="button"
-                    className="mq-btn mq-btn-outline text-xs"
-                    disabled={confirmPayment.isPending || rejectPayment.isPending}
-                    onClick={() => setRejectTarget(o.id)}
-                  >
-                    {t("orders.payment.rejectBtn")}
-                  </button>
+                  {o.paymentProofUrl ? (
+                    <button
+                      type="button"
+                      className="mq-btn mq-btn-outline text-xs"
+                      disabled={confirmPayment.isPending || rejectPayment.isPending}
+                      onClick={() => setRejectTarget(o.id)}
+                    >
+                      {t("orders.payment.rejectBtn")}
+                    </button>
+                  ) : null}
                 </>
               ) : null}
               {next ? (

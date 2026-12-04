@@ -241,6 +241,9 @@ export type OrderView = {
   rma?: RmaView | null;
   /** ISO while PENDING with no bill — createdAt + 72 elapsed hours. */
   unpaidProofDueAt?: string | null;
+  /** MQ-01: typed in by an admin: no bill needed, never auto-cancelled. Absent on an older API. */
+  manual?: boolean;
+  manualCompletedAt?: string | null;
   /** Business region the order was placed in (TW, VN, MY, SG); immutable. Absent on an older API. */
   regionCode?: string | null;
   createdAt: string;
@@ -260,6 +263,35 @@ export type ListOrdersParams = {
 export type AdminListOrdersParams = ListOrdersParams & {
   shopId?: string;
   paymentEscalated?: boolean;
+  manual?: boolean;
+};
+
+export type ManualOrderBuyer = {
+  id: string;
+  email: string;
+  fullName: string | null;
+  status: string;
+  regionCode: string | null;
+  lastShippingAddress: ShippingAddress | null;
+  defaultShippingFee: number;
+};
+
+export type ManualOrderDateCheck = {
+  completionDate: string;
+  eligibleDate: string;
+  isFuture: boolean;
+  closedTeamMonth: string | null;
+  closedGlobalQuarter: string | null;
+  lockedDividendQuarter: string | null;
+};
+
+export type ManualOrderRequest = {
+  buyerId: string;
+  items: Array<{ variantId: string; quantity: number }>;
+  shippingAddress: ShippingAddress;
+  completionDate: string;
+  reason: string;
+  shippingFee?: number;
 };
 
 export type UpdateOrderStatusRequest = {
@@ -450,6 +482,23 @@ export const adminOrdersApi = {
   cancel: (orderId: string, body: { reason: string }) =>
     api.post<OrderView>(`/admin/orders/${orderId}/cancel`, body),
 
+  /** MQ-01 manual order (Admin / Super Admin). */
+  manualBuyer: (q: string) => api.get<ManualOrderBuyer>("/admin/orders/manual/buyer", { query: { q } }),
+
+  manualCheckDate: (completionDate: string) =>
+    api.post<ManualOrderDateCheck>("/admin/orders/manual/check-date", { completionDate }),
+
+  manualCreate: (body: ManualOrderRequest, idempotencyKey: string) =>
+    api.post<OrderView>("/admin/orders/manual", body, {
+      headers: { "Idempotency-Key": idempotencyKey },
+    }),
+
+  manualUploadProof: (orderId: string, file: File) => {
+    const fd = new FormData();
+    fd.append("proof", file);
+    return api.postForm<OrderView>(`/admin/orders/${orderId}/payment-proof`, fd);
+  },
+
   listRma: (query?: {
     status?: RmaStatus;
     escalated?: boolean;
@@ -536,13 +585,14 @@ export function canUploadPaymentProof(
   return order.status === "PENDING" && isOffPlatformLike(order.paymentMethod);
 }
 
+/** Confirming needs a bill, except on a manual order (MQ-01). Rejecting always needs one. */
 export function canSellerReviewPayment(
-  order: Pick<OrderView, "status" | "paymentMethod" | "paymentProofUrl">,
+  order: Pick<OrderView, "status" | "paymentMethod" | "paymentProofUrl" | "manual">,
 ): boolean {
   return (
     order.status === "PENDING" &&
     isOffPlatformLike(order.paymentMethod) &&
-    Boolean(order.paymentProofUrl)
+    Boolean(order.paymentProofUrl || order.manual)
   );
 }
 
@@ -554,7 +604,7 @@ export function isPaymentProofRejected(
 }
 
 export function canAdminForcePaid(
-  order: Pick<OrderView, "status" | "paymentMethod" | "paymentProofUrl">,
+  order: Pick<OrderView, "status" | "paymentMethod" | "paymentProofUrl" | "manual">,
 ): boolean {
   return canSellerReviewPayment(order);
 }

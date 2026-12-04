@@ -39,9 +39,10 @@ export function shopperGmtLabel(iana: string): string {
 
 export function isAwaitingUnpaidProof(order: Pick<
   OrderView,
-  "status" | "paymentProofUrl" | "paymentFirstProofAt" | "paymentProofPurgedAt"
+  "status" | "paymentProofUrl" | "paymentFirstProofAt" | "paymentProofPurgedAt" | "manual"
 >): boolean {
   return (
+    !order.manual &&
     order.status === "PENDING" &&
     !order.paymentProofUrl &&
     !order.paymentFirstProofAt &&

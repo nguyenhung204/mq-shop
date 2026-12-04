@@ -871,7 +871,8 @@
       "dividendReport": "Dividend report",
       "refundCases": "Refund tracking",
       "accountingExport": "Accounting export",
-      "dividendSettlements": "Dividend settlements"
+      "dividendSettlements": "Dividend settlements",
+      "manualOrder": "Manual order"
     },
     "common": {
       "create": "Create",
@@ -2412,6 +2413,36 @@
         "provisional": "Provisional, not final: {count} delivered orders still inside the {days}-day return window, sales base {base}. If all of them qualify, the fund grows by {extra} (total {total}). For information only: NOT part of the figures above and never written to a wallet or the fund.",
         "refundsAfterLock": "For information only: refunds of {amount} ({count} orders) were completed after the quarter locked. They are NOT applied to this pool."
       }
+    },
+    "manualOrder": {
+      "badge": "Manual",
+      "filter": "Manual orders only",
+      "description": "Create an order for a buyer. It starts pending, needs no payment proof and is never auto-cancelled.",
+      "buyerQuery": "Buyer account ID or email",
+      "findBuyer": "Find buyer",
+      "buyerInactive": "Account not active",
+      "chooseShop": "Choose a shop",
+      "addLine": "Add product line",
+      "removeLine": "Remove line",
+      "completionDate": "Completion date (delivery date, Taipei time)",
+      "shippingFee": "Shipping fee (empty = from Settings)",
+      "reason": "Reason for manual entry (required)",
+      "proof": "Payment proof (optional)",
+      "save": "Create manual order",
+      "created": "Order {code} created.",
+      "open": "Open order",
+      "needBuyer": "Find and select an active buyer.",
+      "needLines": "Each line needs a product and a quantity from 1 to 9999.",
+      "needAddress": "Enter the full name, a valid phone number, the city and the address.",
+      "badFee": "The shipping fee must be a whole number, zero or more.",
+      "needDate": "Choose the completion date.",
+      "needReason": "Enter a reason (at least 3 characters).",
+      "confirmTitle": "Check the completion date",
+      "confirmSave": "Save anyway",
+      "warnFuture": "{date} is in the future: the 7 days only start counting on that date.",
+      "warnTeam": "TEAM month {period} is already settled: settled figures are not recalculated.",
+      "warnGlobal": "GLOBAL quarter {period} is already settled: settled figures are not recalculated.",
+      "warnDividend": "Dividend quarter {period} is locked: its figures do not change."
     }
   },
   "seller": {

@@ -75,6 +75,7 @@ function OrdersInner() {
   );
   const [page, setPage] = useState(1);
   const [createOpen, setCreateOpen] = useState(false);
+  const [manualOnly, setManualOnly] = useState(false);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   useEffect(() => {
@@ -141,6 +142,7 @@ function OrdersInner() {
     status: status || undefined,
     shopId: shopId || undefined,
     paymentEscalated: escalatedOnly || undefined,
+    manual: manualOnly || undefined,
     page,
     pageSize: 20,
   });
@@ -261,13 +263,20 @@ function OrdersInner() {
         title={t("admin.orders.title")}
         description={t("admin.orders.description")}
         actions={
-          <button
-            type="button"
-            className="mq-btn mq-btn-primary text-xs"
-            onClick={() => setCreateOpen((v) => !v)}
-          >
-            {createOpen ? t("admin.common.closeForm") : t("admin.ordersPage.createForBuyer")}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {canReviewPayment ? (
+              <Link href="/admin/orders/manual" className="mq-btn mq-btn-primary text-xs">
+                {t("admin.nav.manualOrder")}
+              </Link>
+            ) : null}
+            <button
+              type="button"
+              className="mq-btn mq-btn-outline text-xs"
+              onClick={() => setCreateOpen((v) => !v)}
+            >
+              {createOpen ? t("admin.common.closeForm") : t("admin.ordersPage.createForBuyer")}
+            </button>
+          </div>
         }
       />
 
@@ -445,6 +454,17 @@ function OrdersInner() {
         >
           {t("admin.ordersPage.escalatedPayments")}
         </button>
+        <button
+          type="button"
+          className={`mq-btn text-xs ${manualOnly ? "mq-btn-primary" : "mq-btn-outline"}`}
+          aria-pressed={manualOnly}
+          onClick={() => {
+            setManualOnly((v) => !v);
+            setPage(1);
+          }}
+        >
+          {t("admin.manualOrder.filter")}
+        </button>
       </div>
 
       <div className="space-y-2.5">
@@ -470,6 +490,7 @@ function OrdersInner() {
                   {o.displayName}
                 </Link>
                 <span className="mq-badge mq-badge-cyan ml-2">{translateStatus(t, "order", o.status)}</span>
+                {o.manual ? <span className="mq-badge mq-badge-teal ml-2">{t("admin.manualOrder.badge")}</span> : null}
                 {isPaymentProofRejected(o) ? (
                   <span className="mq-badge mq-badge-orange ml-2">
                     {t("orders.payment.rejectedBadge")}
@@ -581,7 +602,7 @@ function OrdersInner() {
                     }
                   />
                 ) : null}
-                {canReviewPayment && canAdminForcePaid(o) ? (
+                {canReviewPayment && canAdminForcePaid(o) && o.paymentProofUrl ? (
                   <AdminIconButton
                     label={t("orders.payment.rejectBtn")}
                     icon={X}

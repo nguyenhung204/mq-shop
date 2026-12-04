@@ -299,7 +299,7 @@ export const shopApi = {
 };
 
 export const sellerApi = {
-  products: (query?: { page?: number; pageSize?: number; status?: string }) =>
+  products: (query?: { page?: number; pageSize?: number; status?: string; shopId?: string }) =>
     api.get<ApiProduct[] | { data: ApiProduct[]; meta?: PageMeta } | Paginated<ApiProduct>>(
       "/products",
       { query, withMeta: true },

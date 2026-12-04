@@ -7,6 +7,7 @@ import {
   Boxes,
   Calculator,
   ClipboardList,
+  ClipboardPen,
   Coins,
   FileBarChart2,
   FolderOpen,
@@ -128,6 +129,14 @@ export const adminNavItems: AdminNavItem[] = [
     icon: ShoppingBag,
     permissions: ["FORCE_CANCEL_ORDER", "CONFIRM_ORDER", "VIEW_ORDER"],
     roles: ["CS", "WAREHOUSE", "ADMIN", "SUPER_ADMIN"],
+    group: "sales_crm",
+  },
+  {
+    href: "/admin/orders/manual",
+    labelKey: "admin.nav.manualOrder",
+    icon: ClipboardPen,
+    permissions: ["CREATE_ORDER"],
+    roles: ["ADMIN", "SUPER_ADMIN"],
     group: "sales_crm",
   },
   {

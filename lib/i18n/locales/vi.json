@@ -871,7 +871,8 @@
       "dividendReport": "Báo cáo cổ tức",
       "refundCases": "Theo dõi hoàn tiền",
       "accountingExport": "Xuất dữ liệu kế toán",
-      "dividendSettlements": "Quyết toán cổ tức"
+      "dividendSettlements": "Quyết toán cổ tức",
+      "manualOrder": "Đơn nhập tay"
     },
     "common": {
       "create": "Tạo mới",
@@ -2412,6 +2413,36 @@
         "provisional": "Dự kiến, chưa chốt: {count} đơn đã giao còn trong {days} ngày đổi trả, doanh số {base}. Nếu tất cả đủ điều kiện, quỹ tăng thêm {extra} (tổng {total}). Số này chỉ để tham khảo, KHÔNG nằm trong các số liệu ở trên và không được ghi vào ví hay quỹ.",
         "refundsAfterLock": "Chỉ để tham khảo: các khoản hoàn tiền {amount} ({count} đơn) hoàn tất sau khi quý khóa. KHÔNG được áp dụng vào quỹ này."
       }
+    },
+    "manualOrder": {
+      "badge": "Nhập tay",
+      "filter": "Chỉ đơn nhập tay",
+      "description": "Tạo đơn thay người mua. Đơn bắt đầu ở trạng thái chờ xử lý, không cần chứng từ và không tự huỷ.",
+      "buyerQuery": "ID tài khoản hoặc email người mua",
+      "findBuyer": "Tìm người mua",
+      "buyerInactive": "Tài khoản không hoạt động",
+      "chooseShop": "Chọn shop",
+      "addLine": "Thêm dòng sản phẩm",
+      "removeLine": "Xoá dòng",
+      "completionDate": "Ngày hoàn thành (ngày giao hàng, giờ Đài Loan)",
+      "shippingFee": "Phí ship (để trống = theo Cài đặt)",
+      "reason": "Lý do nhập tay (bắt buộc)",
+      "proof": "Chứng từ thanh toán (không bắt buộc)",
+      "save": "Tạo đơn nhập tay",
+      "created": "Đã tạo đơn {code}.",
+      "open": "Mở đơn",
+      "needBuyer": "Hãy tìm và chọn một người mua đang hoạt động.",
+      "needLines": "Mỗi dòng cần chọn sản phẩm và số lượng từ 1 đến 9999.",
+      "needAddress": "Nhập đủ họ tên, số điện thoại hợp lệ, tỉnh/thành và địa chỉ.",
+      "badFee": "Phí ship phải là số nguyên không âm.",
+      "needDate": "Chọn ngày hoàn thành.",
+      "needReason": "Nhập lý do (ít nhất 3 ký tự).",
+      "confirmTitle": "Kiểm tra ngày hoàn thành",
+      "confirmSave": "Vẫn lưu",
+      "warnFuture": "Ngày {date} ở tương lai: đơn chờ đến ngày đó mới bắt đầu đếm 7 ngày.",
+      "warnTeam": "Tháng TEAM {period} đã chốt: số đã chốt không tính lại.",
+      "warnGlobal": "Quý GLOBAL {period} đã chốt: số đã chốt không tính lại.",
+      "warnDividend": "Quý cổ tức {period} đã khoá: số của quý không thay đổi."
     }
   },
   "seller": {

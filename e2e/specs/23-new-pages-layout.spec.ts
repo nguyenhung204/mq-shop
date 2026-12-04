@@ -78,6 +78,7 @@ const PAGES: PageSpec[] = [
   { route: "/product/[product]", who: "BUYER" },
   { route: "/cart", who: "BUYER_CART" },
   { route: "/checkout", who: "BUYER_CART" },
+  { route: "/admin/orders/manual", who: "SUPER_ADMIN" },
   { route: "/checkout", who: "BUYER_CART", prepare: "checkout-filled" },
   { route: "/orders/[orderA]", who: "BUYER" },
   { route: "/orders/[orderB]/rma", who: "BUYER" },

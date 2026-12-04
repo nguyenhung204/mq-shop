@@ -871,7 +871,8 @@
       "dividendReport": "股利報表",
       "refundCases": "退款追蹤",
       "accountingExport": "會計匯出",
-      "dividendSettlements": "股利結算"
+      "dividendSettlements": "股利結算",
+      "manualOrder": "手動建單"
     },
     "common": {
       "create": "建立",
@@ -2412,6 +2413,36 @@
         "provisional": "預估，尚未確定：{count} 筆已出貨訂單仍在 {days} 天退貨期內，銷售基數 {base}。若全數符合資格，基金將增加 {extra}（合計 {total}）。僅供參考：不包含在上方數字內，也不會寫入錢包或基金。",
         "refundsAfterLock": "僅供參考：季度鎖定後完成的退款 {amount}（{count} 筆訂單），並未套用於此股利池。"
       }
+    },
+    "manualOrder": {
+      "badge": "手動建立",
+      "filter": "僅手動訂單",
+      "description": "代買家建立訂單。訂單從待處理開始，不需付款證明，也不會自動取消。",
+      "buyerQuery": "買家帳號 ID 或電子郵件",
+      "findBuyer": "查詢買家",
+      "buyerInactive": "帳號未啟用",
+      "chooseShop": "選擇商店",
+      "addLine": "新增商品列",
+      "removeLine": "刪除此列",
+      "completionDate": "完成日期（出貨送達日，台北時間）",
+      "shippingFee": "運費（留空 = 依系統設定）",
+      "reason": "手動建單原因（必填）",
+      "proof": "付款證明（選填）",
+      "save": "建立手動訂單",
+      "created": "已建立訂單 {code}。",
+      "open": "開啟訂單",
+      "needBuyer": "請查詢並選擇啟用中的買家。",
+      "needLines": "每一列都需選擇商品，數量為 1 至 9999。",
+      "needAddress": "請填寫姓名、有效電話、縣市與地址。",
+      "badFee": "運費必須是 0 以上的整數。",
+      "needDate": "請選擇完成日期。",
+      "needReason": "請輸入原因（至少 3 個字）。",
+      "confirmTitle": "確認完成日期",
+      "confirmSave": "仍要儲存",
+      "warnFuture": "{date} 是未來日期：到該日才開始計算 7 天。",
+      "warnTeam": "TEAM 月份 {period} 已結算：已結算數字不會重算。",
+      "warnGlobal": "GLOBAL 季度 {period} 已結算：已結算數字不會重算。",
+      "warnDividend": "股利季度 {period} 已鎖定：該季數字不會變動。"
     }
   },
   "seller": {

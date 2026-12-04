@@ -153,7 +153,7 @@ const AXE_PAGES: Array<{ route: string; who: Who | "GUEST" }> = [
   { route: "/account", who: "BUYER" }, { route: "/wallet", who: "BUYER" }, { route: "/orders", who: "BUYER" }, { route: "/orders/[id]", who: "BUYER" },
   { route: "/sub-accounts", who: "BUYER" }, { route: "/refunds", who: "BUYER" }, { route: "/checkout", who: "BUYER" },
   { route: "/seller", who: "SELLER" }, { route: "/seller/orders", who: "SELLER" }, { route: "/seller/rma", who: "SELLER" }, { route: "/seller/products", who: "SELLER" },
-  { route: "/admin", who: "ADMIN_SA" }, { route: "/admin/orders", who: "ADMIN_SA" }, { route: "/admin/settings", who: "ADMIN_SA" },
+  { route: "/admin", who: "ADMIN_SA" }, { route: "/admin/orders", who: "ADMIN_SA" }, { route: "/admin/orders/manual", who: "ADMIN_SA" }, { route: "/admin/settings", who: "ADMIN_SA" },
   { route: "/admin/dividend/settlements", who: "ADMIN_SA" }, { route: "/admin/refund-cases", who: "ADMIN_SA" }, { route: "/admin/accounting-export", who: "ADMIN_SA" },
   { route: "/admin/shops", who: "ADMIN_SA" }, { route: "/admin/users", who: "ADMIN_SA" },
 ];

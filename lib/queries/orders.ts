@@ -7,6 +7,7 @@ import { ApiError } from "@/lib/api/client";
 import { createIdempotencyKeyStore } from "@/lib/api/idempotency";
 import {
   adminOrdersApi,
+  type ManualOrderRequest,
   orderApi,
   type AdminCheckoutRequest,
   type AdminListOrdersParams,
@@ -343,6 +344,48 @@ export function useAdminCheckout() {
       adminOrdersApi.checkout(body, idempotency.keyFor(body)),
     onSuccess: () => {
       idempotency.invalidate();
+      void queryClient.invalidateQueries({ queryKey: orderKeys.all });
+      toast.success(tt("toast.orderPlacedBehalf"));
+    },
+    onError: (e) => {
+      if (e instanceof ApiError && e.code === "IDEMPOTENCY_KEY_REUSE_MISMATCH") {
+        idempotency.invalidate();
+      }
+      toast.error(orderErrorMessage(e, tt("toast.adminCheckoutFailed")));
+    },
+  });
+}
+
+export function useManualOrderBuyer() {
+  return useMutation({
+    mutationFn: adminOrdersApi.manualBuyer,
+    onError: (e) => toast.error(orderErrorMessage(e, tt("toast.buyerNotFound"))),
+  });
+}
+
+export function useCheckManualOrderDate() {
+  return useMutation({
+    mutationFn: adminOrdersApi.manualCheckDate,
+    onError: (e) => toast.error(orderErrorMessage(e, tt("toast.adminCheckoutFailed"))),
+  });
+}
+
+/** MQ-01: create, then attach the optional bill (a failed upload never loses the order that was created). */
+export function useCreateManualOrder() {
+  const queryClient = useQueryClient();
+  const idempotency = useMemo(() => createIdempotencyKeyStore(), []);
+  return useMutation({
+    mutationFn: async ({ body, proof }: { body: ManualOrderRequest; proof: File | null }) => {
+      const order = await adminOrdersApi.manualCreate(body, idempotency.keyFor(body));
+      idempotency.invalidate();
+      if (proof) {
+        await adminOrdersApi
+          .manualUploadProof(order.id, proof)
+          .catch((e) => toast.error(orderErrorMessage(e, tt("toast.paymentProofUploadFailed"))));
+      }
+      return order;
+    },
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: orderKeys.all });
       toast.success(tt("toast.orderPlacedBehalf"));
     },

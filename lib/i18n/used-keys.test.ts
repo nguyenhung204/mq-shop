@@ -18,7 +18,7 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 /** Namespaces added for CR 11/11: every literal t("...") key under them must exist. */
-const NAMESPACES = ["admin.settings.", "admin.dividend.", "admin.nav.", "orders.payable.", "toast."];
+const NAMESPACES = ["admin.settings.", "admin.dividend.", "admin.nav.", "orders.payable.", "toast.", "admin.manualOrder."];
 const CALL = /\bt\(\s*"([A-Za-z0-9_.]+)"/g;
 
 describe("literal translation keys used by the CR 11/11 UI exist", () => {

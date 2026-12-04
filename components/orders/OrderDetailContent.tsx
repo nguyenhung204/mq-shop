@@ -44,6 +44,7 @@ import { useProductReviews } from "@/lib/queries/reviews";
 import { AuthGuard } from "@/components/guards/AuthGuard";
 import { ReviewForm } from "@/components/reviews/ReviewForm";
 import { UnpaidProofCountdown } from "@/components/orders/UnpaidProofCountdown";
+import { ManualProofUpload } from "@/components/orders/ManualProofUpload";
 import {
   ProofFilePreview,
   ProofRetentionBadge,
@@ -1136,7 +1137,8 @@ function OrderDetailInner() {
                     disabled={
                       confirmPayment.isPending ||
                       rejectPayment.isPending ||
-                      Boolean(order.paymentEscalatedAt)
+                      Boolean(order.paymentEscalatedAt) ||
+                      !order.paymentProofUrl
                     }
                     onClick={() => setRejectModalOpen(true)}
                   >
@@ -1144,6 +1146,10 @@ function OrderDetailInner() {
                   </button>
                 </div>
               </div>
+            ) : null}
+
+            {order.manual && isPlatformAdmin && !isBuyer && order.status === "PENDING" ? (
+              <ManualProofUpload orderId={order.id} />
             ) : null}
 
             {showPaymentProofArchive ? (

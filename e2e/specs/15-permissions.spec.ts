@@ -59,6 +59,7 @@ const UI_MATRIX: Record<string, UiRule> = {
   "/admin/notifications/catalog": { allow: [AD, SA], landing: "/admin/notifications" },
   "/admin/notifications/new": { allow: [AD, SA], landing: "/admin/notifications" },
   "/admin/orders": { allow: [CS, WH, AD, SA] },
+  "/admin/orders/manual": { allow: [AD, SA] },
   "/admin/orders/refund-obligations": { allow: [AC, AD, SA] },
   "/admin/payouts": { allow: [AC, AD, SA] },
   "/admin/payouts/[id]": { allow: [AC, AD, SA] },
@@ -374,6 +375,10 @@ const API_MATRIX: Row[] = [
   ["GET /admin/rma", F, T, T, T, T, F, F], // truth table says SELLER passes the guard; the service then refuses a seller (sellers use GET /rma)
   ["POST /admin/orders/checkout", F, T, T, F, F, F, F],
   ["POST /admin/orders/shipping-quote", F, T, T, F, F, F, F],
+  ["GET /admin/orders/manual/buyer", F, T, T, F, F, F, F],
+  ["POST /admin/orders/manual/check-date", F, T, T, F, F, F, F],
+  ["POST /admin/orders/manual", F, T, T, F, F, F, F],
+  ["POST /admin/orders/:id/payment-proof", F, T, T, F, F, F, F],
   ["GET /admin/orders", T, T, T, T, T, F, F], // same: guard passes for SELLER, listAdmin refuses (sellers use GET /orders)
   ["GET /refund-cases/as-buyer", F, F, F, F, F, T, T],
   ["GET /refund-cases/as-seller", F, F, F, F, F, T, T],

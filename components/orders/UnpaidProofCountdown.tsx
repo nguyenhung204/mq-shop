@@ -34,6 +34,7 @@ export function UnpaidProofCountdown({
     | "paymentProofPurgedAt"
     | "createdAt"
     | "unpaidProofDueAt"
+    | "manual"
     | "displayCurrency"
     | "shippingAddress"
   >;
