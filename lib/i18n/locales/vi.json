@@ -2159,6 +2159,18 @@
           "description": "Số ngày sau khi quý kết thúc mà việc phân bổ suất của quý đó vẫn được sửa. Quý khóa lúc 00:01 (giờ Đài Bắc) của ngày sau khi hết thời hạn.",
           "nullMeaning": "Chưa cấu hình: coi như 0, quý khóa lúc 00:01 ngay ngày sau khi kết thúc."
         },
+        "withdrawMinPoints": {
+          "label": "Mức rút tối thiểu (điểm)",
+          "description": "Số điểm nhỏ nhất của một lệnh rút, là bội số của 1000."
+        },
+        "withdrawMaxPerMonth": {
+          "label": "Số lệnh rút tối đa mỗi tháng",
+          "description": "Mỗi tài khoản được tạo tối đa bao nhiêu lệnh rút trong một tháng theo giờ khu vực của họ. Lệnh bị từ chối vẫn được tính."
+        },
+        "withdrawMinGapDays": {
+          "label": "Khoảng cách giữa hai lệnh rút (ngày)",
+          "description": "Số ngày tối thiểu giữa hai lệnh rút của một tài khoản (0 = không giới hạn)."
+        },
         "proofStaleAutoCancelDays": {
           "label": "Tự hủy đơn có bill chưa xử lý sau (ngày)",
           "description": "Đơn đang chờ mà người bán chưa xử lý bill thanh toán sau số ngày này sẽ bị tự động hủy.",
@@ -2917,6 +2929,10 @@
     "negativeBalanceBanner": "Số dư ví đang âm do bị thu hồi hoa hồng. Bạn chưa rút điểm hoặc chuyển điểm được cho đến khi điểm mới bù đủ phần âm.",
     "back": "Quay lại",
     "withdrawHint": "Bạn rút điểm. Số dư khả dụng bị đóng băng đến khi từ chối hoặc hoàn tất. Chi ngân hàng bằng TWD; số khu vực chỉ là ước tính FX.",
+    "withdrawBelowMin": "Mức rút tối thiểu là {min} điểm.",
+    "withdrawBlockedMonth": "Bạn đã dùng hết {max} lần rút của tháng này. Rút lại được từ ngày {date}.",
+    "withdrawBlockedGap": "Hai lần rút phải cách nhau ít nhất {days} ngày. Rút lại được từ ngày {date}.",
+    "withdrawRulesHint": "Số điểm rút là bội số của 1000, tối thiểu {min} điểm. Tối đa {max} lệnh mỗi tháng, hai lệnh cách nhau ít nhất {days} ngày; lệnh bị từ chối vẫn được tính.",
     "bankName": "Ngân hàng",
     "accountNumber": "Số tài khoản",
     "accountName": "Tên chủ tài khoản",
@@ -3325,6 +3341,10 @@
     "walletInsufficientBalance": "Số dư khả dụng không đủ.",
     "walletNegativeBalance": "Số dư ví đang âm. Bạn chưa rút điểm hoặc chuyển điểm được cho đến khi điểm mới bù đủ phần âm.",
     "walletTransferNotMultiple": "Số điểm chuyển phải là bội số của 1000 (ví dụ 1000, 6000, 13000).",
+    "walletWithdrawNotMultiple": "Số điểm rút phải là bội số của 1000 (ví dụ 1000, 6000, 13000).",
+    "walletWithdrawBelowMin": "Số điểm rút thấp hơn mức rút tối thiểu.",
+    "walletWithdrawMonthlyLimit": "Bạn đã dùng hết số lần rút của tháng này.",
+    "walletWithdrawTooSoon": "Chưa đủ số ngày giữa hai lần rút.",
     "walletTransferSelf": "Không thể chuyển cho chính mình.",
     "walletRecipientNotFound": "Không tìm thấy người nhận.",
     "walletRecipientUseEmail": "Người nhận không nằm trong mạng lưới của bạn. Vui lòng nhập email thay vì mã người dùng.",

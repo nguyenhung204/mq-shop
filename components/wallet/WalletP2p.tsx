@@ -6,7 +6,7 @@ import { formatPoints } from "@/lib/api/utils";
 import type { TransferPreviewResult } from "@/lib/api/wallet";
 import {
   isNegativeBalance,
-  isTransferStep,
+  isWalletStep,
   maxTransferAmount,
   transferPreviewLabel,
 } from "@/lib/wallet/display";
@@ -186,7 +186,7 @@ function P2pPanel({
       );
       return;
     }
-    if (!isTransferStep(parsedAmount.value)) {
+    if (!isWalletStep(parsedAmount.value)) {
       setAmountError(t("toast.walletTransferNotMultiple"));
       return;
     }

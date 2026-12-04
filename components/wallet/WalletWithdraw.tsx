@@ -8,6 +8,7 @@ import {
   useWallet,
   useWalletWithdraw,
   useWalletWithdrawals,
+  useWithdrawRules,
 } from "@/lib/queries/wallet";
 import { AuthGuard } from "@/components/guards/AuthGuard";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -20,7 +21,7 @@ import {
   formatWalletPayoutWhen,
   walletPayoutStatusBadgeClass,
 } from "@/components/wallet/walletPayoutUi";
-import { isNegativeBalance } from "@/lib/wallet/display";
+import { isNegativeBalance, isWalletStep } from "@/lib/wallet/display";
 import { usePointsDisplayFx } from "@/lib/hooks/usePointsDisplayFx";
 import { getMoneyInputErrorMessage, parseLocaleMoneyInput } from "@/lib/money";
 
@@ -47,6 +48,7 @@ function WithdrawPanel({
   const withdraw = useWalletWithdraw();
   const { data: balance } = useWallet();
   const negative = isNegativeBalance(balance?.availableBalance);
+  const { data: rules } = useWithdrawRules();
   const {
     displayCurrency,
     onePointDisplay,
@@ -118,6 +120,14 @@ function WithdrawPanel({
       );
       return;
     }
+    if (!isWalletStep(parsedAmount.value)) {
+      setAmountError(t("toast.walletWithdrawNotMultiple"));
+      return;
+    }
+    if (rules && Number(parsedAmount.value) < rules.minPoints) {
+      setAmountError(t("wallet.withdrawBelowMin", { min: String(rules.minPoints) }));
+      return;
+    }
     if (!/^\d{6}$/.test(pin)) {
       setLocalError(t("wallet.pinMismatch"));
       return;
@@ -154,6 +164,19 @@ function WithdrawPanel({
           </span>
         </div>
       ) : null}
+      {rules?.blockedBy && rules.nextAllowedDate ? (
+        <div className="mq-alert mq-alert-error">
+          {rules.blockedBy === "MONTH"
+            ? t("wallet.withdrawBlockedMonth", {
+                max: String(rules.maxPerMonth),
+                date: rules.nextAllowedDate,
+              })
+            : t("wallet.withdrawBlockedGap", {
+                days: String(rules.minGapDays),
+                date: rules.nextAllowedDate,
+              })}
+        </div>
+      ) : null}
       {localError ? <div className="mq-alert mq-alert-error">{localError}</div> : null}
       <div className="rounded-md border border-mq-border/70 bg-mq-surface/40 px-4 py-3 text-sm space-y-1">
         <p className="text-mq-text-secondary">
@@ -174,6 +197,15 @@ function WithdrawPanel({
           </p>
         ) : null}
         <p className="text-xs text-mq-text-muted">{t("wallet.withdrawHint")}</p>
+        {rules ? (
+          <p className="text-xs text-mq-text-muted">
+            {t("wallet.withdrawRulesHint", {
+              min: String(rules.minPoints),
+              max: String(rules.maxPerMonth),
+              days: String(rules.minGapDays),
+            })}
+          </p>
+        ) : null}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2 items-start">
@@ -269,7 +301,7 @@ function WithdrawPanel({
           </label>
           <button
             className="mq-btn mq-btn-primary w-full"
-            disabled={needsPin || negative || withdraw.isPending}
+            disabled={needsPin || negative || Boolean(rules?.blockedBy) || withdraw.isPending}
           >
             {withdraw.isPending ? t("wallet.loading") : t("wallet.withdrawSubmit")}
           </button>

@@ -65,6 +65,7 @@ export const walletKeys = {
       params.pageSize ?? 20,
     ] as const,
   withdrawal: (id: string) => [...walletKeys.all, "withdrawal", id] as const,
+  withdrawRules: () => [...walletKeys.all, "withdraw-rules"] as const,
   transferRecipients: (params: ListTransferRecipientsParams) =>
     [
       ...walletKeys.all,
@@ -142,6 +143,14 @@ function walletErrorMessage(e: unknown, fallback: string): string {
         return tt("toast.walletNegativeBalance");
       case "WALLET_TRANSFER_NOT_MULTIPLE":
         return tt("toast.walletTransferNotMultiple");
+      case "WALLET_WITHDRAW_NOT_MULTIPLE":
+        return tt("toast.walletWithdrawNotMultiple");
+      case "WALLET_WITHDRAW_BELOW_MIN":
+        return tt("toast.walletWithdrawBelowMin");
+      case "WALLET_WITHDRAW_MONTHLY_LIMIT":
+        return tt("toast.walletWithdrawMonthlyLimit");
+      case "WALLET_WITHDRAW_TOO_SOON":
+        return tt("toast.walletWithdrawTooSoon");
       case "WALLET_TRANSFER_SELF":
         return tt("toast.walletTransferSelf");
       case "WALLET_RECIPIENT_NOT_FOUND":
@@ -337,6 +346,13 @@ export function useWalletTransfer() {
     onError: (e) => {
       onWalletIdempotencyError(e, idempotency);
     },
+  });
+}
+
+export function useWithdrawRules() {
+  return useQuery({
+    queryKey: walletKeys.withdrawRules(),
+    queryFn: () => walletApi.withdrawRules(),
   });
 }
 

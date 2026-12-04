@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commissionAmounts, isTransferStep, maxTransferAmount, transferPreviewLabel } from "./display";
+import { commissionAmounts, isWalletStep, maxTransferAmount, transferPreviewLabel } from "./display";
 
 describe("commissionAmounts (M2)", () => {
   it("shows credited points as main and TWD as secondary, not TWD as points", () => {
@@ -34,8 +34,8 @@ describe("transferPreviewLabel (N9)", () => {
 
 describe("MQ-06 transfer steps of 1000", () => {
   it("accepts only multiples of 1000", () => {
-    for (const ok of ["1000", "3000", 6000, "13000"]) expect(isTransferStep(ok)).toBe(true);
-    for (const bad of ["1", "999", "1500", 2500, "13001"]) expect(isTransferStep(bad)).toBe(false);
+    for (const ok of ["1000", "3000", 6000, "13000"]) expect(isWalletStep(ok)).toBe(true);
+    for (const bad of ["1", "999", "1500", 2500, "13001"]) expect(isWalletStep(bad)).toBe(false);
   });
   it("max amount is the balance cut down to a step; nothing below 1000 or when negative", () => {
     expect(maxTransferAmount(13999)).toBe(13000);

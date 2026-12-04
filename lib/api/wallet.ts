@@ -152,6 +152,17 @@ type PayoutListRes =
   | { data: UserPayoutRequest[]; meta?: PageMeta }
   | Paginated<UserPayoutRequest>;
 
+export interface WithdrawRules {
+  step: number;
+  minPoints: number;
+  maxPerMonth: number;
+  minGapDays: number;
+  usedThisMonth: number;
+  /** YYYY-MM-DD in the account's region; null when a request is allowed today. */
+  nextAllowedDate: string | null;
+  blockedBy: "MONTH" | "GAP" | null;
+}
+
 /** Personal wallet — `VIEW_WALLET` / `SET_WALLET_PIN` / `TRANSFER_P2P` / `CREATE_PAYOUT`. */
 export const walletApi = {
   get: () => api.get<Wallet>("/wallet"),
@@ -180,6 +191,8 @@ export const walletApi = {
     api.post<UserPayoutRequest>("/wallet/withdraw", body, {
       headers: { "Idempotency-Key": idempotencyKey },
     }),
+  /** MQ-05: own limits and the next day a request is allowed — `CREATE_PAYOUT`. */
+  withdrawRules: () => api.get<WithdrawRules>("/wallet/withdraw/rules"),
   /** Own withdrawal requests — `VIEW_WALLET`. */
   listWithdrawals: (query?: ListWalletWithdrawalsParams) =>
     api.get<PayoutListRes>("/wallet/withdrawals", { query, withMeta: true }),

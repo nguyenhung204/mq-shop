@@ -2159,6 +2159,18 @@
           "description": "Days after a quarter ends during which slot allocations of that quarter can still be edited. The quarter locks at 00:01 (Taipei time) on the day after the window ends.",
           "nullMeaning": "Not configured: treated as 0, so the quarter locks at 00:01 on the day right after it ends."
         },
+        "withdrawMinPoints": {
+          "label": "Minimum withdrawal (points)",
+          "description": "The smallest withdrawal request, a multiple of 1000."
+        },
+        "withdrawMaxPerMonth": {
+          "label": "Withdrawal requests per month",
+          "description": "How many requests one account may make per calendar month of its region. Rejected requests count."
+        },
+        "withdrawMinGapDays": {
+          "label": "Days between withdrawal requests",
+          "description": "Minimum days between two requests of one account (0 = no gap)."
+        },
         "proofStaleAutoCancelDays": {
           "label": "Auto-cancel unhandled bills after (days)",
           "description": "A pending order whose payment bill has not been handled by the seller for this many days is cancelled automatically.",
@@ -2917,6 +2929,10 @@
     "negativeBalanceBanner": "Your wallet balance is negative after a commission clawback. Withdrawals and transfers are blocked until new points cover it.",
     "back": "Back",
     "withdrawHint": "You withdraw points. Available balance freezes until reject or complete. Bank payout is in TWD; regional amount is an FX estimate.",
+    "withdrawBelowMin": "The minimum withdrawal is {min} points.",
+    "withdrawBlockedMonth": "You have used all {max} withdrawal requests for this month. You can request again from {date}.",
+    "withdrawBlockedGap": "Withdrawal requests must be at least {days} days apart. You can request again from {date}.",
+    "withdrawRulesHint": "Withdraw in multiples of 1000, at least {min} points. At most {max} requests per month, at least {days} days apart; rejected requests count too.",
     "bankName": "Bank name",
     "accountNumber": "Account number",
     "accountName": "Account name",
@@ -3325,6 +3341,10 @@
     "walletInsufficientBalance": "Insufficient available balance.",
     "walletNegativeBalance": "Your wallet balance is negative. Withdrawals and transfers are blocked until new points cover it.",
     "walletTransferNotMultiple": "Transfer amount must be a multiple of 1000 (for example 1000, 6000, 13000).",
+    "walletWithdrawNotMultiple": "Withdrawal amount must be a multiple of 1000 (for example 1000, 6000, 13000).",
+    "walletWithdrawBelowMin": "The amount is below the minimum withdrawal.",
+    "walletWithdrawMonthlyLimit": "You have used all withdrawal requests for this month.",
+    "walletWithdrawTooSoon": "Not enough days have passed since your last withdrawal request.",
     "walletTransferSelf": "You cannot transfer to yourself.",
     "walletRecipientNotFound": "Recipient not found.",
     "walletRecipientUseEmail": "That user is outside your downline — transfer by email instead.",

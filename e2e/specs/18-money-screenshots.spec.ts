@@ -93,7 +93,7 @@ test("05 FX rates page in Vietnamese with prefilled formatted values", async ({ 
   } finally { await context.close(); }
 });
 
-test("06 withdraw of 999999999999.99 shows the error", async ({ browser }) => {
+test("06 withdraw of 999999999000 shows the error", async ({ browser }) => {
   const user = await createUser({ prefix: "shotwd" });
   await setWalletPin(user, "123456");
   const { page, context } = await pageIn(browser, user, "en");
@@ -105,7 +105,7 @@ test("06 withdraw of 999999999999.99 shows the error", async ({ browser }) => {
     await page.getByLabel(tr("en", "wallet.bankName")).fill("E2E Bank");
     await page.getByLabel(tr("en", "wallet.accountNumber")).fill("123456789");
     await page.getByLabel(tr("en", "wallet.accountName"), { exact: true }).fill("E2E Holder");
-    await amount.fill("999999999999");
+    await amount.fill("999999999000"); // a multiple of 1000 (MQ-05), still too large for the TWD column
     const resp = page.waitForResponse((r) => /\/wallet\/withdraw$/.test(r.url()) && r.request().method() === "POST");
     await page.getByRole("button", { name: tr("en", "wallet.withdrawSubmit") }).click();
     expect((await resp).status()).toBeGreaterThanOrEqual(400);

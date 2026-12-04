@@ -12,7 +12,7 @@ import { type MoneyValue,
  * EXPECTATION MATRIX (from .forge/MONEY-INPUT-AUDIT.md + TEST-GUIDE 8; table lives in support/money-inputs.ts VALUES/expectMoney)
  *  Cell                      validator                    decimals  zero   negative  max                 error shown
  *  wallet withdraw           parseLocaleMoneyInput        0         NO     NO        999999999999        inline <p role=alert> under the field
- *  MQ-06: P2P also refuses amounts that are not multiples of 1000 (inline toast.walletTransferNotMultiple).
+ *  MQ-05 / MQ-06: withdraw and P2P also refuse amounts that are not multiples of 1000 (inline toast.wallet{Withdraw,Transfer}NotMultiple).
  *  wallet P2P (amount)       parseLocaleMoneyInput        0         NO     NO        999999999999        inline <p role=alert>
  *  admin wallet adjust       parseLocaleMoneyInput        0         NO     YES       -1e6..1e6           inline <p role=alert>
  *
@@ -44,6 +44,15 @@ async function fillWithdrawStatic(page: Page, locale: Locale) {
 // ---------------------------------------------------------------------------------------------------------------------
 // WITHDRAW
 // ---------------------------------------------------------------------------------------------------------------------
+// MQ-05 / MQ-06: only multiples of 1000 are sent. The matrix has few of those, so the accepted runs add their own.
+const STEPS: MoneyValue[] = [
+  { id: "1000", en: "1000", vi: "1000", int: "1000" },
+  { id: "3000", en: "3000", vi: "3000", int: "3000" },
+  { id: "13,000 grouped", en: "13,000", vi: "13.000", int: "13000" },
+];
+// MQ-05: at most 2 requests a month, 14 days apart. Push the earlier ones out of the way before the next value.
+const ageWithdrawals = (userId: string) => sql("update payout_requests set created_at = created_at - interval '40 days' where user_id=$1", [userId]);
+
 for (const locale of LOCALES) {
   test.describe(`withdraw [${locale}]`, () => {
     test(`rejected values: exact message, text kept, no API call`, async ({ browser }) => {
@@ -59,6 +68,13 @@ for (const locale of LOCALES) {
       await runInvalidValues({
         cell: "withdraw", locale, profile: WITHDRAW, page, input: amount, submit, alert: page.locator("form p[role=alert]"), reqs,
       });
+      // MQ-05: well formed but not a multiple of 1000 -> the inline message, no request
+      for (const raw of ["100", "999", "2500"]) {
+        await amount.fill(raw);
+        await submit.click();
+        await expect(page.locator("form p[role=alert]"), raw).toHaveText(tr(locale, "toast.walletWithdrawNotMultiple"));
+      }
+      expect(reqs.count()).toBe(0);
       // empty: the browser's own `required` check blocks the submit (no inline message, no request)
       await amount.fill("");
       const n0 = reqs.count();
@@ -79,10 +95,13 @@ for (const locale of LOCALES) {
       await expect(amount).toBeEnabled();
       const submit = page.getByRole("button", { name: tr(locale, "wallet.withdrawSubmit") });
       const rows: ResultRow[] = [];
-      for (const v of VALUES) {
+      for (const v of [...VALUES, ...STEPS]) {
         const exp = expectMoney(v, locale, WITHDRAW);
-        if (!exp.ok) continue;
+        if (!exp.ok || exp.value % 1000 !== 0) continue;
         const raw = rawFor(v, locale);
+        await ageWithdrawals(user.id);
+        await page.reload(); // the form reads the limits on load
+        await expect(amount).toBeEnabled();
         const before = (await walletOf(user)).availableCents;
         await fillWithdrawStatic(page, locale);
         await amount.fill(raw);
@@ -113,16 +132,31 @@ for (const locale of LOCALES) {
   });
 }
 
+for (const locale of LOCALES) {
+  test(`withdraw [${locale}]: after a request the form says when the next one is allowed and blocks submit; the API refuses too (MQ-05)`, async ({ browser }) => {
+    const user = await createUser({ prefix: "wd-gap" });
+    await setWalletPin(user, PIN);
+    await adjustWallet(user.id, "5000.00", "e2e fund");
+    const body = { amount: "1000", pin: PIN, bankInfo: { bankName: "B", accountNumber: "1", accountName: "N" } };
+    expect((await user.api.post("wallet/withdraw", body, { "idempotency-key": crypto.randomUUID() })).status()).toBe(201);
+    const again = await user.api.post("wallet/withdraw", body, { "idempotency-key": crypto.randomUUID() });
+    expect(again.status()).toBe(400);
+    expect(await again.text()).toContain("WALLET_WITHDRAW_TOO_SOON");
+
+    const rules = (await (await user.api.get("wallet/withdraw/rules")).json()).data;
+    expect(rules).toMatchObject({ minPoints: 1000, maxPerMonth: 2, minGapDays: 14, blockedBy: "GAP" });
+    const { page, context } = await pageIn(browser, user, locale);
+    await page.goto("/wallet/withdraw");
+    await expect(page.getByText(tr(locale, "wallet.withdrawBlockedGap", { days: "14", date: rules.nextAllowedDate }))).toBeVisible();
+    await expect(page.getByRole("button", { name: tr(locale, "wallet.withdrawSubmit") })).toBeDisabled();
+    await context.close();
+    expect((await walletOf(user)).availableCents).toBe(400000n);
+  });
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // P2P TRANSFER
 // ---------------------------------------------------------------------------------------------------------------------
-// MQ-06: only multiples of 1000 are sent. The matrix has few of those, so the accepted run adds its own.
-const P2P_STEPS: MoneyValue[] = [
-  { id: "1000", en: "1000", vi: "1000", int: "1000" },
-  { id: "3000", en: "3000", vi: "3000", int: "3000" },
-  { id: "13,000 grouped", en: "13,000", vi: "13.000", int: "13000" },
-];
-
 async function p2pToPreview(page: Page, locale: Locale, recipientEmail: string) {
   await page.getByLabel(tr(locale, "wallet.p2pEmail")).fill(recipientEmail);
   await page.getByRole("button", { name: tr(locale, "wallet.p2pLookup") }).click();
@@ -171,7 +205,7 @@ for (const locale of LOCALES) {
       await page.goto("/wallet/p2p");
       await expect(page.getByLabel(tr(locale, "wallet.p2pEmail"))).toBeEnabled();
       const rows: ResultRow[] = [];
-      for (const v of [...VALUES, ...P2P_STEPS]) {
+      for (const v of [...VALUES, ...STEPS]) {
         const exp = expectMoney(v, locale, WITHDRAW);
         if (!exp.ok || exp.value % 1000 !== 0) continue;
         const raw = rawFor(v, locale);
