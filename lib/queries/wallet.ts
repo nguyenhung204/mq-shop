@@ -124,6 +124,7 @@ export const adminWalletKeys = {
       "payouts",
       params.status ?? "",
       params.userId ?? "",
+      params.q ?? "",
       params.page ?? 1,
       params.pageSize ?? 20,
     ] as const,

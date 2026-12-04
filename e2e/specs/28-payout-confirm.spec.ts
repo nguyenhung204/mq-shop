@@ -24,9 +24,10 @@ for (const [i, locale] of LOCALES.entries()) {
     let button;
     if (where === "list") {
       await page.goto("/admin/wallet/payouts");
-      // newest first, so the new request is on page 1; scope to its card because other specs leave rows here too
-      const card = page.locator(".mq-card").filter({ hasText: account });
-      button = card.getByRole("button", { name: tr(locale, "admin.walletPayouts.process"), exact: true });
+      button = page.getByRole("button", { name: tr(locale, "admin.walletPayouts.process"), exact: true });
+      await page.getByPlaceholder(tr(locale, "admin.walletPayouts.searchPlaceholder")).fill(user.email);
+      await expect(button).toHaveCount(1); // search narrows the queue; other specs leave approved rows here too
+      await expect(page.getByText(account)).toBeVisible();
     } else {
       await page.goto(`/admin/wallet/payouts/${created.id}`);
       button = page.getByRole("button", { name: tr(locale, "admin.walletPayouts.process"), exact: true });
