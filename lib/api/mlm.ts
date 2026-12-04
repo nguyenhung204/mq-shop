@@ -517,7 +517,16 @@ export type CommissionReport = {
   roundingDifference?: { twd: string; points: string };
   kpi: CommissionReportKpi;
   referral: CommissionTypeSummary<ReferralCommissionEntry>;
-  team: CommissionTypeSummary<TeamCommissionEntry>;
+  team: CommissionTypeSummary<TeamCommissionEntry> & {
+    /** MQ-09: everyone in the month's TEAM settlement with the rank used (empty before the month is run). */
+    ranksUsed?: Array<{
+      userId: string;
+      email: string;
+      fullName: string | null;
+      mlmRank: number;
+      rankName: string;
+    }>;
+  };
   global: CommissionTypeSummary<GenericCommissionEntry> & {
     tiers: GlobalFundTierReport[];
   };

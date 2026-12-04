@@ -33,7 +33,7 @@ import type {
   GlobalFundTierStatus,
   MlmRankConfig,
   ReferralCommissionEntry,
-  TeamCommissionEntry,
+  CommissionReport,
 } from "@/lib/api/mlm";
 import { formatMoneyExact } from "@/lib/fx/convert";
 import { stripZeroFraction } from "@/lib/money";
@@ -331,21 +331,54 @@ function ReferralSection({ summary }: { summary: CommissionTypeSummary<ReferralC
 
 // ─── Team section ─────────────────────────────────────────────────────────────
 
-function TeamSection({ summary }: { summary: CommissionTypeSummary<TeamCommissionEntry> }) {
+function TeamSection({ summary }: { summary: CommissionReport["team"] }) {
   const { t } = useLanguage();
   const tr = (k: string) => t(`admin.mlm.commissionReport.${k}`);
   const [expanded, setExpanded] = useState<string | null>(null);
 
+  // MQ-09: the ranks the month was settled with, kept even when a member's rank changes later
+  const ranksUsed = summary.ranksUsed?.length ? (
+    <details className="text-sm" data-testid="team-ranks-used">
+      <summary className="cursor-pointer py-2 font-medium">
+        {tr("teamRanksUsedTitle")} ({summary.ranksUsed.length})
+      </summary>
+      <div className="max-h-80 overflow-y-auto">
+        <ReportTable>
+          <thead>
+            <tr>
+              <Th>{tr("colMember")}</Th>
+              <Th>{tr("colRankAtSettlement")}</Th>
+            </tr>
+          </thead>
+          <tbody>
+            {summary.ranksUsed.map((m) => (
+              <tr key={m.userId}>
+                <Td>{m.fullName?.trim() || m.email}</Td>
+                <Td muted>{m.rankName || mlmRankLabel(t, m.mlmRank)}</Td>
+              </tr>
+            ))}
+          </tbody>
+        </ReportTable>
+      </div>
+    </details>
+  ) : null;
+
   if (summary.users.length === 0) {
-    return <p className="text-xs text-mq-text-muted py-2">{tr("empty")}</p>;
+    return (
+      <>
+        <p className="text-xs text-mq-text-muted py-2">{tr("empty")}</p>
+        {ranksUsed}
+      </>
+    );
   }
 
   return (
+    <>
     <ReportTable>
       <thead>
         <tr>
           <Th>{tr("colRecipient")}</Th>
-          <Th>{tr("colRank")}</Th>
+          <Th>{tr("colRankAtSettlement")}</Th>
           <Th right>{tr("colTotalPayout")}</Th>
           <Th center> </Th>
         </tr>
@@ -447,6 +480,8 @@ function TeamSection({ summary }: { summary: CommissionTypeSummary<TeamCommissio
         ))}
       </tbody>
     </ReportTable>
+    {ranksUsed}
+    </>
   );
 }
 
