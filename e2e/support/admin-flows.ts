@@ -187,7 +187,8 @@ export async function deliveredOrderIn(
   claim.track({ orderIds: [order.id] });
   await deliverOrder(seller, order.id);
   // SQL: the reward date (sales_eligible_at) is set by an hourly job 7 days after delivery; no API moves it into a past quarter.
-  await sql(`UPDATE orders SET sales_eligible_at = $2 WHERE id = $1`, [order.id, quarterMiddle(q)]);
+  // the order date moves with it: it picks the dividend rate (logic sheet #6) and stays inside the claimed quarter
+  await sql(`UPDATE orders SET sales_eligible_at = $2, created_at = $2 WHERE id = $1`, [order.id, quarterMiddle(q)]);
   const row = await sql<{ t: string; s: string }>(
     `SELECT ROUND(total * 100)::bigint::text AS t, ROUND(shipping_fee * 100)::bigint::text AS s FROM orders WHERE id = $1`,
     [order.id],

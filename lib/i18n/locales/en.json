@@ -2261,7 +2261,7 @@
       "readOnlyNote": "You can view this page. Only a Super Admin can make changes.",
       "rates": {
         "title": "Dividend rates",
-        "description": "The share of sales set aside for the dividend pool. Rates are effective-dated and never edited or deleted: a new row replaces the old one from its start date.",
+        "description": "The share of sales set aside for the dividend pool. Rates are effective-dated and never edited or deleted: a new row replaces the old one from its start date. Each order takes the rate in force on the day it was placed (or delivered, if earlier).",
         "current": "Current rate",
         "default": "Default rate (used when no row applies)",
         "today": "Today in Taipei: {date}",
@@ -2402,7 +2402,7 @@
         "distributed": "Distributed (whole NTD)",
         "byInterval": "By rate period",
         "noIntervals": "No rate period in this quarter.",
-        "period": "Period",
+        "period": "Order dates",
         "defaultRate": "default",
         "byAccount": "By root account",
         "noAccounts": "No account holds a valid slot in this quarter, so nothing is distributed.",

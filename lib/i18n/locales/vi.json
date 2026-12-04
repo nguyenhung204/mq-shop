@@ -2261,7 +2261,7 @@
       "readOnlyNote": "Bạn chỉ có thể xem trang này. Chỉ Super Admin mới được thay đổi.",
       "rates": {
         "title": "Tỷ lệ cổ tức",
-        "description": "Tỷ lệ doanh số dành cho quỹ cổ tức. Mỗi mức có ngày hiệu lực và không bao giờ bị sửa hoặc xóa: dòng mới thay thế dòng cũ kể từ ngày bắt đầu.",
+        "description": "Tỷ lệ doanh số dành cho quỹ cổ tức. Mỗi mức có ngày hiệu lực và không bao giờ bị sửa hoặc xóa: dòng mới thay thế dòng cũ kể từ ngày bắt đầu. Mỗi đơn dùng tỷ lệ đang có hiệu lực vào ngày đặt đơn (hoặc ngày giao, nếu sớm hơn).",
         "current": "Tỷ lệ hiện tại",
         "default": "Tỷ lệ mặc định (dùng khi không có dòng nào áp dụng)",
         "today": "Hôm nay ở Đài Bắc: {date}",
@@ -2402,7 +2402,7 @@
         "distributed": "Đã chia (NTD nguyên)",
         "byInterval": "Theo giai đoạn tỷ lệ",
         "noIntervals": "Quý này chưa có giai đoạn tỷ lệ nào.",
-        "period": "Giai đoạn",
+        "period": "Ngày đặt đơn",
         "defaultRate": "mặc định",
         "byAccount": "Theo tài khoản gốc",
         "noAccounts": "Không có tài khoản nào giữ suất hợp lệ trong quý này nên không chia khoản nào.",
