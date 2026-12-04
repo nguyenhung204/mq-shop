@@ -45,12 +45,7 @@ export const footerColumns = [
 ] as const;
 
 export const elementPages = [
-  { key: "accordion", href: "/accordion" },
-  { key: "iconBox", href: "/icon-box" },
-  { key: "portfolio", href: "/portfolio" },
   { key: "faqs", href: "/faqs" },
-  { key: "gallery", href: "/gallery" },
-  { key: "tabs", href: "/tabs" },
   { key: "aboutUs", href: "/about-us" },
   { key: "contactUs", href: "/contact-us" },
 ] as const;

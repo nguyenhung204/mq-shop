@@ -392,6 +392,13 @@ export const adminMlmApi = {
   commissionReport: (query?: { yearMonth?: string }) =>
     api.get<CommissionReport>("/admin/mlm/commissions/report", { query }),
 
+  /** Held commission rows (SUPER_ADMIN). */
+  pendingPayoutSummary: () =>
+    api.get<{ held: boolean; count: number; totalTwd: number }>("/admin/mlm/commissions/pending-summary"),
+
+  flushPendingPayouts: () =>
+    api.post<{ flushed: number; skipped: number }>("/admin/mlm/commissions/flush-pending", {}),
+
   markPeriodPaid: (yearMonth: string) =>
     api.post<MarkCommissionPeriodPaidResult>(
       `/admin/commission/periods/${yearMonth}/mark-paid`,

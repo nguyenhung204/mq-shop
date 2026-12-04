@@ -91,16 +91,8 @@ export const heroImages = {
   promo2: p("/images/hero/promo2.jpg"),
 };
 
-export const galleryImages = Array.from({ length: 8 }, (_, i) =>
-  p(`/images/gallery/0${i + 1}.jpg`),
-);
-
 export const miscImages = {
   about: p("/images/misc/about.jpg"),
   compareBefore: p("/images/misc/compare1.jpg"),
   compareAfter: p("/images/misc/compare2.jpg"),
 };
-
-export const portfolioImages = Array.from({ length: 6 }, (_, i) =>
-  p(`/images/misc/portfolio0${i + 1}.jpg`),
-);

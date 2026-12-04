@@ -112,8 +112,8 @@ const MATRIX_FIXTURE: Record<string, string> = {
   MANAGE_DIVIDEND_SLOTS: "NNNNNNAA",
   CONFIG_FEE: "NNNNNPNA",
   CONFIG_SYS: "NNNNNNPA",
-  VIEW_AUDIT_LOG: "NNNNNAAA",
-  CALC_LAND_COST: "NSHNAAAA",
+  VIEW_AUDIT_LOG: "NNNNNNAA",
+  CALC_LAND_COST: "NSHNNAAA",
 };
 const granted = (perm: string, role: (typeof STAFF_COLS)[number]) =>
   MATRIX_FIXTURE[perm][["GUEST", "BUYER", "SELLER", "WAREHOUSE", "CS", "ACCOUNTANT", "ADMIN", "SUPER_ADMIN"].indexOf(role)] !== "N";

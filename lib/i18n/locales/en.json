@@ -43,11 +43,6 @@
     "shopNow": "Shop Now",
     "newSeason": "New Season",
     "bestSelling": "Best Selling",
-    "accordion": "Accordion",
-    "iconBox": "Icon Box",
-    "portfolio": "Portfolio",
-    "gallery": "Gallery",
-    "tabs": "Tabs",
     "notifications": "Notifications",
     "notificationsLive": "live updates",
     "markAllRead": "Mark all read",
@@ -2023,6 +2018,16 @@
       "reconcilePromoted": "Promoted {from} → {to}.",
       "reconcileNoChange": "No promotion — user not eligible yet.",
       "reconcileBatchDone": "Checked {checked} users · promoted {promoted}.",
+      "releaseHeld": {
+        "title": "Release held commission",
+        "waiting": "{count} entries waiting, {total} in total (all periods).",
+        "none": "No commission is waiting.",
+        "held": "The payout hold is ON. To release, the technical team sets COMMISSION_PAYOUT_HOLD=false on the server first.",
+        "button": "Release to wallets",
+        "confirmTitle": "Release held commission to wallets?",
+        "confirmBody": "{count} entries, {total} in total, will be credited to real wallets. This cannot be undone. One run handles at most 500 entries.",
+        "done": "Released {flushed} entries, skipped {skipped}."
+      },
       "commissionReport": {
         "title": "Commission Report",
         "description": "Monthly audit of referral and team; GLOBAL is the calendar quarter containing the month.",
@@ -2228,7 +2233,7 @@
         },
         "dividendAutoCreditEnabled": {
           "label": "Automatic dividend credit",
-          "description": "When on, a locked dividend quarter is settled automatically: the pool is frozen once and every account is credited to its wallet. Off (default) = nothing is written and nothing is credited. Do NOT turn it on in a real environment before the client has answered Q1 and C3b, and set the first quarter first."
+          "description": "When on, a locked dividend quarter is settled automatically: the pool is frozen once and every account is credited to its wallet. Off (default) = nothing is written and nothing is credited. Turn it on only after MQ has decided which quarter to start from, and set the first quarter first."
         },
         "dividendAutoCreditFromQuarter": {
           "label": "First quarter of the automatic credit",
@@ -3841,26 +3846,6 @@
     "q8": "Do you offer gift wrapping?",
     "a8": "Yes! Select gift wrapping at checkout for $5. Our premium MQ gift boxes are also available for select items."
   },
-  "portfolioPage": {
-    "title": "Portfolio",
-    "intro": "A showcase of MQ projects — from retail experiences to brand campaigns and product collaborations.",
-    "highlight1": "Award-winning retail design",
-    "highlight2": "Sustainable brand initiatives",
-    "highlight3": "Global artisan partnerships",
-    "bestOfWork": "Best of Our Work",
-    "project1": "MQ Flagship Store",
-    "category1": "Retail",
-    "project2": "Spring Collection 2026",
-    "category2": "Campaign",
-    "project3": "Sustainable Packaging",
-    "category3": "Design",
-    "project4": "MQ x Artisan Series",
-    "category4": "Collaboration",
-    "project5": "Digital Experience",
-    "category5": "Technology",
-    "project6": "Holiday Gift Guide",
-    "category6": "Editorial"
-  },
   "privacyPage": {
     "title": "Privacy Policy",
     "lastUpdated": "Last updated: July 2026",
@@ -3876,46 +3861,6 @@
     "rightsText": "You have the right to access, correct, or delete your personal data. Contact us at privacy@mq.com to exercise these rights.",
     "contactTitle": "Contact",
     "contactText": "For questions about this privacy policy, please contact us at privacy@mq.com."
-  },
-  "galleryPage": {
-    "title": "Gallery",
-    "imageAlt": "Gallery image {n}",
-    "viewMore": "View More"
-  },
-  "iconBoxPage": {
-    "title": "Icon Box",
-    "freeShipping": "Free Shipping",
-    "freeShippingDesc": "Shipping is quoted at checkout in TWD. Free shipping when a free-ship promotion applies.",
-    "securePayment": "Secure Payment",
-    "securePaymentDesc": "Your payment information is encrypted and processed through trusted payment gateways.",
-    "easyReturns": "Easy Returns",
-    "easyReturnsDesc": "Not satisfied? Return within 14 days for a full refund. No questions asked.",
-    "support247": "24/7 Support",
-    "support247Desc": "Our customer support team is available around the clock to assist you.",
-    "premiumQuality": "Premium Quality",
-    "premiumQualityDesc": "Every item is inspected and verified before it reaches your hands.",
-    "giftReady": "Gift Ready",
-    "giftReadyDesc": "Beautiful MQ packaging included with every order. Perfect for gifting."
-  },
-  "tabsPage": {
-    "title": "Tabs",
-    "descriptionLabel": "Description",
-    "descriptionContent": "MQ curates premium lifestyle goods designed for modern living. Each product is selected for its quality, craftsmanship, and timeless appeal.",
-    "detailsLabel": "Details",
-    "detailsContent": "Materials: Premium grade. Origin: Ethically sourced. Warranty: 1 year manufacturer warranty on all tech products. Care: See individual product pages.",
-    "shippingLabel": "Shipping",
-    "shippingContent": "Standard: typically 3–5 business days. The fee is quoted at checkout in TWD. Free shipping when a free-ship promotion is active. International rates may vary.",
-    "reviewsLabel": "Reviews",
-    "reviewsContent": "Our customers love MQ. Average rating: 4.8/5 stars across 2,000+ reviews. \"Best online shopping experience I've had.\" — Verified Buyer"
-  },
-  "accordionPage": {
-    "title": "Accordion",
-    "q1": "What makes MQ different?",
-    "a1": "Every product is hand-selected by our curation team. We prioritize quality materials, ethical sourcing, and timeless design over trends.",
-    "q2": "How do I care for my products?",
-    "a2": "Each product page includes specific care instructions. Generally, we recommend following the manufacturer's guidelines and storing items properly.",
-    "q3": "Can I visit your showroom?",
-    "a3": "Yes! Our flagship showroom is open Mon–Sat in New York. Book an appointment through our contact page for a personalized shopping experience."
   },
   "roleSwitcher": {
     "shop": "Shop",
@@ -4347,8 +4292,8 @@
       "fromQuarter": "First quarter"
     },
     "warning": {
-      "title": "Do not turn the automatic dividend credit on in a real environment yet",
-      "body": "The switch must stay OFF until the client has answered Q1 (parallel with or replacing the global fund) and C3b (dividend per region). Turning it on credits real wallets and cannot be undone.",
+      "title": "Check carefully before turning on the automatic dividend credit",
+      "body": "Turn it on only after MQ has decided which quarter to start from. Turning it on credits real wallets and cannot be undone.",
       "order": "Set the first quarter BEFORE turning the switch on: with the switch on and no first quarter nothing is settled; quarters before it are never settled."
     },
     "col": {
@@ -4423,7 +4368,7 @@
       "title": "Turn on the automatic dividend credit?",
       "fromSet": "First quarter is set: {quarter}. Locked quarters from then on will be settled into real wallets.",
       "fromNotSet": "First quarter is NOT set: nothing will be settled until you set it. Set it first.",
-      "check": "I understand: the client has answered Q1 and C3b, this is not a real environment before that, and the first quarter is set.",
+      "check": "I understand: MQ has agreed to turn it on, money will go into real wallets, and the first quarter is set.",
       "confirm": "Turn it on"
     }
   },

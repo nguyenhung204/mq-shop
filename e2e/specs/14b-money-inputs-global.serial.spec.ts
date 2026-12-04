@@ -79,7 +79,7 @@ for (const locale of LOCALES) {
       if (route.request().method() !== "PUT") return route.continue();
       sent = JSON.parse(route.request().postData() ?? "{}");
       const latest = await ok<any>(await sa.get("admin/fx/rates"));
-      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: latest.latest }) });
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ statusCode: 200, data: latest.latest }) }); // the client only unwraps `data` next to `statusCode`
     });
     await page.goto("/admin/finance/configs");
     await expect(page.getByLabel(fxLabel(locale, "MYR"))).not.toHaveValue("");

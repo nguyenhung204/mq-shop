@@ -23,7 +23,7 @@ import { discoverIds, fillRoute, listAppRoutes, NIL_UUID, settleAfterGoto, viewe
  *    (so WAREHOUSE/CS are refused on /seller/inventory|rma|orders although those pages list them: dead code, not a leak).
  *  - Alias pages that only redirect (notifications/new|catalog, super-admin) use the target page's guard.
  *    /admin/fx-rates is NOT an alias: it is its own page for ADMIN + SUPER_ADMIN (server: CONFIG_SYS ADMIN=P, ACCOUNTANT=N).
- *  - /admin/rank-tree has only a soft gate: CS/WAREHOUSE stay on the page but no `mlm/ranks` request is made.
+ *  - /admin/rank-tree is hidden (made-up members): every staff role is sent back to /admin.
  *  - Where the table is ambiguous, the matching API call decides (see the API matrix further down).
  */
 type Role = RoleName;
@@ -36,7 +36,7 @@ const UI_MATRIX: Record<string, UiRule> = {
   "/admin": { allow: STAFF },
   "/admin/accounting-export": { allow: [AC, AD, SA] },
   "/admin/accounts/[id]/sub-accounts": { allow: [AC, AD, SA] },
-  "/admin/audit-logs": { allow: [AD, SA] }, // the server grants VIEW_AUDIT_LOG to ACCOUNTANT too, but the page and the menu do not offer it (M1)
+  "/admin/audit-logs": { allow: [AD, SA] },
   "/admin/backups": { allow: [SA] },
   "/admin/banners": { allow: [AD, SA] },
   "/admin/categories": { allow: [AD, SA] },
@@ -67,7 +67,7 @@ const UI_MATRIX: Record<string, UiRule> = {
   "/admin/products": { allow: [AD, SA] },
   "/admin/products-view": { allow: [AD, SA] }, // WAREHOUSE: GET /products is 403 (M1)
   "/admin/promotions": { allow: [AD, SA] },
-  "/admin/rank-tree": { allow: STAFF },
+  "/admin/rank-tree": { allow: STAFF, landing: "/admin" }, // hidden page
   "/admin/rbac": { allow: [SA] },
   "/admin/refund-cases": { allow: [CS, AC, AD, SA] },
   "/admin/refund-cases/[id]": { allow: [CS, AC, AD, SA] },
@@ -174,10 +174,8 @@ test.describe("C. role x route (UI guard)", () => {
         const url = fillRoute(route, ids);
         const { context, page } = await viewerContext(browser, role);
         const denied: string[] = [];
-        const mlmRanks: string[] = [];
         page.on("response", (r) => {
           if (r.url().includes(":3005") && r.status() === 403) denied.push(`${r.request().method()} ${new URL(r.url()).pathname}`);
-          if (/\/mlm\/ranks/.test(r.url())) mlmRanks.push(r.url());
         });
         await page.goto(url, { waitUntil: "domcontentloaded" });
         await settleAfterGoto(page);
@@ -191,7 +189,6 @@ test.describe("C. role x route (UI guard)", () => {
             fs.appendFileSync(path.join(REPORT_DIR, "ui-allowed-api-403.jsonl"), JSON.stringify({ role, route, calls: [...new Set(denied)] }) + "\n");
           }
         }
-        if (route === "/admin/rank-tree" && (role === CS || role === WH)) expect(mlmRanks, "soft gate: no mlm/ranks call").toEqual([]);
         await context.close();
       });
     }
@@ -203,11 +200,12 @@ test.describe("C. role x route (UI guard)", () => {
 // =====================================================================================================
 // M1 (fixed): the menu (nav.ts) and the page guards agree. Previously pinned as known issues:
 // /admin/audit-logs was shown to ACCOUNTANT and /admin/landing-cost to CS although the page refuses them.
-// The server does grant VIEW_AUDIT_LOG (ACCOUNTANT) and CALC_LAND_COST (CS); opening those pages is the owner's call.
+// The server refuses them too (logic sheet #37). /admin/rank-tree is hidden from every role.
 const MENU_MUST_NOT_SHOW: Record<string, string[]> = {
-  ACCOUNTANT: ["/admin/audit-logs", "/admin/fx-rates"],
+  ACCOUNTANT: ["/admin/audit-logs", "/admin/fx-rates", "/admin/rank-tree"],
   CS: ["/admin/landing-cost"],
-  ADMIN: ["/admin/finance/configs"],
+  ADMIN: ["/admin/finance/configs", "/admin/rank-tree"],
+  SUPER_ADMIN: ["/admin/rank-tree"],
   WAREHOUSE: ["/admin/products-view", "/admin/transfers"],
 };
 const MENU_MUST_SHOW: Record<string, string[]> = {
@@ -310,7 +308,7 @@ const API_MATRIX: Row[] = [
   ["POST /admin/wallet/payouts/:id/reject", T, T, T, F, F, F, F],
   ["POST /admin/wallet/payouts/:id/process", F, F, T, F, F, F, F],
   ["POST /admin/wallet/payouts/:id/resolve", F, F, T, F, F, F, F],
-  ["GET /admin/wash-trading-flags", T, T, T, F, F, F, F],
+  ["GET /admin/wash-trading-flags", F, T, T, F, F, F, F],
   ["GET /admin/orders/refund-obligations", T, T, T, F, F, F, F],
   ["GET /admin/orders/refund-obligations/:id", T, T, T, F, F, F, F],
   ["POST /admin/wallet/adjust", F, F, T, F, F, F, F],

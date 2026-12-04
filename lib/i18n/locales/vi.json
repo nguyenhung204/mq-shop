@@ -43,11 +43,6 @@
     "shopNow": "Mua ngay",
     "newSeason": "Mùa mới",
     "bestSelling": "Bán chạy",
-    "accordion": "Accordion",
-    "iconBox": "Icon Box",
-    "portfolio": "Portfolio",
-    "gallery": "Thư viện",
-    "tabs": "Tabs",
     "notifications": "Thông báo",
     "notificationsLive": "cập nhật trực tiếp",
     "markAllRead": "Đọc tất cả",
@@ -2023,6 +2018,16 @@
       "reconcilePromoted": "Đã thăng {from} → {to}.",
       "reconcileNoChange": "Không đổi — user chưa đủ điều kiện.",
       "reconcileBatchDone": "Đã kiểm {checked} user · thăng {promoted}.",
+      "releaseHeld": {
+        "title": "Nhả hoa hồng đang giữ",
+        "waiting": "Đang chờ {count} khoản, tổng {total} (mọi kỳ).",
+        "none": "Không có khoản hoa hồng nào đang chờ.",
+        "held": "Chế độ giữ đang BẬT. Muốn nhả thì đội kỹ thuật đặt COMMISSION_PAYOUT_HOLD=false trên máy chủ trước.",
+        "button": "Cộng vào ví",
+        "confirmTitle": "Cộng hoa hồng đang giữ vào ví?",
+        "confirmBody": "{count} khoản, tổng {total}, sẽ được cộng vào ví thật. Không thể hoàn tác. Mỗi lần chạy tối đa 500 khoản.",
+        "done": "Đã cộng {flushed} khoản, bỏ qua {skipped}."
+      },
       "commissionReport": {
         "title": "Báo cáo hoa hồng",
         "description": "Đối soát tháng: giới thiệu và đội; GLOBAL theo quý chứa tháng đó.",
@@ -2228,7 +2233,7 @@
         },
         "dividendAutoCreditEnabled": {
           "label": "Tự động ghi có cổ tức",
-          "description": "Khi bật, quý cổ tức đã khóa được quyết toán tự động: quỹ được chốt một lần và mọi tài khoản được ghi có vào ví. Tắt (mặc định) = không ghi gì và không ghi có. KHÔNG bật trên môi trường thật trước khi khách trả lời Q1 và C3b, và hãy đặt quý đầu tiên trước."
+          "description": "Khi bật, quý cổ tức đã khóa được quyết toán tự động: quỹ được chốt một lần và mọi tài khoản được ghi có vào ví. Tắt (mặc định) = không ghi gì và không ghi có. Chỉ bật khi MQ đã quyết định bắt đầu từ quý nào, và hãy đặt quý đầu tiên trước."
         },
         "dividendAutoCreditFromQuarter": {
           "label": "Quý đầu tiên của việc tự động ghi có",
@@ -3841,26 +3846,6 @@
     "q8": "Có dịch vụ gói quà không?",
     "a8": "Có! Chọn gói quà khi thanh toán với phí $5. Hộp quà cao cấp MQ cũng có sẵn cho một số sản phẩm."
   },
-  "portfolioPage": {
-    "title": "Dự án",
-    "intro": "Trưng bày các dự án MQ — từ trải nghiệm bán lẻ đến chiến dịch thương hiệu và hợp tác sản phẩm.",
-    "highlight1": "Thiết kế bán lẻ đoạt giải",
-    "highlight2": "Sáng kiến thương hiệu bền vững",
-    "highlight3": "Hợp tác nghệ nhân toàn cầu",
-    "bestOfWork": "Những dự án nổi bật",
-    "project1": "MQ Flagship Store",
-    "category1": "Bán lẻ",
-    "project2": "Bộ sưu tập Xuân 2026",
-    "category2": "Chiến dịch",
-    "project3": "Bao bì bền vững",
-    "category3": "Thiết kế",
-    "project4": "MQ x Nghệ nhân",
-    "category4": "Hợp tác",
-    "project5": "Trải nghiệm số",
-    "category5": "Công nghệ",
-    "project6": "Cẩm nang quà tặng",
-    "category6": "Biên tập"
-  },
   "privacyPage": {
     "title": "Chính sách bảo mật",
     "lastUpdated": "Cập nhật lần cuối: Tháng 7, 2026",
@@ -3876,46 +3861,6 @@
     "rightsText": "Bạn có quyền truy cập, chỉnh sửa hoặc xoá dữ liệu cá nhân. Liên hệ privacy@mq.com để thực hiện quyền này.",
     "contactTitle": "Liên hệ",
     "contactText": "Nếu có câu hỏi về chính sách bảo mật, vui lòng liên hệ privacy@mq.com."
-  },
-  "galleryPage": {
-    "title": "Thư viện ảnh",
-    "imageAlt": "Ảnh thư viện {n}",
-    "viewMore": "Xem thêm"
-  },
-  "iconBoxPage": {
-    "title": "Icon Box",
-    "freeShipping": "Miễn phí vận chuyển",
-    "freeShippingDesc": "Phí ship báo tại checkout (TWD). Freeship khi có khuyến mãi miễn phí vận chuyển.",
-    "securePayment": "Thanh toán an toàn",
-    "securePaymentDesc": "Thông tin thanh toán được mã hoá và xử lý qua các cổng thanh toán uy tín.",
-    "easyReturns": "Đổi trả dễ dàng",
-    "easyReturnsDesc": "Không hài lòng? Trả lại trong 14 ngày để được hoàn tiền. Không cần lý do.",
-    "support247": "Hỗ trợ 24/7",
-    "support247Desc": "Đội ngũ hỗ trợ khách hàng sẵn sàng phục vụ bạn mọi lúc.",
-    "premiumQuality": "Chất lượng cao cấp",
-    "premiumQualityDesc": "Mỗi sản phẩm được kiểm tra và xác minh trước khi đến tay bạn.",
-    "giftReady": "Sẵn sàng làm quà",
-    "giftReadyDesc": "Bao bì MQ sang trọng đi kèm mỗi đơn hàng. Hoàn hảo để tặng quà."
-  },
-  "tabsPage": {
-    "title": "Tabs",
-    "descriptionLabel": "Mô tả",
-    "descriptionContent": "MQ tuyển chọn hàng hoá phong cách sống cao cấp cho cuộc sống hiện đại. Mỗi sản phẩm được chọn vì chất lượng, tay nghề và vẻ đẹp vượt thời gian.",
-    "detailsLabel": "Chi tiết",
-    "detailsContent": "Chất liệu: Cao cấp. Nguồn gốc: Thu mua có đạo đức. Bảo hành: 1 năm từ nhà sản xuất cho sản phẩm công nghệ. Bảo quản: Xem trang sản phẩm.",
-    "shippingLabel": "Vận chuyển",
-    "shippingContent": "Tiêu chuẩn: thường 3–5 ngày. Phí ship được báo tại checkout bằng TWD. Freeship khi có promo free-ship. Phí quốc tế có thể khác.",
-    "reviewsLabel": "Đánh giá",
-    "reviewsContent": "Khách hàng yêu thích MQ. Đánh giá trung bình: 4.8/5 sao trên hơn 2,000 đánh giá. \"Trải nghiệm mua sắm online tuyệt vời nhất.\" — Người mua đã xác minh"
-  },
-  "accordionPage": {
-    "title": "Accordion",
-    "q1": "Điều gì khiến MQ khác biệt?",
-    "a1": "Mỗi sản phẩm được đội ngũ tuyển chọn kỹ lưỡng. Chúng tôi ưu tiên chất liệu tốt, nguồn gốc có đạo đức và thiết kế vượt thời gian hơn xu hướng.",
-    "q2": "Làm sao để bảo quản sản phẩm?",
-    "a2": "Mỗi trang sản phẩm có hướng dẫn bảo quản riêng. Nói chung, hãy tuân theo hướng dẫn của nhà sản xuất và bảo quản đúng cách.",
-    "q3": "Tôi có thể đến showroom không?",
-    "a3": "Có! Showroom chính của chúng tôi mở cửa Thứ 2–Thứ 7 tại New York. Đặt lịch hẹn qua trang liên hệ để có trải nghiệm mua sắm riêng."
   },
   "roleSwitcher": {
     "shop": "Mua sắm",
@@ -4347,8 +4292,8 @@
       "fromQuarter": "Quý đầu tiên"
     },
     "warning": {
-      "title": "Chưa được bật tự động ghi có cổ tức trên môi trường thật",
-      "body": "Công tắc phải để TẮT cho đến khi khách trả lời Q1 (song song hay thay thế quỹ toàn cầu) và C3b (cổ tức theo khu vực). Bật lên sẽ ghi có vào ví thật và không thể hoàn tác.",
+      "title": "Kiểm tra kỹ trước khi bật tự động ghi có cổ tức",
+      "body": "Chỉ bật khi MQ đã quyết định bắt đầu từ quý nào. Bật lên sẽ ghi có vào ví thật và không thể hoàn tác.",
       "order": "Hãy đặt quý đầu tiên TRƯỚC khi bật công tắc: bật công tắc mà chưa có quý đầu tiên thì không quyết toán gì; các quý trước đó không bao giờ được quyết toán."
     },
     "col": {
@@ -4423,7 +4368,7 @@
       "title": "Bật tự động ghi có cổ tức?",
       "fromSet": "Đã đặt quý đầu tiên: {quarter}. Các quý đã khóa từ đó trở đi sẽ được quyết toán vào ví thật.",
       "fromNotSet": "CHƯA đặt quý đầu tiên: sẽ không quyết toán gì cho đến khi bạn đặt. Hãy đặt trước.",
-      "check": "Tôi hiểu: khách đã trả lời Q1 và C3b, trước đó đây không phải môi trường thật, và quý đầu tiên đã được đặt.",
+      "check": "Tôi hiểu: MQ đã đồng ý bật, tiền sẽ vào ví thật, và quý đầu tiên đã được đặt.",
       "confirm": "Bật"
     }
   },

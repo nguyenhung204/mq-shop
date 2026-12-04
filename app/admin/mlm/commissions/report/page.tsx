@@ -21,6 +21,7 @@ import {
 } from "@/lib/queries/wallet";
 import { AuthGuard } from "@/components/guards/AuthGuard";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
+import { ReleaseHeldPanel } from "@/components/commission/ReleaseHeldPanel";
 import { AdminCardListSkeleton } from "@/components/ui/Skeleton";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -810,7 +811,7 @@ function LoyaltySection({ summary }: { summary: CommissionTypeSummary<LoyaltyCom
 
 function CommissionReportInner() {
   const { t } = useLanguage();
-  const { canApprovePermission } = useAuth();
+  const { canApprovePermission, hasRole } = useAuth();
   const canMarkPaid = canApprovePermission("APPROVE_MLM");
   const tr = (k: string) => t(`admin.mlm.commissionReport.${k}`);
 
@@ -866,6 +867,8 @@ function CommissionReportInner() {
       />
 
       <div className="space-y-5 max-w-6xl">
+
+        {hasRole("SUPER_ADMIN") ? <ReleaseHeldPanel /> : null}
 
         {/* Period picker */}
         <div className="mq-admin-panel p-4">

@@ -19,6 +19,8 @@ import { Container, PageHero, Stars } from "@/components/ui/shared";
 import { PaginationBar } from "@/components/ui/PaginationBar";
 import { useProductReviews, useProductReviewSummary } from "@/lib/queries/reviews";
 import { getErrorMessage } from "@/lib/queries/utils";
+import { categoryLabel } from "@/lib/api/categoryLabel";
+import { useCatalogCategories } from "@/lib/queries/catalog";
 
 const TAB_KEYS = [
   "product.tabDescription",
@@ -73,7 +75,10 @@ export function ProductPageContent({
   product: Product;
   related: Product[];
 }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const { data: categories = [] } = useCatalogCategories();
+  // categorySlug holds the category id for API products; there is no i18n key for it
+  const category = categories.find((c) => c.id === product.categorySlug);
   const { formatDisplay } = useDisplayMoney();
   const { toggleItem, isInWishlist } = useWishlist();
   const { flyToWishlist } = useFlyToCart();
@@ -141,10 +146,9 @@ export function ProductPageContent({
         title={product.name}
         breadcrumb={[
           { label: t("nav.shop"), href: "/shop" },
-          {
-            label: t(`categories.${product.categorySlug}`),
-            href: `/shop?category=${product.categorySlug}`,
-          },
+          ...(category
+            ? [{ label: categoryLabel(category, locale ?? "en"), href: `/shop?category=${category.id}` }]
+            : []),
           { label: product.name },
         ]}
       />

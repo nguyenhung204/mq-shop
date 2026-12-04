@@ -43,11 +43,6 @@
     "shopNow": "立即選購",
     "newSeason": "新季節",
     "bestSelling": "熱銷商品",
-    "accordion": "手風琴",
-    "iconBox": "圖示區塊",
-    "portfolio": "作品集",
-    "gallery": "圖庫",
-    "tabs": "分頁",
     "notifications": "通知",
     "notificationsLive": "即時更新",
     "markAllRead": "全部已讀",
@@ -2023,6 +2018,16 @@
       "reconcilePromoted": "已升級 {from} → {to}。",
       "reconcileNoChange": "無變化 — 使用者尚未達標。",
       "reconcileBatchDone": "已檢查 {checked} 人 · 升級 {promoted} 人。",
+      "releaseHeld": {
+        "title": "發放暫扣的佣金",
+        "waiting": "待發放 {count} 筆，合計 {total}（所有期間）。",
+        "none": "目前沒有待發放的佣金。",
+        "held": "暫扣模式開啟中。如需發放，請技術團隊先在伺服器設定 COMMISSION_PAYOUT_HOLD=false。",
+        "button": "入帳至錢包",
+        "confirmTitle": "要將暫扣佣金入帳至錢包嗎？",
+        "confirmBody": "{count} 筆，合計 {total}，將入帳至真實錢包，且無法復原。每次最多處理 500 筆。",
+        "done": "已入帳 {flushed} 筆，略過 {skipped} 筆。"
+      },
       "commissionReport": {
         "title": "佣金報告",
         "description": "每月稽核推薦與團隊；GLOBAL 為該月所屬日曆季。",
@@ -2228,7 +2233,7 @@
         },
         "dividendAutoCreditEnabled": {
           "label": "股利自動入帳",
-          "description": "開啟時，已鎖定的股利季度會自動結算：資金池只凍結一次，並將款項入帳至每個帳號的錢包。關閉（預設）= 不寫入任何資料、不入帳。在客戶回覆 Q1 與 C3b 之前，請勿在正式環境開啟，並請先設定起始季度。"
+          "description": "開啟時，已鎖定的股利季度會自動結算：資金池只凍結一次，並將款項入帳至每個帳號的錢包。關閉（預設）= 不寫入任何資料、不入帳。僅在 MQ 決定起始季度後才可開啟，並請先設定起始季度。"
         },
         "dividendAutoCreditFromQuarter": {
           "label": "自動入帳的起始季度",
@@ -3841,26 +3846,6 @@
     "q8": "有禮物包裝服務嗎？",
     "a8": "有！結帳時選擇禮物包裝，費用 $5。部分商品也提供 MQ 高級禮盒。"
   },
-  "portfolioPage": {
-    "title": "作品集",
-    "intro": "MQ 專案展示——從零售體驗到品牌活動和產品合作。",
-    "highlight1": "獲獎零售設計",
-    "highlight2": "永續品牌倡議",
-    "highlight3": "全球工匠合作",
-    "bestOfWork": "精選作品",
-    "project1": "MQ 旗艦店",
-    "category1": "零售",
-    "project2": "2026 春季系列",
-    "category2": "活動",
-    "project3": "永續包裝",
-    "category3": "設計",
-    "project4": "MQ x 工匠系列",
-    "category4": "合作",
-    "project5": "數位體驗",
-    "category5": "科技",
-    "project6": "節日禮物指南",
-    "category6": "編輯"
-  },
   "privacyPage": {
     "title": "隱私權政策",
     "lastUpdated": "最後更新：2026 年 7 月",
@@ -3876,46 +3861,6 @@
     "rightsText": "您有權存取、更正或刪除您的個人資料。請聯繫 privacy@mq.com 行使這些權利。",
     "contactTitle": "聯絡方式",
     "contactText": "如有隱私權政策相關問題，請聯繫 privacy@mq.com。"
-  },
-  "galleryPage": {
-    "title": "圖庫",
-    "imageAlt": "圖庫圖片 {n}",
-    "viewMore": "查看更多"
-  },
-  "iconBoxPage": {
-    "title": "圖示區塊",
-    "freeShipping": "免運費",
-    "freeShippingDesc": "運費於結帳以 TWD 報價。有免運促銷時免運。",
-    "securePayment": "安全付款",
-    "securePaymentDesc": "您的付款資訊經過加密，並透過可信賴的金流閘道處理。",
-    "easyReturns": "輕鬆退貨",
-    "easyReturnsDesc": "不滿意？14 天內退貨可全額退款，無需理由。",
-    "support247": "24/7 客服",
-    "support247Desc": "客服團隊全天候為您提供協助。",
-    "premiumQuality": "頂級品質",
-    "premiumQualityDesc": "每件商品在送達前都經過檢驗與確認。",
-    "giftReady": "送禮首選",
-    "giftReadyDesc": "每筆訂單都附 MQ 精美包裝，送禮的完美選擇。"
-  },
-  "tabsPage": {
-    "title": "分頁",
-    "descriptionLabel": "說明",
-    "descriptionContent": "MQ 為現代生活策展高品質生活用品。每件產品都因其品質、工藝和永恆魅力而被選中。",
-    "detailsLabel": "詳細資料",
-    "detailsContent": "材料：頂級。產地：符合道德採購。保固：科技產品享 1 年製造商保固。保養：請參閱各產品頁面。",
-    "shippingLabel": "運送",
-    "shippingContent": "標準：通常 3–5 個工作天。運費於結帳以 TWD 報價。有免運促銷時免運。國際運費可能不同。",
-    "reviewsLabel": "評價",
-    "reviewsContent": "顧客熱愛 MQ。平均評分：4.8/5 星，超過 2,000 則評價。「我所有過最棒的網購體驗。」— 已驗證買家"
-  },
-  "accordionPage": {
-    "title": "手風琴",
-    "q1": "MQ 有什麼不同？",
-    "a1": "每件產品都由策展團隊精心挑選。我們優先考慮優質材料、道德採購和超越潮流的永恆設計。",
-    "q2": "如何保養產品？",
-    "a2": "每個產品頁面都有具體的保養說明。一般建議遵循製造商指南並妥善存放。",
-    "q3": "可以參觀展示間嗎？",
-    "a3": "可以！我們的旗艦展示間位於紐約，週一至週六開放。透過聯絡頁面預約，享受個人化的購物體驗。"
   },
   "roleSwitcher": {
     "shop": "商店",
@@ -4347,8 +4292,8 @@
       "fromQuarter": "起始季度"
     },
     "warning": {
-      "title": "請勿在正式環境開啟股利自動入帳",
-      "body": "在客戶回覆 Q1（與全球基金並行或取代）與 C3b（各地區股利）之前，開關必須保持關閉。開啟會對真實錢包入帳，且無法復原。",
+      "title": "開啟股利自動入帳前請仔細確認",
+      "body": "僅在 MQ 決定起始季度後才可開啟。開啟會對真實錢包入帳，且無法復原。",
       "order": "開啟開關之前請先設定起始季度：開關已開而未設定起始季度時不會結算任何季度；更早的季度永不結算。"
     },
     "col": {
@@ -4423,7 +4368,7 @@
       "title": "開啟股利自動入帳？",
       "fromSet": "已設定起始季度：{quarter}。自此之後已鎖定的季度會結算到真實錢包。",
       "fromNotSet": "尚未設定起始季度：設定之前不會結算任何季度。請先設定。",
-      "check": "我了解：客戶已回覆 Q1 與 C3b，在此之前這不是正式環境，且已設定起始季度。",
+      "check": "我了解：MQ 已同意開啟，款項會進入真實錢包，且已設定起始季度。",
       "confirm": "開啟"
     }
   },
