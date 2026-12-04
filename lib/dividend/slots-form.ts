@@ -20,7 +20,7 @@ export type SlotsFormError =
   | { field: "quarter"; code: "locked" | "future" | "invalid" }
   | { field: "userId" | "fromUserId" | "toUserId"; code: "required" | "invalid" }
   | { field: "toUserId"; code: "same" | "expiryMismatch" }
-  | { field: "slots"; code: "required" | "notInteger" | "tooLow" | "tooHigh" | "unchanged" | "insufficient" }
+  | { field: "slots"; code: "required" | "notInteger" | "tooLow" | "tooHigh" | "unchanged" | "insufficient" | "expiring" }
   | { field: "expiresAt"; code: "invalid" | "withZero" | "beforeQuarterEnd" }
   | { field: "reason"; code: ReasonError };
 
@@ -112,7 +112,7 @@ export function validateSetSlots(input: SetSlotsInput, ctx: SlotsContext): Resul
 
 export type TransferInput = { fromUserId: string; toUserId: string; slots: string; reason: string };
 
-/** Mirror of POST /admin/dividend/slots/transfer (two accounts, slots >= 1, enough slots, the receiver's expiry equals the moved slots' expiry). */
+/** Mirror of POST /admin/dividend/slots/transfer (two accounts, slots >= 1, enough slots, neither side holds slots with an expiry date). */
 export function validateTransfer(input: TransferInput, ctx: SlotsContext): Result<TransferSlotsBody> {
   const errors: SlotsFormError[] = quarterErrors(ctx);
   const from = idError("fromUserId", input.fromUserId);
@@ -127,11 +127,12 @@ export function validateTransfer(input: TransferInput, ctx: SlotsContext): Resul
 
   if (!from && s.value !== null && !s.error) {
     const held = ctx.holdings.find((h) => h.userId.toLowerCase() === input.fromUserId.trim().toLowerCase());
-    if ((held?.slots ?? 0) < s.value) errors.push({ field: "slots", code: "insufficient" });
+    if (held?.expiresAt) errors.push({ field: "slots", code: "expiring" });
+    else if ((held?.slots ?? 0) < s.value) errors.push({ field: "slots", code: "insufficient" });
     else if (!to) {
-      // One holding has one expiry: the moved slots keep the source's expiry, so a receiver that already holds slots must have the same one.
+      // One holding has one expiry: slots without one cannot be added to an expiring holding.
       const recv = ctx.holdings.find((h) => h.userId.toLowerCase() === input.toUserId.trim().toLowerCase());
-      if (recv && recv.slots > 0 && (recv.expiresAt ?? null) !== (held?.expiresAt ?? null)) {
+      if (recv && recv.slots > 0 && recv.expiresAt) {
         errors.push({ field: "toUserId", code: "expiryMismatch" });
       }
     }
