@@ -130,7 +130,7 @@ test.describe("06 dividend report", () => {
   });
 
   test("slots raised from 1 to 3 inside the quarter count as 3; 7 + 3 of 10 with remainder 1.57 (client example)", async () => {
-    // base 14285.71 = floor(15000 x 10000 / 10500): the client's 15,000 TWD with 5% tax, with the tax step already applied
+    // base 14285.71 reproduces the client's example fund 1,428.57. No tax here (the report itself would cut 15,000 / 1.05 to 14,285):
     // (a LOCKED quarter reads the tax settings as of its lock instant, which is before taxEnabled ever existed: see 07-tax).
     const w = await build("14285.71", [[1, 3], [7]]);
     try {

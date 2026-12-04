@@ -201,7 +201,7 @@ export interface OracleOrder { totalCents: bigint; shippingCents: bigint; refund
 
 /**
  * Independent re-computation (BigInt, no product code) of the dividend rules:
- * per-order base = max(total - shipping - completed refunds, 0); with tax: floor(base x 10000 / (10000 + taxBps));
+ * per-order base = max(total - shipping - completed refunds, 0); with tax: base x 10000 / (10000 + taxBps) cut to whole TWD;
  * pool = floor(sum(base) x rateBps / 10000) cents; no slots => pool 0;
  * share(account) = floor(pool x slots / totalSlots / 100) whole NTD; remainder = pool - sum(shares x 100).
  */
@@ -217,7 +217,7 @@ export function dividendOracle(i: {
     let b = o.totalCents - o.shippingCents - (o.refundCents ?? 0n);
     if (b < 0n) b = 0n;
     beforeTax += b;
-    base += (b * 10000n) / (10000n + i.taxBps);
+    base += i.taxBps === 0n ? b : ((b * 100n) / (10000n + i.taxBps)) * 100n;
   }
   const rawPool = (base * i.rateBps) / 10000n;
   const totalSlots = i.holders.reduce((a, h) => a + h.slots, 0n);

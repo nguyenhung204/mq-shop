@@ -40,7 +40,7 @@ async function restoreTax(sa: Api, orig: { enabled: any; rate: any }) {
 test.describe("07 tax", () => {
   test.describe.configure({ timeout: 240_000 });
 
-  test("open quarter: tax block and per-order floor(base x 10000 / 10500) match an independent oracle; restored afterwards", async () => {
+  test("open quarter: tax block and per-order base / 1.05 cut to whole TWD match an independent oracle; restored afterwards", async () => {
     const sa = await apiAs("SUPER_ADMIN");
     const orig = { enabled: (await settingOf(sa, "taxEnabled")).value, rate: (await settingOf(sa, "taxRatePercent")).value };
     const q: string = (await ok<any>(await sa.get("admin/dividend/slots"))).quarter; // the current (open) quarter
@@ -58,7 +58,7 @@ test.describe("07 tax", () => {
       const own = (await sql<{ t: string; s: string }>(`SELECT ROUND(total*100)::bigint::text t, ROUND(shipping_fee*100)::bigint::text s FROM orders WHERE id = $1`, [order.id]))[0];
       const ownOrder: OracleOrder = { totalCents: BigInt(own.t), shippingCents: BigInt(own.s) };
       expect(ownOrder.totalCents - ownOrder.shippingCents).toBe(1_500_000n); // base 15,000.00
-      expect(dividendOracle({ orders: [ownOrder], rateBps: 1000n, taxBps: 500n, holders: [] }).base).toBe(1_428_571n); // floor(1500000 x 10000 / 10500)
+      expect(dividendOracle({ orders: [ownOrder], rateBps: 1000n, taxBps: 500n, holders: [] }).base).toBe(1_428_500n); // 15,000 / 1.05 = 14,285.71 -> 14,285 TWD
 
       for (const [rate, bps] of [[5, 500n], [5.25, 525n]] as const) {
         await putSetting(sa, "taxRatePercent", rate, `e2e tax ${rate}`);
