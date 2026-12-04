@@ -126,3 +126,21 @@ describe("dividend notification copy (C5)", () => {
     expect(bodies.size).toBe(3);
   });
 });
+
+describe("refund notices carry the amount (logic sheet #22)", () => {
+  const types = ["RMA_REFUND_COMPLETED", "RMA_APPROVED_EXTERNAL_REFUND", "RMA_REFUND_PENDING", "RMA_REFUND_SENT", "REFUND_CASE_OPENED", "REFUND_CASE_MARKED_PAID", "REFUND_CASE_DISPUTED"];
+  const render = (type: string, meta: Record<string, string>, loc: "en" | "vi" | "zh-TW") =>
+    localizeNotification({ type, title: "t", body: "b", meta, metaNames: null }, loc).body;
+  it("in every language, with the figure as the server sent it", () => {
+    for (const type of types) {
+      for (const loc of ["en", "vi"] as const) expect(render(type, { rmaId: "R1", refundAmount: "3 USD = 105 TWD" }, loc), `${type} ${loc}`).toContain(" (3 USD = 105 TWD)");
+      expect(render(type, { rmaId: "R1", refundAmount: "3 USD" }, "zh-TW"), type).toContain("（3 USD）");
+    }
+  });
+  it("a notice stored without the figure shows no placeholder and no empty brackets", () => {
+    for (const type of types) {
+      for (const loc of ["en", "vi", "zh-TW"] as const) expect(render(type, { rmaId: "R1" }, loc), `${type} ${loc}`).not.toMatch(/[{}]|\(\)|（）| [.,]/);
+    }
+  });
+});
+

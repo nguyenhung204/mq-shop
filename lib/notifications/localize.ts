@@ -141,6 +141,13 @@ function buildVars(
     vars.reason = "";
   }
 
+  // refund figure of a refund notice ("3 USD"); notices stored before it was sent show none
+  vars.refundAmount = !vars.refundAmount
+    ? ""
+    : locale === "zh-TW"
+      ? `（${vars.refundAmount}）`
+      : ` (${vars.refundAmount})`;
+
   // MQ-07: money/points from the server meta ("1234.00") show as whole numbers
   for (const key of ["amount", "amountTwd", "points"] as const) {
     if (vars[key]) vars[key] = cutFraction(vars[key]);

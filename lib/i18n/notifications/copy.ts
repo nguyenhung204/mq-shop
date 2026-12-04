@@ -150,11 +150,11 @@ export const NOTIFICATION_TYPE_COPY: Record<
     },
     RMA_REFUND_COMPLETED: {
       title: "Refund completed",
-      body: "Refund for return {rmaId} is complete.",
+      body: "Refund{refundAmount} for return {rmaId} is complete.",
     },
     RMA_APPROVED_EXTERNAL_REFUND: {
       title: "Refund approved",
-      body: "Return {rmaId} approved — payout handled outside the app.",
+      body: "Return {rmaId} approved — payout{refundAmount} handled outside the app.",
     },
     RMA_RETURN_SHIPPED: {
       title: "Return shipped",
@@ -174,23 +174,23 @@ export const NOTIFICATION_TYPE_COPY: Record<
     },
     RMA_REFUND_PENDING: {
       title: "Refund pending",
-      body: "Return {rmaId} awaits an off-platform refund transfer.",
+      body: "Return {rmaId} awaits an off-platform refund transfer{refundAmount}.",
     },
     RMA_REFUND_SENT: {
       title: "Refund sent",
-      body: "Seller marked refund sent for {rmaId}. Confirm when received.",
+      body: "Seller marked refund{refundAmount} sent for {rmaId}. Confirm when received.",
     },
     REFUND_CASE_OPENED: {
       title: "Refund to transfer",
-      body: "A refund is owed to a buyer. Transfer it outside the app, then mark it paid.",
+      body: "A refund{refundAmount} is owed to a buyer. Transfer it outside the app, then mark it paid.",
     },
     REFUND_CASE_MARKED_PAID: {
       title: "Refund transferred",
-      body: "The seller marked your refund as transferred. Please confirm when you receive it.",
+      body: "The seller marked your refund{refundAmount} as transferred. Please confirm when you receive it.",
     },
     REFUND_CASE_DISPUTED: {
       title: "Refund not received",
-      body: "A buyer reports that a refund marked as transferred did not arrive.",
+      body: "A buyer reports that a refund{refundAmount} marked as transferred did not arrive.",
     },
     DIVIDEND_CREDITED: {
       title: "Dividend credited",
@@ -520,11 +520,11 @@ export const NOTIFICATION_TYPE_COPY: Record<
     },
     RMA_REFUND_COMPLETED: {
       title: "Hoàn tiền xong",
-      body: "Hoàn tiền cho yêu cầu {rmaId} đã hoàn tất.",
+      body: "Hoàn tiền{refundAmount} cho yêu cầu {rmaId} đã hoàn tất.",
     },
     RMA_APPROVED_EXTERNAL_REFUND: {
       title: "Đã duyệt hoàn",
-      body: "Yêu cầu {rmaId} đã duyệt — hoàn tiền ngoài app.",
+      body: "Yêu cầu {rmaId} đã duyệt — hoàn tiền{refundAmount} ngoài app.",
     },
     RMA_RETURN_SHIPPED: {
       title: "Đã gửi hàng hoàn",
@@ -544,23 +544,23 @@ export const NOTIFICATION_TYPE_COPY: Record<
     },
     RMA_REFUND_PENDING: {
       title: "Chờ hoàn tiền",
-      body: "Yêu cầu {rmaId} chờ chuyển hoàn ngoài app.",
+      body: "Yêu cầu {rmaId} chờ chuyển hoàn{refundAmount} ngoài app.",
     },
     RMA_REFUND_SENT: {
       title: "Đã chuyển hoàn",
-      body: "Người bán đánh dấu đã chuyển hoàn {rmaId}. Xác nhận khi nhận tiền.",
+      body: "Người bán đánh dấu đã chuyển hoàn{refundAmount} {rmaId}. Xác nhận khi nhận tiền.",
     },
     REFUND_CASE_OPENED: {
       title: "Cần chuyển hoàn tiền",
-      body: "Có một khoản hoàn tiền cho người mua. Hãy chuyển ngoài ứng dụng rồi đánh dấu đã chuyển.",
+      body: "Có một khoản hoàn tiền{refundAmount} cho người mua. Hãy chuyển ngoài ứng dụng rồi đánh dấu đã chuyển.",
     },
     REFUND_CASE_MARKED_PAID: {
       title: "Đã chuyển hoàn tiền",
-      body: "Người bán đã đánh dấu đã chuyển khoản hoàn tiền của bạn. Vui lòng xác nhận khi bạn nhận được.",
+      body: "Người bán đã đánh dấu đã chuyển khoản hoàn tiền{refundAmount} của bạn. Vui lòng xác nhận khi bạn nhận được.",
     },
     REFUND_CASE_DISPUTED: {
       title: "Chưa nhận được hoàn tiền",
-      body: "Một người mua báo rằng khoản hoàn tiền đã đánh dấu chuyển nhưng chưa đến.",
+      body: "Một người mua báo rằng khoản hoàn tiền{refundAmount} đã đánh dấu chuyển nhưng chưa đến.",
     },
     DIVIDEND_CREDITED: {
       title: "Đã ghi có cổ tức",
@@ -890,11 +890,11 @@ export const NOTIFICATION_TYPE_COPY: Record<
     },
     RMA_REFUND_COMPLETED: {
       title: "退款完成",
-      body: "退貨 {rmaId} 的退款已完成。",
+      body: "退貨 {rmaId} 的退款{refundAmount}已完成。",
     },
     RMA_APPROVED_EXTERNAL_REFUND: {
       title: "退款已核准",
-      body: "退貨 {rmaId} 已核准 — 於 App 外退款。",
+      body: "退貨 {rmaId} 已核准 — 於 App 外退款{refundAmount}。",
     },
     RMA_RETURN_SHIPPED: {
       title: "退貨已寄出",
@@ -914,23 +914,23 @@ export const NOTIFICATION_TYPE_COPY: Record<
     },
     RMA_REFUND_PENDING: {
       title: "待退款",
-      body: "退貨 {rmaId} 等待賣家於 App 外匯款。",
+      body: "退貨 {rmaId} 等待賣家於 App 外匯款{refundAmount}。",
     },
     RMA_REFUND_SENT: {
       title: "已匯退款",
-      body: "賣家已標記退貨 {rmaId} 已匯款，收到後請確認。",
+      body: "賣家已標記退貨 {rmaId} 已匯款{refundAmount}，收到後請確認。",
     },
     REFUND_CASE_OPENED: {
       title: "待轉出退款",
-      body: "有一筆退款需支付給買家。請在 App 外轉帳後標記為已付款。",
+      body: "有一筆退款{refundAmount}需支付給買家。請在 App 外轉帳後標記為已付款。",
     },
     REFUND_CASE_MARKED_PAID: {
       title: "退款已轉出",
-      body: "賣家已將你的退款標記為已轉出。收到後請確認。",
+      body: "賣家已將你的退款{refundAmount}標記為已轉出。收到後請確認。",
     },
     REFUND_CASE_DISPUTED: {
       title: "買家未收到退款",
-      body: "有買家回報，已標記轉出的退款尚未到帳。",
+      body: "有買家回報，已標記轉出的退款{refundAmount}尚未到帳。",
     },
     DIVIDEND_CREDITED: {
       title: "股利已入帳",
