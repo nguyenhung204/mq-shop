@@ -62,6 +62,6 @@ describe("ExportSummaryView (rendered)", () => {
     expect(html).toContain("accountingExport.summary.rows");
     expect(html).toContain(">7<");
     expect(html).toContain("TWD (7)");
-    expect(html).toContain("250.00");
+    expect(html).toContain(">250<"); // no ".00" on screen
   });
 });

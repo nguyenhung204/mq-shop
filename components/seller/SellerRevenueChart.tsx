@@ -18,6 +18,7 @@ import { useSellerRevenueChart } from "@/lib/queries/seller";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { getErrorMessage } from "@/lib/queries/utils";
+import { formatAxisAmount } from "@/lib/money";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -143,7 +144,7 @@ export function SellerRevenueChart() {
             <YAxis
               tick={{ fontSize: 11 }}
               stroke="var(--color-mq-text-muted, #9ca3af)"
-              tickFormatter={(v: number) => formatCompact(v)}
+              tickFormatter={(v: number) => formatAxisAmount(v)}
             />
             <Tooltip
               content={({ active, payload, label }) => {
@@ -187,12 +188,6 @@ export function SellerRevenueChart() {
 // ---------------------------------------------------------------------------
 // Sub-components
 // ---------------------------------------------------------------------------
-
-function formatCompact(value: number): string {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return `${(value / 1_000).toFixed(0)}K`;
-  return String(Math.trunc(value));
-}
 
 function ChartTooltip({
   label,

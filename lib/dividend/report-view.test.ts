@@ -46,10 +46,10 @@ describe("buildReportRows", () => {
 
   it("formats cents by integer split and shares as whole NTD", () => {
     const v = buildReportRows(report());
-    expect(v.intervals[0]).toMatchObject({ ratePercent: "10.00%", salesBase: "10,000.05 TWD", pool: "1,000 TWD", isDefaultRate: true });
-    expect(v.intervals[1]).toMatchObject({ ratePercent: "12.50%", salesBase: "0.50 TWD", pool: "0.06 TWD" });
+    expect(v.intervals[0]).toMatchObject({ ratePercent: "10.00%", salesBase: "10,000 TWD", pool: "1,000 TWD", isDefaultRate: true });
+    expect(v.intervals[1]).toMatchObject({ ratePercent: "12.50%", salesBase: "0 TWD", pool: "0.06 TWD" });
     expect(v.accounts.map((a) => a.share)).toEqual(["750 TWD", "250 TWD"]);
-    expect(v.totals).toMatchObject({ salesBase: "10,000.55 TWD", pool: "1,000.06 TWD", distributed: "1,000 TWD" });
+    expect(v.totals).toMatchObject({ salesBase: "10,000 TWD", pool: "1,000.06 TWD", distributed: "1,000 TWD" });
   });
   it("keeps the remainder as its own value", () => {
     expect(buildReportRows(report()).remainder).toEqual({ cents: 6, amount: "0.06 TWD" });
@@ -60,7 +60,7 @@ describe("buildReportRows", () => {
   it("refunds after lock appear only when there is an amount, and as information", () => {
     expect(buildReportRows(report()).refundsAfterLock).toBeNull();
     const v = buildReportRows(report({ refundsAfterLock: { refundCents: 12345, refund: "123.45", orderCount: 2, appliedToPool: false } }));
-    expect(v.refundsAfterLock).toEqual({ amount: "123.45 TWD", orderCount: 2 });
+    expect(v.refundsAfterLock).toEqual({ amount: "123 TWD", orderCount: 2 });
     expect(buildReportRows(report({ refundsAfterLock: undefined })).refundsAfterLock).toBeNull();
   });
   it("a malformed rateBps from the API does not crash the view", () => {

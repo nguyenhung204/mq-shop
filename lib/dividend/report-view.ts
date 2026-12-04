@@ -33,7 +33,9 @@ export type ReportRows = {
 
 /** Format every money field from integer cents / whole NTD; no arithmetic on amounts. */
 export function buildReportRows(r: DividendReport, locale = "en-US"): ReportRows {
+  // Logic sheet #30: no decimals, except the fund and remainder lines, which keep them so shares + remainder = fund.
   const money = (cents: number) => formatCentsDisplay(cents, locale, REPORT_CURRENCY);
+  const cut = (cents: number) => formatWholeDisplay(Math.trunc(cents / 100), locale, REPORT_CURRENCY);
   const late = r.refundsAfterLock;
   return {
     intervals: r.byRateInterval.map((iv, i) => ({
@@ -42,7 +44,7 @@ export function buildReportRows(r: DividendReport, locale = "en-US"): ReportRows
       ratePercent: formatBpsPercent(iv.rateBps),
       isDefaultRate: iv.isDefaultRate,
       orderCount: iv.orderCount,
-      salesBase: money(iv.salesBaseCents),
+      salesBase: cut(iv.salesBaseCents),
       pool: money(iv.poolCents),
     })),
     accounts: r.byAccount.map((a) => ({
@@ -53,20 +55,20 @@ export function buildReportRows(r: DividendReport, locale = "en-US"): ReportRows
     })),
     totals: {
       orderCount: r.totals.orderCount,
-      salesBase: money(r.totals.salesBaseCents),
+      salesBase: cut(r.totals.salesBaseCents),
       pool: money(r.totals.poolCents),
       totalSlots: r.totals.totalSlots,
       distributed: formatWholeDisplay(r.totals.distributedNtd, locale, REPORT_CURRENCY),
     },
     remainder: { cents: r.remainder.cents, amount: money(r.remainder.cents) },
     refundsAfterLock:
-      late && late.refundCents > 0 ? { amount: money(late.refundCents), orderCount: late.orderCount } : null,
+      late && late.refundCents > 0 ? { amount: cut(late.refundCents), orderCount: late.orderCount } : null,
     pendingRefundOrders: r.excluded.pendingRefundOrders,
     provisional:
       r.provisional && r.provisional.orderCount > 0
         ? {
             orderCount: r.provisional.orderCount,
-            salesBase: money(r.provisional.salesBaseCents),
+            salesBase: cut(r.provisional.salesBaseCents),
             extraPool: money(r.provisional.extraPoolCents),
             poolWith: money(r.provisional.poolWithProvisionalCents),
             windowDays: r.provisional.returnWindowDays,

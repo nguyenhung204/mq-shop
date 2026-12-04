@@ -254,10 +254,10 @@ describe("runExportDownload", () => {
 describe("summaryLines (no hard-coded words: every label goes through t)", () => {
   // echoes the key (and variables) so a hard-coded English word would show up as a failure
   const t = (k: string, v?: Record<string, string>) => (v ? `${k}${JSON.stringify(v)}` : k);
-  it("refund cases: amounts per currency exactly as sent", () => {
+  it("refund cases: amounts per currency, fraction cut", () => {
     expect(summaryLines("refund-cases", { caseCount: 3, amounts: [{ currency: "TWD", cases: 3, total: "1500.50" }] }, t)).toEqual({
       rowCount: 3,
-      rows: [{ label: "TWD (3)", value: "1500.50" }],
+      rows: [{ label: "TWD (3)", value: "1500" }],
     });
   });
   it("commission: translated movements, points unit and net labels", () => {
@@ -271,9 +271,9 @@ describe("summaryLines (no hard-coded words: every label goes through t)", () =>
       t,
     );
     expect(r.rowCount).toBe(4);
-    expect(r.rows).toContainEqual({ label: "accountingExport.summary.movement.CREDIT (3)", value: "10.00 TWD / 310 common.pointUnit" });
-    expect(r.rows).toContainEqual({ label: "accountingExport.summary.movement.REVERSAL (1)", value: "-4.00 TWD / -124 common.pointUnit" });
-    expect(r.rows).toContainEqual({ label: "accountingExport.summary.net.twd", value: "6.00" });
+    expect(r.rows).toContainEqual({ label: "accountingExport.summary.movement.CREDIT (3)", value: "10 TWD / 310 common.pointUnit" });
+    expect(r.rows).toContainEqual({ label: "accountingExport.summary.movement.REVERSAL (1)", value: "-4 TWD / -124 common.pointUnit" });
+    expect(r.rows).toContainEqual({ label: "accountingExport.summary.net.twd", value: "6" });
     expect(r.rows).toContainEqual({ label: "accountingExport.summary.net.points", value: "186" });
     for (const row of r.rows) expect(row.value).not.toMatch(/\bPTS\b/);
   });
@@ -284,7 +284,7 @@ describe("summaryLines (no hard-coded words: every label goes through t)", () =>
       t,
     );
     const pending = r.rows.find((x) => x.label.includes("PENDING"))!;
-    expect(pending.value).toContain('accountingExport.summary.held{"amount":"2830.00 TWD"}');
+    expect(pending.value).toContain('accountingExport.summary.held{"amount":"2830 TWD"}');
     // nothing held -> no held text
     expect(r.rows.find((x) => x.label.includes("CREDIT"))!.value).not.toContain("held");
   });
@@ -294,10 +294,10 @@ describe("summaryLines (no hard-coded words: every label goes through t)", () =>
       { rowCount: 2, groups: [{ direction: "IN", reason: "REFERRAL", rows: 2, amount: "5.00" }], in: "5.00", out: "0.00", net: "5.00", unit: "PTS" },
       (k, v) => (k === "wallet.reasons.REFERRAL" ? "Referral" : t(k, v)),
     );
-    expect(r.rows).toContainEqual({ label: "accountingExport.summary.direction.IN Referral (2)", value: "5.00" });
-    expect(r.rows).toContainEqual({ label: "accountingExport.summary.in", value: "5.00" });
-    expect(r.rows).toContainEqual({ label: "accountingExport.summary.out", value: "0.00" });
-    expect(r.rows).toContainEqual({ label: "accountingExport.summary.netLabel", value: "5.00 common.pointUnit" });
+    expect(r.rows).toContainEqual({ label: "accountingExport.summary.direction.IN Referral (2)", value: "5" });
+    expect(r.rows).toContainEqual({ label: "accountingExport.summary.in", value: "5" });
+    expect(r.rows).toContainEqual({ label: "accountingExport.summary.out", value: "0" });
+    expect(r.rows).toContainEqual({ label: "accountingExport.summary.netLabel", value: "5 common.pointUnit" });
   });
   it("an unknown reason or movement is shown as sent instead of a raw key", () => {
     const r = summaryLines("wallet-transactions", { groups: [{ direction: "IN", reason: "NEW_THING", rows: 1, amount: "1" }] }, t);
@@ -348,10 +348,10 @@ describe("dividend settlements export (4th export)", () => {
       (k, v) => (k === "dividendSettlements.itemStatus.CREDITED" ? "Credited" : t(k, v)),
     );
     expect(r.rowCount).toBe(3);
-    expect(r.rows).toContainEqual({ label: "Credited (2)", value: "900.00 TWD / 28.57 common.pointUnit" });
+    expect(r.rows).toContainEqual({ label: "Credited (2)", value: "900 TWD / 28 common.pointUnit" });
     expect(r.rows).toContainEqual({ label: "accountingExport.summary.pool", value: "905.50 TWD" });
     expect(r.rows).toContainEqual({ label: "accountingExport.summary.remainder", value: "5.50 TWD" });
-    expect(r.rows).toContainEqual({ label: "accountingExport.summary.itemsTotal", value: "900.00 TWD" });
+    expect(r.rows).toContainEqual({ label: "accountingExport.summary.itemsTotal", value: "900 TWD" });
     expect(r.rows).toContainEqual({ label: "accountingExport.summary.settlements", value: "1" });
   });
   it("the export page offers the new kind with a quarter field and hides dates and region for it", async () => {

@@ -169,7 +169,7 @@ test.describe("06 dividend report", () => {
       await page.getByLabel("Quarter").selectOption(w.q);
       await expect(page.getByText("Locked (read-only)")).toBeVisible();
       await expect(page.getByText(twd2(142_857n), { exact: true }).first()).toBeVisible(); // pool
-      await expect(page.getByText(twd2(1_428_571n), { exact: true }).first()).toBeVisible(); // sales base
+      await expect(page.getByText(whole(14_285n), { exact: true }).first()).toBeVisible(); // sales base: the fraction is cut (STT 30)
       const row = (email: string) => page.getByRole("row").filter({ hasText: email });
       await expect(row(w.holders[1].email)).toContainText("999 TWD");
       await expect(row(w.holders[0].email)).toContainText("428 TWD");

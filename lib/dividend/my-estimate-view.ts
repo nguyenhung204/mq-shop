@@ -1,6 +1,6 @@
 import type { MyDividendEstimate } from "@/lib/api/dividend-settlements";
 import { formatDateTimeGmt8 } from "@/lib/i18n/gmt8-calendar";
-import { formatCentsDisplay, formatWholeDisplay } from "@/lib/money";
+import { cutFraction, formatCentsDisplay, formatWholeDisplay } from "@/lib/money";
 
 const CURRENCY = "TWD";
 
@@ -25,7 +25,7 @@ export function buildMyEstimateView(e: MyDividendEstimate, locale = "en-US"): My
     expiredEarly: e.expiredBeforeQuarterEnd,
     now: formatWholeDisplay(e.estimate.currentNtd, locale, CURRENCY),
     credited: e.settlement
-      ? { amount: formatCentsDisplay(e.settlement.amountTwdCents, locale, CURRENCY), points: e.settlement.points, done: e.settlement.status === "CREDITED" }
+      ? { amount: formatCentsDisplay(e.settlement.amountTwdCents, locale, CURRENCY), points: cutFraction(e.settlement.points), done: e.settlement.status === "CREDITED" }
       : null,
   };
 }

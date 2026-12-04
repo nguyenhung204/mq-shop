@@ -16,6 +16,7 @@ import { formatMoneyLocale } from "@/lib/i18n/locale-format";
 import { useAdminGmvChart } from "@/lib/queries/admin";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { AdminChartCard } from "./AdminChartCard";
+import { formatAxisAmount } from "@/lib/money";
 
 const RANGE_OPTIONS = [
   { value: "7d", labelKey: "admin.overview.range7d" },
@@ -27,12 +28,6 @@ function formatXLabel(iso: string, groupBy: string): string {
   const d = new Date(iso);
   if (groupBy === "month") return `${d.getMonth() + 1}/${d.getFullYear().toString().slice(-2)}`;
   return `${d.getDate()}/${d.getMonth() + 1}`;
-}
-
-function formatCompact(value: number): string {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return `${(value / 1_000).toFixed(0)}K`;
-  return String(Math.trunc(value));
 }
 
 export function AdminGmvChart() {
@@ -70,7 +65,7 @@ export function AdminGmvChart() {
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--color-mq-border, #e5e7eb)" />
             <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="var(--color-mq-text-muted, #9ca3af)" />
-            <YAxis tick={{ fontSize: 11 }} stroke="var(--color-mq-text-muted, #9ca3af)" tickFormatter={formatCompact} />
+            <YAxis tick={{ fontSize: 11 }} stroke="var(--color-mq-text-muted, #9ca3af)" tickFormatter={formatAxisAmount} />
             <Tooltip
               content={({ active, payload, label }) => {
                 if (!active || !payload?.length) return null;

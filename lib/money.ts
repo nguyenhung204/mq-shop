@@ -366,6 +366,15 @@ export function cutFraction(value: string): string {
   return value.replace(/^(-?\d+)\.\d+$/, "$1");
 }
 
+/** Chart axis label with no decimals (logic sheet #30): 2000000 -> "2M", 1500000 -> "1,500K", 2500 -> "2,500". Never rounds to another value. */
+export function formatAxisAmount(value: number): string {
+  const whole = Math.trunc(value);
+  const fmt = (n: number) => n.toLocaleString("en-US");
+  if (whole !== 0 && whole % 1_000_000 === 0) return `${fmt(whole / 1_000_000)}M`;
+  if (whole !== 0 && whole % 1_000 === 0) return `${fmt(whole / 1_000)}K`;
+  return fmt(whole);
+}
+
 /** 1250 -> "12.50"; bps share the same 2-decimal layout. */
 export const bpsToPercentString = centsToDecimalString;
 

@@ -1,10 +1,19 @@
 import type { ExportKind, ExportSummary } from "@/lib/api/accounting-export";
-import { parseDecimalToCents } from "@/lib/money";
+import { cutFraction, parseDecimalToCents } from "@/lib/money";
 
 type T = (key: string, vars?: Record<string, string>) => string;
 
-/** The API sends decimal strings (cents already placed, points as integers or decimals): shown exactly as sent, never re-rounded. */
+/** The API sends decimal strings: shown without the fraction (cut, never rounded; logic sheet #30). */
 function amount(v: unknown): string {
+  return cutFraction(exact(v)).replace(/^-0$/, "0");
+}
+
+/** Dividend fund and remainder lines only: a real fraction stays so that paid + remainder = fund. */
+function withFraction(v: unknown): string {
+  return exact(v).replace(/\.0+$/, "");
+}
+
+function exact(v: unknown): string {
   if (typeof v === "string") return v;
   if (typeof v === "number" && Number.isFinite(v)) return String(v);
   return v == null ? "—" : String(v);
@@ -55,8 +64,8 @@ export function summaryLines(kind: ExportKind, s: ExportSummary, t: T): { rowCou
       const label = t(key) === key ? String(g.status) : t(key);
       rows.push({ label: `${label} (${g.rows})`, value: `${amount(g.amountTwd)} TWD / ${amount(g.points)} ${pts}` });
     }
-    if (s.poolTwd != null) rows.push({ label: t("accountingExport.summary.pool"), value: `${amount(s.poolTwd)} TWD` });
-    if (s.remainderTwd != null) rows.push({ label: t("accountingExport.summary.remainder"), value: `${amount(s.remainderTwd)} TWD` });
+    if (s.poolTwd != null) rows.push({ label: t("accountingExport.summary.pool"), value: `${withFraction(s.poolTwd)} TWD` });
+    if (s.remainderTwd != null) rows.push({ label: t("accountingExport.summary.remainder"), value: `${withFraction(s.remainderTwd)} TWD` });
     if (s.itemsTotalTwd != null) rows.push({ label: t("accountingExport.summary.itemsTotal"), value: `${amount(s.itemsTotalTwd)} TWD` });
     if (s.settlements != null) rows.push({ label: t("accountingExport.summary.settlements"), value: String(s.settlements) });
     return { rowCount: s.rowCount ?? 0, rows };
