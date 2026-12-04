@@ -12,8 +12,6 @@ export type MyEstimateView = {
   expiredEarly: boolean;
   /** share with the orders that are eligible today */
   now: string;
-  /** share if the orders still inside the 7-day return window also qualify; null once the quarter is locked */
-  withProvisional: string | null;
   credited: { amount: string; points: string; done: boolean } | null;
 };
 
@@ -26,7 +24,6 @@ export function buildMyEstimateView(e: MyDividendEstimate, locale = "en-US"): My
     expiry: e.expiresAt ? formatDateTimeGmt8(e.expiresAt, locale) : null,
     expiredEarly: e.expiredBeforeQuarterEnd,
     now: formatWholeDisplay(e.estimate.currentNtd, locale, CURRENCY),
-    withProvisional: e.estimate.withProvisionalNtd === null ? null : formatWholeDisplay(e.estimate.withProvisionalNtd, locale, CURRENCY),
     credited: e.settlement
       ? { amount: formatCentsDisplay(e.settlement.amountTwdCents, locale, CURRENCY), points: e.settlement.points, done: e.settlement.status === "CREDITED" }
       : null,

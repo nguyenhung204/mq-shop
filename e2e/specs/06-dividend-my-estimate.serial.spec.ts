@@ -20,13 +20,13 @@ test("a slot holder sees his slots and an expected dividend; an account without 
     expect(mine.slots).toBe(4);
     expect(mine.locked).toBe(false);
     expect(Number.isInteger(mine.estimate.currentNtd)).toBe(true);
-    expect(Number.isInteger(mine.estimate.withProvisionalNtd)).toBe(true);
-    expect(mine.estimate.withProvisionalNtd).toBeGreaterThanOrEqual(mine.estimate.currentNtd);
+    // eligible orders only: nothing about the orders still inside the return window
+    expect(Object.keys(mine.estimate)).toEqual(["currentNtd"]);
     const text = JSON.stringify(mine);
     for (const leak of [other.id, other.email, "totalSlots", "byAccount", "pool"]) expect(text).not.toContain(leak);
     const none = await ok<any>(await other.api.get("dividend/my-estimate"));
     expect(none.slots).toBe(0);
-    expect(none.estimate).toEqual({ currentNtd: 0, withProvisionalNtd: 0 });
+    expect(none.estimate).toEqual({ currentNtd: 0 });
 
     // UI
     const h = await pageAs(browser, { api: holder.api });
@@ -35,6 +35,7 @@ test("a slot holder sees his slots and an expected dividend; an account without 
       await expect(h.page.locator('[data-row="my-estimate"] [data-row="slots"]')).toHaveText("4");
       await expect(h.page.locator('[data-row="my-estimate"] [data-row="now"]')).toContainText("TWD");
       await expect(h.page.locator('[data-row="my-estimate"]')).toContainText("This is an estimate");
+      await expect(h.page.locator('[data-row="my-estimate"] [data-row="with-provisional"]')).toHaveCount(0);
     } finally {
       await h.context.close();
     }

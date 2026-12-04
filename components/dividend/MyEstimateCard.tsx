@@ -33,7 +33,7 @@ export function MyEstimateCard() {
           {view.slots === 0 && !view.expiredEarly ? (
             <p className="text-sm text-mq-text-muted" data-row="no-slots">{t("dividendCredits.estimate.noSlots")}</p>
           ) : (
-            <dl className="grid gap-3 sm:grid-cols-3 text-sm">
+            <dl className="grid gap-3 sm:grid-cols-2 text-sm">
               <div>
                 <dt className="text-mq-text-muted">{t("dividendCredits.estimate.slots")}</dt>
                 <dd className="text-lg font-semibold tabular-nums" data-row="slots">{view.slots}</dd>
@@ -43,12 +43,6 @@ export function MyEstimateCard() {
                 <dt className="text-mq-text-muted">{t(view.state === "estimate" ? "dividendCredits.estimate.now" : "dividendCredits.estimate.final")}</dt>
                 <dd className="text-lg font-semibold tabular-nums" data-row="now">{view.now}</dd>
               </div>
-              {view.withProvisional !== null ? (
-                <div>
-                  <dt className="text-mq-text-muted">{t("dividendCredits.estimate.withProvisional")}</dt>
-                  <dd className="text-lg font-semibold tabular-nums" data-row="with-provisional">{view.withProvisional}</dd>
-                </div>
-              ) : null}
             </dl>
           )}
           {view.expiredEarly ? <p className="text-sm" data-row="expired-early">{t("dividendCredits.estimate.expiredEarly")}</p> : null}

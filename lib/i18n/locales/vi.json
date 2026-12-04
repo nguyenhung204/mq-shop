@@ -4435,7 +4435,6 @@
       "expires": "Hết hạn lúc {date}",
       "now": "Cổ tức dự kiến (đơn đã đủ điều kiện đến hôm nay)",
       "final": "Cổ tức của quý này",
-      "withProvisional": "Nếu các đơn còn trong 7 ngày đổi trả cũng đủ điều kiện",
       "noSlots": "Bạn chưa có suất nào cho quý này. Suất do quản trị viên gán.",
       "expiredEarly": "Suất của bạn hết hạn trước cuối quý này nên tính 0 suất cho quý.",
       "credited": "Đã ghi có vào ví: {amount} ({points} điểm).",

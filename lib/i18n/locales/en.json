@@ -4435,7 +4435,6 @@
       "expires": "They expire on {date}",
       "now": "Expected dividend (orders eligible today)",
       "final": "Dividend for this quarter",
-      "withProvisional": "If the orders still inside the 7-day return window also qualify",
       "noSlots": "You hold no slots for this quarter. Slots are assigned by an administrator.",
       "expiredEarly": "Your slots expire before the end of this quarter, so they count as 0 slots for it.",
       "credited": "Credited to your wallet: {amount} ({points} points).",

@@ -108,7 +108,7 @@ export type MyDividendEstimate = {
   slots: number;
   expiresAt: string | null;
   expiredBeforeQuarterEnd: boolean;
-  estimate: { currentNtd: number; withProvisionalNtd: number | null };
+  estimate: { currentNtd: number };
   settlement: { status: string; amountTwdCents: number; points: string; creditedAt: string | null } | null;
 };
 
