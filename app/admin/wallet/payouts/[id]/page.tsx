@@ -15,6 +15,7 @@ import { AuthGuard } from "@/components/guards/AuthGuard";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { AdminActions, AdminIconButton } from "@/components/admin/AdminIconButton";
 import { AdminReasonModal } from "@/components/admin/AdminReasonModal";
+import { AdminConfirmPayoutDialog } from "@/components/admin/AdminConfirmPayoutDialog";
 import { AdminResolvePayoutModal } from "@/components/admin/AdminResolvePayoutModal";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -36,6 +37,7 @@ function WalletPayoutDetailInner({ payoutId }: { payoutId: string }) {
   const resolve = useResolveWalletPayout();
   const [resolveOpen, setResolveOpen] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
+  const [processOpen, setProcessOpen] = useState(false);
 
   const labels = {
     status: (s: PayoutRequestStatus) => t(`wallet.payoutStatus.${s}`),
@@ -107,7 +109,7 @@ function WalletPayoutDetailInner({ payoutId }: { payoutId: string }) {
                       icon={Play}
                       tone="secondary"
                       disabled={process.isPending}
-                      onClick={() => void process.mutateAsync(payout.id)}
+                      onClick={() => setProcessOpen(true)}
                     />
                   </AdminActions>
                 </div>
@@ -143,6 +145,12 @@ function WalletPayoutDetailInner({ payoutId }: { payoutId: string }) {
           await reject.mutateAsync({ id: payoutId, reason });
           setRejectOpen(false);
         }}
+      />
+      <AdminConfirmPayoutDialog
+        payout={processOpen ? (payout ?? null) : null}
+        busy={process.isPending}
+        onClose={() => setProcessOpen(false)}
+        onConfirm={(id) => process.mutateAsync(id)}
       />
       {payout && resolveOpen ? (
         <AdminResolvePayoutModal

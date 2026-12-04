@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Check, Play, ShieldCheck, X } from "lucide-react";
-import type { PayoutRequestStatus } from "@/lib/api/wallet";
+import type { PayoutRequestStatus, UserPayoutRequest } from "@/lib/api/wallet";
 import { formatMoney, formatPoints } from "@/lib/api/utils";
 import {
   useAdminWalletPayouts,
@@ -16,6 +16,7 @@ import { AuthGuard } from "@/components/guards/AuthGuard";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { AdminActions, AdminIconButton } from "@/components/admin/AdminIconButton";
 import { AdminReasonModal } from "@/components/admin/AdminReasonModal";
+import { AdminConfirmPayoutDialog } from "@/components/admin/AdminConfirmPayoutDialog";
 import { AdminResolvePayoutModal } from "@/components/admin/AdminResolvePayoutModal";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -72,6 +73,7 @@ function WalletPayoutsInner() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [rejectId, setRejectId] = useState<string | null>(null);
+  const [processTarget, setProcessTarget] = useState<UserPayoutRequest | null>(null);
   const [resolveTarget, setResolveTarget] = useState<{
     id: string;
     status: PayoutRequestStatus;
@@ -213,7 +215,7 @@ function WalletPayoutsInner() {
                   label={t("admin.walletPayouts.process")}
                   icon={Play}
                   tone="secondary"
-                  onClick={() => void process.mutateAsync(row.id)}
+                  onClick={() => setProcessTarget(row)}
                   disabled={process.isPending}
                 />
               ) : null}
@@ -245,6 +247,12 @@ function WalletPayoutsInner() {
           await reject.mutateAsync({ id: rejectId, reason });
           setRejectId(null);
         }}
+      />
+      <AdminConfirmPayoutDialog
+        payout={processTarget}
+        busy={process.isPending}
+        onClose={() => setProcessTarget(null)}
+        onConfirm={(id) => process.mutateAsync(id)}
       />
       {resolveTarget ? (
         <AdminResolvePayoutModal
