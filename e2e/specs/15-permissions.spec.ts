@@ -350,6 +350,7 @@ const API_MATRIX: Row[] = [
   ["GET /admin/mlm/users/:id/full-tree", T, T, T, F, F, F, F], // N1
   ["GET /admin/mlm/commissions/report", T, T, T, F, F, F, F], // N1
   ["GET /admin/mlm/commissions/monthly-overview", T, T, T, F, F, F, F], // N1
+  ["GET /admin/mlm/commissions/loyalty-history/00000000-0000-4000-8000-000000000000", T, T, T, F, F, F, F], // MQ-08
   ["GET /admin/mlm/commissions/quarterly-overview", T, T, T, F, F, F, F], // N1
   ["GET /admin/mlm/ranks", T, F, T, F, F, F, F], // CONFIG_MLM: ACCOUNTANT=P (read ok), ADMIN=N
   ["POST /admin/shops/:id/approve", F, T, T, F, F, F, F],

@@ -9,6 +9,7 @@ import type { WalletTransaction, WalletTxReason } from "@/lib/api/wallet";
 import {
   useConfirmWalletPin,
   useRequestWalletPinOtp,
+  useLoyaltyBonusEnabled,
   useWallet,
   useWalletTransactions,
   useReferralLink,
@@ -36,6 +37,7 @@ const TX_REASONS: Array<WalletTxReason | ""> = [
   "REFERRAL",
   "TEAM",
   "GLOBAL",
+  "LOYALTY",
   "ADJUST",
   "SELLER_PAYOUT",
 ];
@@ -52,7 +54,7 @@ function reasonBadgeClass(reason: string): string {
   if (reason.startsWith("WITHDRAW")) return "mq-badge mq-badge-orange";
   if (reason === "P2P") return "mq-badge mq-badge-cyan";
   if (reason === "SELLER_PAYOUT") return "mq-badge mq-badge-green";
-  if (reason === "REFERRAL" || reason === "TEAM" || reason === "GLOBAL") {
+  if (reason === "REFERRAL" || reason === "TEAM" || reason === "GLOBAL" || reason === "LOYALTY") {
     return "mq-badge mq-badge-muted";
   }
   return "mq-badge mq-badge-muted";
@@ -243,6 +245,7 @@ function WalletInner({ embedded = false }: { embedded?: boolean }) {
   const { t } = useLanguage();
   const { user, refreshUser, hasRole } = useAuth();
   const { data: balance, isLoading, isError, error } = useWallet();
+  const loyaltyOn = useLoyaltyBonusEnabled();
   const { data: referral } = useReferralLink();
   const {
     onePointDisplay,
@@ -465,7 +468,7 @@ function WalletInner({ embedded = false }: { embedded?: boolean }) {
                   }}
                 >
                   <option value="">{t("wallet.txReasonAll")}</option>
-                  {TX_REASONS.filter(Boolean).map((r) => (
+                  {TX_REASONS.filter((r) => r && (r !== "LOYALTY" || loyaltyOn)).map((r) => (
                     <option key={r} value={r}>
                       {t(`wallet.reasons.${r}`)}
                     </option>

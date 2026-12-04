@@ -63,7 +63,7 @@ export type MlmRankProgress = {
   eligibleAsSeller?: boolean;
 };
 
-export type CommissionType = "REFERRAL" | "TEAM" | "GLOBAL";
+export type CommissionType = "REFERRAL" | "TEAM" | "GLOBAL" | "LOYALTY";
 
 export type CommissionLedgerStatus = "PENDING" | "CREDITED" | "VOID";
 
@@ -246,6 +246,8 @@ export type MonthlyCommissionOverviewRow = {
     teamPayoutTotal: string;
     globalCount: number;
     globalPayoutTotal: string;
+    loyaltyCount: number;
+    loyaltyPayoutTotal: string;
   };
   suggestedAction: MonthlyCommissionSuggestedAction;
 };
@@ -302,6 +304,10 @@ export const mlmApi = {
   rankConfigs: () => api.get<MlmRankConfig[]>("/mlm/rank-configs"),
   commissions: (query?: ListCommissionsParams) =>
     api.get<CommissionListRes>("/mlm/commissions", { query, withMeta: true }),
+  /** Whether the 12-month bonus is switched on (sent along with the commission list). */
+  loyaltyBonusEnabled: async () =>
+    (await api.get<{ loyaltyBonusEnabled?: boolean }>("/mlm/commissions", { query: { page: 1, pageSize: 1 } }))
+      ?.loyaltyBonusEnabled === true,
 };
 
 /** Admin MLM config — `CONFIG_MLM`. */
@@ -334,7 +340,7 @@ export const adminMlmApi = {
     api.get<QuarterlyGlobalOverview>("/admin/mlm/commissions/quarterly-overview", {
       query: { quartersBack: query?.quartersBack ?? 8 },
     }),
-  /** Demo/ops: run TEAM for a period (default = previous GMT+8 month). */
+  /** Demo/ops: run TEAM / LOYALTY for a period (default = previous GMT+8 month). */
   runMonthly: (
     body: { yearMonth?: string } | undefined,
     idempotencyKey: string,
@@ -390,6 +396,13 @@ export const adminMlmApi = {
     api.post<MarkCommissionPeriodPaidResult>(
       `/admin/commission/periods/${yearMonth}/mark-paid`,
       {},
+    ),
+
+  /** Loyalty max-order qualify + streak history for one user. */
+  loyaltyHistory: (userId: string, query?: { monthsBack?: number }) =>
+    api.get<LoyaltyHistoryReport>(
+      `/admin/mlm/commissions/loyalty-history/${userId}`,
+      { query: { monthsBack: query?.monthsBack ?? 12 } },
     ),
 };
 
@@ -469,6 +482,53 @@ export type GenericCommissionEntry = {
   creditedAt?: string | Date | null;
 };
 
+export type LoyaltyCommissionEntry = {
+  ledgerId: string;
+  payoutAmount: string;
+  baseAmount: string;
+  maxOrderAmount: string;
+  qualifyingOrderId: string | null;
+  qualifyingOrderCode: string | null;
+  consecutiveMonths: number | null;
+  cycleNumber: number | null;
+  qualifyRule: "MAX_SINGLE_ORDER";
+  /** The 12 months that earned the bonus (null on rows of the old rule). */
+  chainMonths: string[] | null;
+  meta?: Record<string, unknown> | null;
+  creditedAt: string | Date | null;
+};
+
+export type LoyaltyMonthRow = {
+  yearMonth: string;
+  personalPv: string;
+  maxOrderAmount: string;
+  qualifyingOrderId: string | null;
+  qualifyingOrderCode: string | null;
+  deliveredOrderCount: number;
+  qualified: boolean;
+  streakAfter: number;
+  status: "QUALIFIED" | "RESET" | "NO_DATA";
+  resetReason: "below_max_order_threshold" | "no_delivered_orders" | null;
+};
+
+export type LoyaltyHistoryReport = {
+  enabled: boolean;
+  /** First month that counts; null while the bonus is off. */
+  countingFromMonth: string | null;
+  userId: string;
+  email: string;
+  fullName: string | null;
+  mlmRank: number;
+  rankName: string;
+  currentStreak: number;
+  lastLoyaltyQualifiedMonth: string | null;
+  completedCycles: number;
+  qualifyRule: "MAX_SINGLE_ORDER";
+  thresholdTwd: number;
+  months: LoyaltyMonthRow[];
+  bonusEntries: LoyaltyCommissionEntry[];
+};
+
 // ── Shared row / summary types ────────────────────────────────────────────────
 
 export type CommissionUserRow<E> = {
@@ -530,4 +590,6 @@ export type CommissionReport = {
   global: CommissionTypeSummary<GenericCommissionEntry> & {
     tiers: GlobalFundTierReport[];
   };
+  /** Absent while the bonus is off and the period has none. */
+  loyalty?: CommissionTypeSummary<LoyaltyCommissionEntry>;
 };

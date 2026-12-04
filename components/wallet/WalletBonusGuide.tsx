@@ -1,6 +1,7 @@
 "use client";
 
 import { useSellerMlmRankConfigs } from "@/lib/queries/wallet";
+import { useLoyaltyBonusEnabled } from "@/lib/queries/wallet";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { formatPercent } from "@/lib/api/utils";
@@ -8,7 +9,7 @@ import { usePointsDisplayFx } from "@/lib/hooks/usePointsDisplayFx";
 import { mlmRankLabel } from "@/lib/i18n/mlm-rank";
 
 type Pillar = {
-  type: "REFERRAL" | "TEAM" | "GLOBAL";
+  type: "REFERRAL" | "TEAM" | "LOYALTY" | "GLOBAL";
   bodyKey: string;
   timingKey: string;
 };
@@ -25,6 +26,11 @@ const PILLARS: Pillar[] = [
     timingKey: "wallet.bonusGuide.timingMonthEnd",
   },
   {
+    type: "LOYALTY",
+    bodyKey: "wallet.bonusGuide.loyaltyBody",
+    timingKey: "wallet.bonusGuide.timingMonthEnd",
+  },
+  {
     type: "GLOBAL",
     bodyKey: "wallet.bonusGuide.globalBody",
     timingKey: "wallet.bonusGuide.timingQuarterEnd",
@@ -34,6 +40,7 @@ const PILLARS: Pillar[] = [
 export function WalletBonusGuide({ className = "" }: { className?: string }) {
   const { t, locale } = useLanguage();
   const { hasRole } = useAuth();
+  const loyaltyOn = useLoyaltyBonusEnabled();
   const { data: ranks } = useSellerMlmRankConfigs({ enabled: hasRole("SELLER") });
   const {
     onePointDisplay,
@@ -86,7 +93,7 @@ export function WalletBonusGuide({ className = "" }: { className?: string }) {
       </div>
 
       <div className="grid gap-4">
-        {PILLARS.map((pillar) => (
+        {PILLARS.filter((p) => p.type !== "LOYALTY" || loyaltyOn).map((pillar) => (
           <article
             key={pillar.type}
             className="rounded-[var(--mq-radius-sm)] border border-mq-border/80 bg-mq-surface-subtle px-3.5 py-3.5 md:px-4 md:py-4 space-y-2.5"

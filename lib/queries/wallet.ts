@@ -112,6 +112,8 @@ export const mlmKeys = {
     [...mlmKeys.all, "quarterly-overview", quartersBack] as const,
   commissionReport: (yearMonth?: string) =>
     [...mlmKeys.all, "commission-report", yearMonth ?? ""] as const,
+  loyaltyHistory: (userId: string, monthsBack = 12) =>
+    [...mlmKeys.all, "loyalty-history", userId, monthsBack] as const,
 };
 
 export const adminWalletKeys = {
@@ -258,6 +260,16 @@ export function useCommissions(params: ListCommissionsParams = {}) {
         await mlmApi.commissions({ ...params, page, pageSize }),
       ),
   });
+}
+
+/** MQ-08: member screens show the 12-month bonus only while it is on (false while unknown). */
+export function useLoyaltyBonusEnabled() {
+  const { data } = useQuery({
+    queryKey: [...mlmKeys.all, "loyalty-bonus-enabled"],
+    queryFn: () => mlmApi.loyaltyBonusEnabled(),
+    retry: false,
+  });
+  return data === true;
 }
 
 export function useRankProgress(options?: { enabled?: boolean }) {
@@ -755,5 +767,18 @@ export function useMarkCommissionPeriodPaid() {
     },
     onError: (e) =>
       toast.error(walletErrorMessage(e, tt("toast.commissionPeriodMarkFailed"))),
+  });
+}
+
+export function useLoyaltyHistory(
+  userId: string | null | undefined,
+  monthsBack = 12,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: mlmKeys.loyaltyHistory(userId ?? "", monthsBack),
+    queryFn: () =>
+      adminMlmApi.loyaltyHistory(userId!, { monthsBack }),
+    enabled: Boolean(enabled && userId),
   });
 }

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { formatMoney, formatPercent } from "@/lib/api/utils";
 import { commissionAmounts } from "@/lib/wallet/display";
 import type { CommissionType } from "@/lib/api/mlm";
-import { useCommissions } from "@/lib/queries/wallet";
+import { useLoyaltyBonusEnabled, useCommissions } from "@/lib/queries/wallet";
 import { AuthGuard } from "@/components/guards/AuthGuard";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -23,6 +23,7 @@ const TYPES: Array<CommissionType | "ALL"> = [
   "REFERRAL",
   "TEAM",
   "GLOBAL",
+  "LOYALTY",
 ];
 
 function statusBadge(status: string): string {
@@ -43,6 +44,7 @@ function CommissionsPanel({ embedded = false }: { embedded?: boolean }) {
   });
   const items = data?.items ?? [];
   const meta = data?.meta;
+  const loyaltyOn = useLoyaltyBonusEnabled();
   const showRank = hasRole("SELLER") && user?.mlmRank != null;
 
   const body = (
@@ -68,7 +70,7 @@ function CommissionsPanel({ embedded = false }: { embedded?: boolean }) {
       ) : null}
 
       <div className="flex flex-wrap gap-2" role="tablist" aria-label={t("wallet.commissions")}>
-        {TYPES.map((tab) => (
+        {TYPES.filter((tab) => tab !== "LOYALTY" || loyaltyOn).map((tab) => (
           <button
             key={tab}
             type="button"
