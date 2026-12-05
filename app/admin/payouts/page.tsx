@@ -5,6 +5,7 @@ import { FormEvent, useMemo, useState } from "react";
 import { Check, Plus, X } from "lucide-react";
 import type { PayoutStatus, SellerPayout } from "@/lib/api/finance";
 import { formatMoney, formatPercent } from "@/lib/api/utils";
+import { gatewayLabel } from "@/lib/gateway";
 import {
   useActiveFinanceConfig,
   useAdminPayouts,
@@ -209,7 +210,7 @@ function PayoutsInner() {
                 {" · "}
                 {t("admin.payouts.commission")}:{" "}
                 <strong>{formatPercent(active.commissionPercent)}</strong>
-                {active.gatewayName ? ` · ${active.gatewayName}` : ""}
+                {active.gatewayName ? ` · ${gatewayLabel(active.gatewayName, t)}` : ""}
               </p>
             ) : (
               <p className="text-sm text-mq-text-muted">

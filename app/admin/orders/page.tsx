@@ -169,7 +169,7 @@ function OrdersInner() {
   const [city, setCity] = useState("");
   const [district, setDistrict] = useState("");
   const [line1, setLine1] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("MOCK");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("OFF_PLATFORM");
   const [quoteFee, setQuoteFee] = useState<number | null>(null);
   const adminQuote = useAdminShippingQuote();
   const adminCheckout = useAdminCheckout();
@@ -342,7 +342,6 @@ function OrdersInner() {
             aria-label={t("checkout.paymentMethod")}
           >
             <option value="OFF_PLATFORM">{t("checkout.paymentOffPlatform")}</option>
-            <option value="MOCK">{t("checkout.paymentMock")}</option>
             <option value="COD">{t("checkout.paymentCod")}</option>
           </select>
           <input

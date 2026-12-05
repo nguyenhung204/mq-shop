@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { Check, Plus, X } from "lucide-react";
 import type { CreateFinanceConfigBody, FinanceConfig, FinanceConfigStatus } from "@/lib/api/finance";
 import { formatPercent } from "@/lib/api/utils";
+import { gatewayLabel } from "@/lib/gateway";
 import {
   useActiveFinanceConfig,
   useApproveFinanceConfig,
@@ -453,9 +454,7 @@ function FinanceConfigsInner() {
                 {active.gatewayName ? (
                   <span>
                     {t("admin.financeConfigs.gateway")}:{" "}
-                    {active.gatewayName.startsWith("SEED_STUB")
-                      ? t("admin.financeConfigs.gatewayStub")
-                      : active.gatewayName}
+                    {gatewayLabel(active.gatewayName, t)}
                   </span>
                 ) : null}
                 <span className="text-mq-text-muted">
@@ -525,7 +524,7 @@ function FinanceConfigsInner() {
                 </p>
                 <p className="text-mq-text-muted">
                   {cfg.gatewayName
-                    ? `${t("admin.financeConfigs.gateway")}: ${cfg.gatewayName}`
+                    ? `${t("admin.financeConfigs.gateway")}: ${gatewayLabel(cfg.gatewayName, t)}`
                     : t("admin.financeConfigs.noGateway")}
                   {" · "}
                   {t("admin.financeConfigs.keysHint", {
