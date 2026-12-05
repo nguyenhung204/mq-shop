@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
@@ -20,6 +20,7 @@ import { LedgerTwdNote } from "@/components/finance/LedgerTwdNote";
 import { CountrySelect } from "@/components/ui/CountrySelect";
 import { PhoneInput } from "@/components/ui/PhoneInput";
 import { AddressRegionFields } from "@/components/ui/AddressRegionFields";
+import { AccountPicker } from "@/components/admin/dividend/AccountPicker";
 import { SearchableSelect, type SearchableSelectOption } from "@/components/ui/SearchableSelect";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
@@ -28,7 +29,8 @@ type Line = { key: number; variantId: string; qty: string };
 function ManualOrderForm() {
   const { t, locale } = useLanguage();
 
-  const [query, setQuery] = useState("");
+  const [buyerId, setBuyerId] = useState("");
+  const latestPick = useRef("");
   const [buyer, setBuyer] = useState<ManualOrderBuyer | null>(null);
   const findBuyer = useManualOrderBuyer();
 
@@ -80,12 +82,14 @@ function ManualOrderForm() {
     [productsPage?.items],
   );
 
-  const onFindBuyer = async () => {
+  const onPickBuyer = async (id: string) => {
+    setBuyerId(id);
+    latestPick.current = id;
     setBuyer(null);
     setCreated(null);
-    if (!query.trim()) return;
-    const found = await findBuyer.mutateAsync(query.trim()).catch(() => null);
-    if (!found) return;
+    const found = await findBuyer.mutateAsync(id).catch(() => null);
+    // a slower answer for an earlier pick must not replace the current one
+    if (!found || latestPick.current !== id) return;
     setBuyer(found);
     const last = found.lastShippingAddress;
     const nextCountry = last?.country ?? found.regionCode ?? "TW";
@@ -144,7 +148,7 @@ function ManualOrderForm() {
     setCreated({ id: order.id, code: order.code });
     // keep the shop for the next one, clear what belongs to this order
     setBuyer(null);
-    setQuery("");
+    setBuyerId("");
     setLines([{ key: 0, variantId: "", qty: "1" }]);
     setShippingFee("");
     setReason("");
@@ -184,30 +188,14 @@ function ManualOrderForm() {
       ) : null}
 
       <form className="mq-admin-panel p-5 grid sm:grid-cols-2 gap-3" onSubmit={(e) => void onSubmit(e)} noValidate>
-        <div className="sm:col-span-2 flex flex-wrap gap-2">
-          <input
-            className="mq-input flex-1 min-w-[14rem]"
-            value={query}
-            aria-label={t("admin.manualOrder.buyerQuery")}
+        <div className="sm:col-span-2">
+          <AccountPicker
+            value={buyerId}
+            onChange={(id) => void onPickBuyer(id)}
+            ariaLabel={t("admin.manualOrder.buyerQuery")}
             placeholder={t("admin.manualOrder.buyerQuery")}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setBuyer(null);
-            }}
-            onKeyDown={(e) => {
-              if (e.key !== "Enter") return;
-              e.preventDefault();
-              void onFindBuyer();
-            }}
+            includeStaff
           />
-          <button
-            type="button"
-            className="mq-btn mq-btn-outline"
-            disabled={findBuyer.isPending}
-            onClick={() => void onFindBuyer()}
-          >
-            {t("admin.manualOrder.findBuyer")}
-          </button>
         </div>
         {buyer ? (
           <p className="sm:col-span-2 text-sm" data-testid="manual-buyer">

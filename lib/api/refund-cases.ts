@@ -153,6 +153,7 @@ export const refundCasesApi = {
 /** CS, ACCOUNTANT, ADMIN, SUPER_ADMIN read; only ADMIN and SUPER_ADMIN override. */
 export const adminRefundCasesApi = {
   list: async (query?: AdminRefundCaseQuery) => asPage(await api.get<PageResponse>("/admin/refund-cases", { query, withMeta: true })),
+  shops: (q: string) => api.get<{ items: Array<{ id: string; name: string }> }>("/admin/refund-cases/shops", { query: { q: q || undefined } }),
   summary: (query?: Omit<AdminRefundCaseQuery, "page" | "pageSize">) =>
     api.get<RefundCaseSummary>("/admin/refund-cases/summary", { query }),
   get: (id: string) => api.get<RefundCaseDetail>(`/admin/refund-cases/${encodeURIComponent(id)}`),

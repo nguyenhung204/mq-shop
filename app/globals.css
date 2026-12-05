@@ -3,9 +3,10 @@
 /* Light mode */
 :root {
   --mq-text: #000000;
-  --mq-text-secondary: #666666;
-  --mq-text-muted: #888888;
+  --mq-text-secondary: #555555;
+  --mq-text-muted: #6e6e6e;
   --mq-border: #ececec;
+  --mq-input-border: #cfcfcf;
   --mq-surface: #ffffff;
   --mq-surface-subtle: #f7f7f7;
   --mq-surface-elevated: #ffffff;
@@ -47,8 +48,9 @@
 .dark {
   --mq-text: #f4f6fa;
   --mq-text-secondary: #c5cad4;
-  --mq-text-muted: #9aa3b2;
+  --mq-text-muted: #aab2c0;
   --mq-border: #3a4250;
+  --mq-input-border: rgba(255, 255, 255, 0.26);
   --mq-surface: #15181f;
   --mq-surface-subtle: #1e232d;
   --mq-surface-elevated: #272d3a;
@@ -224,9 +226,14 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Soft form controls */
+.mq-input::placeholder,
+.mq-textarea::placeholder {
+  color: var(--mq-text-muted);
+}
+
 .mq-input {
   width: 100%;
-  border: 1px solid var(--mq-border);
+  border: 1px solid var(--mq-input-border);
   background: var(--mq-surface);
   color: var(--mq-text);
   border-radius: var(--mq-radius-sm);
@@ -254,7 +261,7 @@ h1, h2, h3, h4, h5, h6 {
   -webkit-appearance: none;
   width: 1rem;
   height: 1rem;
-  border: 1.5px solid var(--mq-border);
+  border: 1.5px solid var(--mq-input-border);
   border-radius: 3px;
   background: var(--mq-surface);
   cursor: pointer;
@@ -307,7 +314,7 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   align-items: stretch;
   width: 100%;
-  border: 1px solid var(--mq-border);
+  border: 1px solid var(--mq-input-border);
   border-radius: var(--mq-radius-sm);
   background: var(--mq-surface);
   overflow: hidden;
@@ -411,18 +418,18 @@ select.mq-input,
 .dark .mq-select,
 .dark .mq-textarea {
   background: var(--mq-surface-elevated);
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: var(--mq-input-border);
 }
 
 .dark .mq-input:hover,
 .dark .mq-select:hover,
 .dark .mq-textarea:hover {
-  border-color: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
 .mq-select {
   width: 100%;
-  border: 1px solid var(--mq-border);
+  border: 1px solid var(--mq-input-border);
   background: var(--mq-surface);
   color: var(--mq-text);
   border-radius: var(--mq-radius-sm);
@@ -433,7 +440,7 @@ select.mq-input,
 
 .mq-textarea {
   width: 100%;
-  border: 1px solid var(--mq-border);
+  border: 1px solid var(--mq-input-border);
   background: var(--mq-surface);
   color: var(--mq-text);
   border-radius: var(--mq-radius);

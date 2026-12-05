@@ -34,7 +34,6 @@ test("Redis stopped: export download answers 503 (API and UI), then works again 
   await page.locator("form select").first().selectOption({ label: "Wallet transactions" });
   await page.getByLabel("From (GMT+8)").fill(taipeiDay(0));
   await page.getByLabel("To (GMT+8)").fill(taipeiDay(0));
-  await page.getByLabel("User ID (optional)").fill("00000000-0000-4000-8000-000000000000");
 
   let stopped = false;
   try {

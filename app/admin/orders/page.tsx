@@ -3,12 +3,11 @@
 import { FormEvent, Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
 import { Ban, CircleDollarSign, X } from "lucide-react";
-import { adminApi } from "@/lib/api";
+import { AccountPicker } from "@/components/admin/dividend/AccountPicker";
 import { canAdminForcePaid, isPaymentProofRejected, type OrderStatus, type PaymentMethod } from "@/lib/api/orders";
-import type { ApiProduct, AuthUser, ProductVariant } from "@/lib/api/types";
-import { formatMoney, parsePage } from "@/lib/api/utils";
+import type { ApiProduct, ProductVariant } from "@/lib/api/types";
+import { formatMoney } from "@/lib/api/utils";
 import {
   useAdminCancelOrder,
   useAdminCheckout,
@@ -41,11 +40,6 @@ import { ProofFilePreview, ProofRetentionBadge } from "@/components/orders/Proof
 import { useAuth } from "@/components/providers/AuthProvider";
 import { isValidNationalPhone, toE164 } from "@/lib/data/phone";
 import { getErrorMessage } from "@/lib/queries/utils";
-
-function buyerLabel(u: AuthUser): string {
-  const name = u.fullName?.trim();
-  return name ? `${name} · ${u.email}` : u.email;
-}
 
 function productTitle(p: ApiProduct): string {
   return p.title || p.name || "Product";
@@ -86,31 +80,6 @@ function OrdersInner() {
 
   const { data: shopsPage } = useAdminShops("APPROVED", 1, 100);
   const shops = shopsPage?.items ?? [];
-
-  const { data: buyersPage } = useQuery({
-    queryKey: ["admin", "users", "ACTIVE", "create-order"],
-    queryFn: async () =>
-      parsePage<AuthUser>(
-        await adminApi.users({ status: "ACTIVE", page: 1, pageSize: 100 }),
-      ),
-    enabled: createOpen,
-  });
-  const buyers = useMemo(() => {
-    const list = buyersPage?.items ?? [];
-    return [...list].sort((a, b) =>
-      buyerLabel(a).localeCompare(buyerLabel(b), undefined, { sensitivity: "base" }),
-    );
-  }, [buyersPage?.items]);
-
-  const buyerOptions = useMemo<SearchableSelectOption[]>(
-    () =>
-      buyers.map((u) => ({
-        value: u.id,
-        label: buyerLabel(u),
-        keywords: `${u.fullName ?? ""} ${u.email} ${u.id}`,
-      })),
-    [buyers],
-  );
 
   const { data: productsPage } = useAdminProducts("ACTIVE", 1, 100);
   const products = useMemo(() => {
@@ -290,16 +259,14 @@ function OrdersInner() {
           <label className="block text-sm sm:col-span-2">
             <span className="text-xs text-mq-text-muted">{t("admin.ordersPage.buyer")}</span>
             <div className="mt-1">
-              <SearchableSelect
-                options={buyerOptions}
+              <AccountPicker
                 value={buyerId}
                 required
-                aria-label={t("admin.ordersPage.buyer")}
+                status="ACTIVE"
+                ariaLabel={t("admin.ordersPage.buyer")}
                 placeholder={t("admin.ordersPage.searchBuyer")}
-                searchPlaceholder={t("admin.ordersPage.searchBuyer")}
-                onChange={(id) => {
+                onChange={(id, user) => {
                   setBuyerId(id);
-                  const user = buyers.find((u) => u.id === id);
                   if (user?.fullName?.trim()) setFullName(user.fullName.trim());
                 }}
               />

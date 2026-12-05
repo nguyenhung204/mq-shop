@@ -1,11 +1,9 @@
 "use client";
 
 import { FormEvent, Fragment, useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronRight, Pencil } from "lucide-react";
-import { adminApi } from "@/lib/api";
-import type { AuthUser } from "@/lib/api/types";
-import { formatMoney, formatPercent, parsePage } from "@/lib/api/utils";
+import { AccountPicker, useAccountById } from "@/components/admin/dividend/AccountPicker";
+import { formatMoney, formatPercent } from "@/lib/api/utils";
 import type {
   GlobalFundOverview,
   GlobalFundTierStatus,
@@ -31,10 +29,6 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { formatSettlementDayGmt8 } from "@/lib/i18n/locale-format";
 import { mlmRankLabel } from "@/lib/i18n/mlm-rank";
 import type { Locale } from "@/lib/i18n/types";
-import {
-  SearchableSelect,
-  type SearchableSelectOption,
-} from "@/components/ui/SearchableSelect";
 import { AdminCardListSkeleton } from "@/components/ui/Skeleton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ApiError } from "@/lib/api/client";
@@ -58,12 +52,6 @@ import {
 } from "@/lib/money";
 import { toast } from "sonner";
 import { formatMoneyExact } from "@/lib/fx/convert";
-
-function userLabel(u: AuthUser): string {
-  const name = u.fullName?.trim();
-  if (name) return `${name} · ${u.email}`;
-  return u.email;
-}
 
 function suggestedBadge(action: string): string {
   if (action === "RUN") return "mq-badge mq-badge-teal";
@@ -516,30 +504,6 @@ function MlmAdminInner() {
   } = useQuarterlyGlobalOverview(8, { enabled: canViewFunds });
   const quarters = quarterlyOverview?.quarters ?? [];
 
-  const { data: usersPage } = useQuery({
-    queryKey: ["admin", "users", "ACTIVE", "mlm-picker"],
-    queryFn: async () =>
-      parsePage<AuthUser>(
-        await adminApi.users({ status: "ACTIVE", page: 1, pageSize: 100 }),
-      ),
-  });
-  const users = useMemo(() => {
-    const list = usersPage?.items ?? [];
-    return [...list].sort((a, b) =>
-      userLabel(a).localeCompare(userLabel(b), undefined, { sensitivity: "base" }),
-    );
-  }, [usersPage?.items]);
-
-  const userOptions = useMemo<SearchableSelectOption[]>(
-    () =>
-      users.map((u) => ({
-        value: u.id,
-        label: userLabel(u),
-        keywords: `${u.fullName ?? ""} ${u.email} ${u.id}`,
-      })),
-    [users],
-  );
-
   const [selectedUserId, setSelectedUserId] = useState("");
   const [rank, setRankValue] = useState("5");
   const [formError, setFormError] = useState("");
@@ -614,15 +578,11 @@ function MlmAdminInner() {
     { enabled: Boolean(treeQuery) && canViewTree },
   );
 
-  const selectedUser = users.find((u) => u.id === selectedUserId);
-  const referrerTarget = users.find((u) => u.id === referrerUserId);
-  const legacyRateTarget = users.find((u) => u.id === legacyRateUserId);
-  const treeUser = users.find((u) => u.id === treeUserId);
-
-  const referrerOptions = useMemo(
-    () => userOptions.filter((o) => o.value !== referrerUserId),
-    [userOptions, referrerUserId],
-  );
+  const selectedUser = useAccountById(selectedUserId);
+  const referrerTarget = useAccountById(referrerUserId);
+  const currentReferrer = useAccountById(referrerTarget?.referrerId);
+  const legacyRateTarget = useAccountById(legacyRateUserId);
+  const treeUser = useAccountById(treeUserId);
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -1475,12 +1435,11 @@ function MlmAdminInner() {
                 <span className="text-xs text-mq-text-muted">
                   {t("admin.mlm.reconcileOneUser")}
                 </span>
-                <SearchableSelect
-                  options={userOptions}
+                <AccountPicker
                   value={reconcileUserId}
-                  aria-label={t("admin.mlm.searchUser")}
+                  status="ACTIVE"
+                  ariaLabel={t("admin.mlm.searchUser")}
                   placeholder={t("admin.mlm.searchUserPh")}
-                  searchPlaceholder={t("admin.mlm.searchUserPh")}
                   onChange={setReconcileUserId}
                 />
               </label>
@@ -1540,13 +1499,12 @@ function MlmAdminInner() {
                 <label className="block text-sm min-w-0">
                   <span className="text-xs text-mq-text-muted">{t("admin.mlm.searchUser")}</span>
                   <div className="mt-1 min-w-0">
-                    <SearchableSelect
-                      options={userOptions}
+                    <AccountPicker
                       value={selectedUserId}
                       required
-                      aria-label={t("admin.mlm.searchUser")}
+                      status="ACTIVE"
+                      ariaLabel={t("admin.mlm.searchUser")}
                       placeholder={t("admin.mlm.searchUserPh")}
-                      searchPlaceholder={t("admin.mlm.searchUserPh")}
                       onChange={setSelectedUserId}
                     />
                   </div>
@@ -1612,13 +1570,12 @@ function MlmAdminInner() {
                 <label className="block text-sm min-w-0">
                   <span className="text-xs text-mq-text-muted">{t("admin.mlm.searchUser")}</span>
                   <div className="mt-1 min-w-0">
-                    <SearchableSelect
-                      options={userOptions}
+                    <AccountPicker
                       value={treeUserId}
                       required
-                      aria-label={t("admin.mlm.searchUser")}
+                      status="ACTIVE"
+                      ariaLabel={t("admin.mlm.searchUser")}
                       placeholder={t("admin.mlm.searchUserPh")}
-                      searchPlaceholder={t("admin.mlm.searchUserPh")}
                       onChange={setTreeUserId}
                     />
                   </div>
@@ -1739,13 +1696,12 @@ function MlmAdminInner() {
                 <label className="block text-sm min-w-0">
                   <span className="text-xs text-mq-text-muted">{t("admin.mlm.searchUser")}</span>
                   <div className="mt-1">
-                    <SearchableSelect
-                      options={userOptions}
+                    <AccountPicker
                       value={referrerUserId}
                       required
-                      aria-label={t("admin.mlm.searchUser")}
+                      status="ACTIVE"
+                      ariaLabel={t("admin.mlm.searchUser")}
                       placeholder={t("admin.mlm.searchUserPh")}
-                      searchPlaceholder={t("admin.mlm.searchUserPh")}
                       onChange={(id) => {
                         setReferrerUserId(id);
                         if (newReferrerId === id) setNewReferrerId("");
@@ -1760,22 +1716,19 @@ function MlmAdminInner() {
                     </p>
                     <p className="text-mq-text-muted">
                       {t("admin.mlm.currentReferrer")}:{" "}
-                      {referrerTarget.referrerId
-                        ? users.find((u) => u.id === referrerTarget.referrerId)
-                            ?.email ?? "—"
-                        : "—"}
+                      {currentReferrer?.email ?? "—"}
                     </p>
                   </div>
                 ) : null}
                 <label className="block text-sm min-w-0">
                   <span className="text-xs text-mq-text-muted">{t("admin.mlm.newReferrer")}</span>
                   <div className="mt-1">
-                    <SearchableSelect
-                      options={referrerOptions}
+                    <AccountPicker
                       value={newReferrerId}
-                      aria-label={t("admin.mlm.newReferrer")}
+                      status="ACTIVE"
+                      excludeId={referrerUserId}
+                      ariaLabel={t("admin.mlm.newReferrer")}
                       placeholder={t("admin.mlm.newReferrerPh")}
-                      searchPlaceholder={t("admin.mlm.searchUserPh")}
                       onChange={setNewReferrerId}
                     />
                   </div>
@@ -1809,12 +1762,11 @@ function MlmAdminInner() {
                 <label className="block text-sm min-w-0">
                   <span className="text-xs text-mq-text-muted">{t("admin.mlm.searchUser")}</span>
                   <div className="mt-1">
-                    <SearchableSelect
-                      options={userOptions}
+                    <AccountPicker
                       value={legacyRateUserId}
-                      aria-label={t("admin.mlm.searchUser")}
+                      status="ACTIVE"
+                      ariaLabel={t("admin.mlm.searchUser")}
                       placeholder={t("admin.mlm.searchUserPh")}
-                      searchPlaceholder={t("admin.mlm.searchUserPh")}
                       onChange={setLegacyRateUserId}
                     />
                   </div>

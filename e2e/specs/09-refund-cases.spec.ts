@@ -3,6 +3,7 @@ import { ok } from "../support/api";
 import { createSellerWithSku, createUser, placeOrder } from "../support/factory";
 import { sql } from "../support/db";
 import { cancelledPaidOrder, staffApi, uiPage as uiPageFor, walletFingerprint } from "../support/kit-flows-9-13";
+import { pickByTyping } from "../support/picker";
 
 /**
  * TEST-GUIDE flow 9 / C2-a, C2-c: refund cases of an order cancelled by admin after payment.
@@ -245,7 +246,8 @@ test("admin tracking list, filters and summary match the database (scoped to thi
   const page = ui.page;
   const caseRows = page.locator("table:has(th:text-is(\"Order\")) tbody tr");
   await page.goto("/admin/refund-cases");
-  await page.getByLabel("Shop ID").fill(seller.shopId);
+  const [{ name: shopName }] = await sql<{ name: string }>(`SELECT name FROM shops WHERE id = $1`, [seller.shopId]);
+  await pickByTyping(page, "Shop", shopName);
   const listResp = page.waitForResponse((r) => r.url().includes("/admin/refund-cases?") && r.url().includes(`shopId=${seller.shopId}`));
   await page.getByRole("button", { name: "Apply filters", exact: true }).click();
   await listResp;

@@ -8,6 +8,7 @@ import {
   type TestSeller, type TestUser,
 } from "../support/factory";
 import { tr } from "../support/money-inputs";
+import { pickByTyping } from "../support/picker";
 
 /**
  * MQ-01: an admin types in an order for buyer B (A referred B). It is paid without a bill, takes the typed date as its
@@ -32,8 +33,7 @@ test.beforeAll(async () => {
 
 async function fillForm(page: Page, quantity: string, date: string) {
   await page.goto("/admin/orders/manual");
-  await page.getByLabel(tr("en", "admin.manualOrder.buyerQuery")).fill(b.email);
-  await page.getByRole("button", { name: tr("en", "admin.manualOrder.findBuyer") }).click();
+  await pickByTyping(page, tr("en", "admin.manualOrder.buyerQuery"), b.email);
   await expect(page.getByTestId("manual-buyer")).toContainText(b.email.toLowerCase());
   await page.getByLabel(tr("en", "admin.common.shop"), { exact: true }).selectOption(a.shopId);
   await page.getByRole("button", { name: `${tr("en", "admin.ordersPage.productVariant")} 1` }).click();

@@ -7,6 +7,7 @@ import {
   clawedBackCents, completeRmaAfterApproval, createCreditedReferralOrder, createSellerWithSku, createUser, openRma, uniq, walletOf, type ReferralSetup,
 } from "../support/factory";
 import { sql } from "../support/db";
+import { pickByTyping } from "../support/picker";
 import { cancelledPaidOrder, staffApi, uiPage, type CancelledCase } from "../support/kit-flows-9-13";
 import {
   TAIPEI_ISO, UTC_ISO, c100, createAccountant, hasBom, leaseKey, readDownload, redisCli, sameInstant, sum100, taipeiDay, type Csv,
@@ -41,7 +42,8 @@ async function uiExport(browser: Browser, api: Api, kind: Kind, fields: Record<s
     await page.getByLabel("From (GMT+8)").fill(FROM());
     await page.getByLabel("To (GMT+8)").fill(TO());
   }
-  for (const [label, value] of Object.entries(fields)) await page.getByLabel(label).fill(value);
+  // account and shop filters are search pickers: type the email / shop name, take the suggestion
+  for (const [label, value] of Object.entries(fields)) await pickByTyping(page, label, value);
   const dl = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download CSV", exact: true }).click();
   const csv = await readDownload(await dl, tmp(`${kind}.csv`));
@@ -105,7 +107,7 @@ test.describe.serial("exports with data of our own", () => {
   });
 
   test("refund-case CSV (ACCOUNTANT, UI download): BOM, ISO +08:00 + UTC, formula guard, TOTAL = recomputed sum", async ({ browser }) => {
-    const csv = await uiExport(browser, await staffApi("ACCOUNTANT"), "refund-cases", { "Shop ID": rc.seller.shopId });
+    const csv = await uiExport(browser, await staffApi("ACCOUNTANT"), "refund-cases", { Shop: evil.rcShop });
     checkEnvelope(csv, [["case_opened_taipei", "case_opened_utc"], ["event_at_taipei", "event_at_utc"]], ["event_seq", "amount", "amount_counted", "display_amount", "fx_rate"]);
     // 3 events of exactly one case: CREATED, SELLER_MARK_PAID, BUYER_DISPUTE
     expect(csv.data.map((r) => r.event_kind)).toEqual(["CREATED", "SELLER_MARK_PAID", "BUYER_DISPUTE"]);
@@ -135,8 +137,8 @@ test.describe.serial("exports with data of our own", () => {
 
   test("commission CSV (ADMIN) + wallet CSV (SUPER_ADMIN): totals recompute, and net points = wallet transactions = wallet balance", async ({ browser }) => {
     const refId = ref.referrer.user.id;
-    const com = await uiExport(browser, await staffApi("ADMIN"), "commission-ledger", { "Beneficiary ID (optional)": refId });
-    const wal = await uiExport(browser, await staffApi("SUPER_ADMIN"), "wallet-transactions", { "User ID (optional)": refId });
+    const com = await uiExport(browser, await staffApi("ADMIN"), "commission-ledger", { "Beneficiary (optional)": ref.referrer.user.email });
+    const wal = await uiExport(browser, await staffApi("SUPER_ADMIN"), "wallet-transactions", { "User (optional)": ref.referrer.user.email });
 
     const numCom = ["rate_percent", "base_twd", "gross_twd", "wallet_twd", "wallet_points", "held_twd", "current_twd"];
     checkEnvelope(com, [["movement_at_taipei", "movement_at_utc"]], numCom);
@@ -310,7 +312,7 @@ test("a user already running 2 exports gets 429 on the 3rd: UI shows the limit m
     await ui.page.locator("form select").first().selectOption({ label: KIND_LABEL["wallet-transactions"] });
     await ui.page.getByLabel("From (GMT+8)").fill(FROM());
     await ui.page.getByLabel("To (GMT+8)").fill(TO());
-    await ui.page.getByLabel("User ID (optional)").fill(acc.id);
+    await pickByTyping(ui.page, "User (optional)", acc.email);
     let downloaded = false;
     ui.page.on("download", () => { downloaded = true; });
     const resp = ui.page.waitForResponse((r) => r.url().includes("/admin/accounting-export/wallet-transactions") && !r.url().includes("/summary"));

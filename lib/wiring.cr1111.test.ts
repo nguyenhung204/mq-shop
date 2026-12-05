@@ -176,6 +176,6 @@ describe("account picker gating", () => {
     expect(page.match(/searchUsers=\{searchUsers\}/g)).toHaveLength(2);
   });
   it("the picker query is enabled only through pickerQueryOptions", () => {
-    expect(src("components/admin/dividend/AccountPicker.tsx")).toContain("...pickerQueryOptions(search, q)");
+    expect(src("components/admin/dividend/AccountPicker.tsx")).toContain("...pickerQueryOptions(search, q, { status, includeStaff })");
   });
 });

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { AuthGuard } from "@/components/guards/AuthGuard";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
+import { AccountPicker } from "@/components/admin/dividend/AccountPicker";
+import { CaseShopPicker } from "@/components/refund-cases/CaseShopPicker";
 import { ExportSummaryView } from "@/components/accounting-export/ExportSummaryView";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { EXPORT_KINDS, type ExportKind } from "@/lib/api/accounting-export";
@@ -124,10 +126,18 @@ function ExportInner() {
                   ))}
                 </select>
               </label>
-              <label className="space-y-1">
-                <span className="text-xs text-mq-text-muted">{t("accountingExport.beneficiaryId")}</span>
-                <input className="mq-input" value={form.beneficiaryId} autoComplete="off" disabled={busy} onChange={(e) => set({ beneficiaryId: e.target.value })} />
-              </label>
+              <div className="space-y-1">
+                <span className="block text-xs text-mq-text-muted">{t("accountingExport.beneficiaryId")}</span>
+                <AccountPicker
+                  value={form.beneficiaryId}
+                  onChange={(beneficiaryId) => set({ beneficiaryId })}
+                  ariaLabel={t("accountingExport.beneficiaryId")}
+                  placeholder={t("accountingExport.userSearch")}
+                  includeStaff
+                  emptyLabel={t("admin.common.all")}
+                  disabled={busy}
+                />
+              </div>
             </div>
           ) : null}
           {form.kind === "wallet-transactions" ? (
@@ -143,10 +153,18 @@ function ExportInner() {
                   ))}
                 </select>
               </label>
-              <label className="space-y-1">
-                <span className="text-xs text-mq-text-muted">{t("accountingExport.userId")}</span>
-                <input className="mq-input" value={form.userId} autoComplete="off" disabled={busy} onChange={(e) => set({ userId: e.target.value })} />
-              </label>
+              <div className="space-y-1">
+                <span className="block text-xs text-mq-text-muted">{t("accountingExport.userId")}</span>
+                <AccountPicker
+                  value={form.userId}
+                  onChange={(userId) => set({ userId })}
+                  ariaLabel={t("accountingExport.userId")}
+                  placeholder={t("accountingExport.userSearch")}
+                  includeStaff
+                  emptyLabel={t("admin.common.all")}
+                  disabled={busy}
+                />
+              </div>
             </div>
           ) : null}
           {form.kind === "refund-cases" ? (
@@ -169,10 +187,10 @@ function ExportInner() {
                     <option value="RMA">{t("refundCases.source.RMA")}</option>
                   </select>
                 </label>
-                <label className="space-y-1">
-                  <span className="text-xs text-mq-text-muted">{t("refundCases.filter.shopId")}</span>
-                  <input className="mq-input" value={form.refund.shopId} autoComplete="off" disabled={busy} onChange={(e) => setRefund({ shopId: e.target.value })} />
-                </label>
+                <div className="space-y-1">
+                  <span className="block text-xs text-mq-text-muted">{t("refundCases.filter.shopId")}</span>
+                  <CaseShopPicker value={form.refund.shopId} disabled={busy} onChange={(shopId) => setRefund({ shopId })} />
+                </div>
                 <label className="flex items-center gap-2 self-end pb-2">
                   <input type="checkbox" checked={form.refund.overdueOnly} disabled={busy} onChange={(e) => setRefund({ overdueOnly: e.target.checked })} />
                   {t("refundCases.filter.overdueOnly")}

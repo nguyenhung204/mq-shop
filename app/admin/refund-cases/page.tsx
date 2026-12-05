@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AuthGuard } from "@/components/guards/AuthGuard";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
+import { CaseShopPicker } from "@/components/refund-cases/CaseShopPicker";
 import { AdminCaseTable, RefundSummaryView } from "@/components/refund-cases/AdminCaseViews";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { PaginationBar } from "@/components/ui/PaginationBar";
@@ -68,10 +69,10 @@ function RefundCasesInner() {
                 <option value="RMA">{t("refundCases.source.RMA")}</option>
               </select>
             </label>
-            <label className="space-y-1">
-              <span className="text-xs text-mq-text-muted">{t("refundCases.filter.shopId")}</span>
-              <input className="mq-input" value={draft.shopId} autoComplete="off" onChange={(e) => setDraft({ ...draft, shopId: e.target.value })} />
-            </label>
+            <div className="space-y-1">
+              <span className="block text-xs text-mq-text-muted">{t("refundCases.filter.shopId")}</span>
+              <CaseShopPicker value={draft.shopId} known={items.map((i) => i.shop)} onChange={(shopId) => setDraft((d) => ({ ...d, shopId }))} />
+            </div>
             <label className="space-y-1">
               <span className="text-xs text-mq-text-muted">{t("refundCases.filter.orderCode")}</span>
               <input className="mq-input" value={draft.orderCode} autoComplete="off" onChange={(e) => setDraft({ ...draft, orderCode: e.target.value })} />

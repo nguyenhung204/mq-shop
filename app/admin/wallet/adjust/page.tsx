@@ -1,55 +1,19 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { adminApi } from "@/lib/api";
-import type { AuthUser } from "@/lib/api/types";
-import { formatPoints, parsePage } from "@/lib/api/utils";
+import { FormEvent, useState } from "react";
+import { AccountPicker, useAccountById } from "@/components/admin/dividend/AccountPicker";
+import { formatPoints } from "@/lib/api/utils";
 import { useAdjustWalletBalance } from "@/lib/queries/wallet";
 import { isNegativeBalance } from "@/lib/wallet/display";
 import { AuthGuard } from "@/components/guards/AuthGuard";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import {
-  SearchableSelect,
-  type SearchableSelectOption,
-} from "@/components/ui/SearchableSelect";
 import { LedgerTwdNote } from "@/components/finance/LedgerTwdNote";
 import { getMoneyInputErrorMessage, parseLocaleMoneyInput } from "@/lib/money";
-
-function userLabel(u: AuthUser): string {
-  const name = u.fullName?.trim();
-  if (name) return `${name} · ${u.email}`;
-  return u.email;
-}
 
 function WalletAdjustInner() {
   const { t, locale } = useLanguage();
   const adjust = useAdjustWalletBalance();
-
-  const { data: usersPage } = useQuery({
-    queryKey: ["admin", "users", "ACTIVE", "wallet-adjust-picker"],
-    queryFn: async () =>
-      parsePage<AuthUser>(
-        await adminApi.users({ status: "ACTIVE", page: 1, pageSize: 100 }),
-      ),
-  });
-  const users = useMemo(() => {
-    const list = usersPage?.items ?? [];
-    return [...list].sort((a, b) =>
-      userLabel(a).localeCompare(userLabel(b), undefined, { sensitivity: "base" }),
-    );
-  }, [usersPage?.items]);
-
-  const userOptions = useMemo<SearchableSelectOption[]>(
-    () =>
-      users.map((u) => ({
-        value: u.id,
-        label: userLabel(u),
-        keywords: `${u.fullName ?? ""} ${u.email} ${u.id}`,
-      })),
-    [users],
-  );
 
   const [userId, setUserId] = useState("");
   const [amount, setAmount] = useState("");
@@ -58,7 +22,7 @@ function WalletAdjustInner() {
   const [amountError, setAmountError] = useState("");
   const [okMsg, setOkMsg] = useState("");
 
-  const selected = users.find((u) => u.id === userId);
+  const selected = useAccountById(userId);
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -130,14 +94,13 @@ function WalletAdjustInner() {
           <label className="block text-sm min-w-0">
             <span className="text-xs text-mq-text-muted">{t("admin.walletAdjust.user")}</span>
             <div className="mt-1 min-w-0">
-              <SearchableSelect
-                options={userOptions}
+              <AccountPicker
                 value={userId}
                 required
-                aria-label={t("admin.walletAdjust.user")}
+                status="ACTIVE"
+                ariaLabel={t("admin.walletAdjust.user")}
                 placeholder={t("admin.walletAdjust.userPh")}
-                searchPlaceholder={t("admin.walletAdjust.userPh")}
-                onChange={setUserId}
+                onChange={(id) => setUserId(id)}
               />
             </div>
           </label>

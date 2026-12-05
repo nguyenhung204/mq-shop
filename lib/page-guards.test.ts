@@ -68,6 +68,8 @@ vi.mock("@/lib/queries/refund-cases", () => ({
   useAdminRefundCaseDetail: hook,
   useOverrideRefundCase: hook,
 }));
+// queries the server directly (no QueryClient in this render)
+vi.mock("@/components/refund-cases/CaseShopPicker", () => ({ CaseShopPicker: () => null }));
 vi.mock("@/lib/queries/accounting-export", () => ({ useExportSummary: hook, useExportDownload: hook }));
 
 import { LanguageProvider } from "@/components/providers/LanguageProvider";

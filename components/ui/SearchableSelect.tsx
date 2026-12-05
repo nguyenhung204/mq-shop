@@ -36,6 +36,8 @@ type Props = {
   onQueryChange?: (query: string) => void;
   /** When false, options are shown as-is (already filtered by the server). */
   filterLocally?: boolean;
+  /** Labels the current value when it is no longer among `options` (server-side search). */
+  selectedOption?: SearchableSelectOption | null;
   required?: boolean;
   disabled?: boolean;
   className?: string;
@@ -65,6 +67,7 @@ export function SearchableSelect({
   customOptionLabel,
   onQueryChange,
   filterLocally = true,
+  selectedOption,
   required,
   disabled,
   className = "",
@@ -83,9 +86,10 @@ export function SearchableSelect({
   const selected = useMemo(() => {
     const hit = options.find((o) => o.value === value);
     if (hit) return hit;
+    if (selectedOption && selectedOption.value === value) return selectedOption;
     if (allowCustom && value) return { value, label: value };
     return null;
-  }, [allowCustom, options, value]);
+  }, [allowCustom, options, selectedOption, value]);
 
   const filtered = useMemo(() => {
     const q = normalize(query);
