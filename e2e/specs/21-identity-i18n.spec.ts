@@ -92,6 +92,13 @@ for (const L of LANGS) {
     await second.page.locator(".mq-auth-actions button[type=submit]").click();
     await expect(second.page.locator(".mq-alert-error").first()).toHaveText(tr(L, "toast.invalidCredentials"));
     await noRawKeys(second.page, `/my-account login error [${L}]`);
+    // the eye button shows the typed password and hides it again
+    const pw = second.page.locator("#login-password");
+    await expect(pw).toHaveAttribute("type", "password");
+    await second.page.getByRole("button", { name: tr(L, "account.showPassword") }).click();
+    await expect(pw).toHaveAttribute("type", "text");
+    await second.page.getByRole("button", { name: tr(L, "account.hidePassword") }).click();
+    await expect(pw).toHaveAttribute("type", "password");
     await second.page.locator("#login-password").fill(PASSWORD);
     const login = second.page.waitForResponse((r) => r.url().endsWith("/auth/login") && r.request().method() === "POST");
     await second.page.locator(".mq-auth-actions button[type=submit]").click();

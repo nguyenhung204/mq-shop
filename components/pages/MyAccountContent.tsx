@@ -1,5 +1,6 @@
 "use client";
 
+import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useState } from "react";
@@ -23,6 +24,7 @@ export function MyAccountContent() {
 
   const [loginId, setLoginId] = useState("");
   const [loginPw, setLoginPw] = useState("");
+  const [showPw, setShowPw] = useState(false);
   const [loginError, setLoginError] = useState<unknown>(null);
   const [infoKey, setInfoKey] = useState<string | null>(
     passwordReset ? "account.forgot.passwordUpdated" : null,
@@ -163,15 +165,26 @@ export function MyAccountContent() {
         </div>
         <div className="mq-auth-field">
           <label htmlFor="login-password">{t("account.password")}</label>
-          <input
-            id="login-password"
-            type="password"
-            className="mq-input"
-            value={loginPw}
-            onChange={(e) => setLoginPw(e.target.value)}
-            required
-            autoComplete="current-password"
-          />
+          <div className="relative">
+            <input
+              id="login-password"
+              type={showPw ? "text" : "password"}
+              className="mq-input pr-10"
+              value={loginPw}
+              onChange={(e) => setLoginPw(e.target.value)}
+              required
+              autoComplete="current-password"
+            />
+            <button
+              type="button"
+              aria-label={showPw ? t("account.hidePassword") : t("account.showPassword")}
+              className="absolute inset-y-0 right-0 flex items-center px-3 text-mq-text-muted hover:text-mq-text"
+              onClick={() => setShowPw((v) => !v)}
+              tabIndex={-1}
+            >
+              {showPw ? <EyeOff size={16} strokeWidth={1.75} /> : <Eye size={16} strokeWidth={1.75} />}
+            </button>
+          </div>
         </div>
         <button type="submit" className="mq-btn mq-btn-primary w-full" disabled={busy}>
           {t("account.logIn")}
