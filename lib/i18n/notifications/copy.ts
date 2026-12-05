@@ -332,6 +332,26 @@ export const NOTIFICATION_TYPE_COPY: Record<
       title: "Commission job failed",
       body: "Commission processing failed for order {orderId}.",
     },
+    COMMISSION_JOB_FAILED_MONTH: {
+      title: "Monthly commission failed",
+      body: "Commission processing for month {yearMonth} failed.",
+    },
+    COMMISSION_JOB_FAILED_QUARTER: {
+      title: "Quarterly global fund alert",
+      body: "Check the global fund of quarter {periodKey} on the MLM page.",
+    },
+    COMMISSION_JOB_FAILED_QUARTER_SNAPSHOT_MISSING: {
+      title: "Quarterly global fund not paid",
+      body: "{periodKey} has no end-of-quarter rank snapshot. A Super Admin has to open MLM ranks, run the quarterly fund and confirm.",
+    },
+    COMMISSION_JOB_FAILED_QUARTER_CAPTURED_LATE: {
+      title: "Global fund uses late ranks",
+      body: "{periodKey} is paid on ranks captured after the quarter ended.",
+    },
+    COMMISSION_JOB_FAILED_QUARTER_FAILED: {
+      title: "Quarterly global fund failed",
+      body: "Paying the global fund of {periodKey} failed.",
+    },
     MLM_RANK_UPGRADED: {
       title: "Rank upgraded",
       body: "Your MLM rank is now {mlmRank}.",
@@ -702,6 +722,26 @@ export const NOTIFICATION_TYPE_COPY: Record<
       title: "Xử lý hoa hồng lỗi",
       body: "Xử lý hoa hồng cho đơn {orderId} thất bại.",
     },
+    COMMISSION_JOB_FAILED_MONTH: {
+      title: "Xử lý hoa hồng tháng lỗi",
+      body: "Xử lý hoa hồng tháng {yearMonth} thất bại.",
+    },
+    COMMISSION_JOB_FAILED_QUARTER: {
+      title: "Cảnh báo quỹ toàn cầu quý",
+      body: "Kiểm tra quỹ toàn cầu quý {periodKey} ở trang Rank MLM.",
+    },
+    COMMISSION_JOB_FAILED_QUARTER_SNAPSHOT_MISSING: {
+      title: "Quỹ toàn cầu quý chưa được chia",
+      body: "Quý {periodKey} thiếu bản chụp hạng cuối quý. Super Admin vào Rank MLM, chạy quỹ quý đó rồi xác nhận.",
+    },
+    COMMISSION_JOB_FAILED_QUARTER_CAPTURED_LATE: {
+      title: "Quỹ toàn cầu dùng hạng chụp muộn",
+      body: "Quý {periodKey} được chia theo hạng chụp sau khi quý đã kết thúc.",
+    },
+    COMMISSION_JOB_FAILED_QUARTER_FAILED: {
+      title: "Chia quỹ toàn cầu quý lỗi",
+      body: "Chia quỹ toàn cầu quý {periodKey} thất bại.",
+    },
     MLM_RANK_UPGRADED: {
       title: "Thăng hạng",
       body: "Hạng MLM của bạn là {mlmRank}.",
@@ -1071,6 +1111,26 @@ export const NOTIFICATION_TYPE_COPY: Record<
     COMMISSION_JOB_FAILED: {
       title: "佣金處理失敗",
       body: "訂單 {orderId} 的佣金處理失敗。",
+    },
+    COMMISSION_JOB_FAILED_MONTH: {
+      title: "月度佣金處理失敗",
+      body: "{yearMonth} 月份的佣金處理失敗。",
+    },
+    COMMISSION_JOB_FAILED_QUARTER: {
+      title: "季度全球基金提醒",
+      body: "請到 MLM 頁面檢查 {periodKey} 的全球基金。",
+    },
+    COMMISSION_JOB_FAILED_QUARTER_SNAPSHOT_MISSING: {
+      title: "季度全球基金尚未發放",
+      body: "{periodKey} 沒有季末階級快照。需由超級管理員到 MLM 頁面執行該季基金並確認。",
+    },
+    COMMISSION_JOB_FAILED_QUARTER_CAPTURED_LATE: {
+      title: "全球基金採用延後擷取的階級",
+      body: "{periodKey} 依季末之後擷取的階級發放。",
+    },
+    COMMISSION_JOB_FAILED_QUARTER_FAILED: {
+      title: "季度全球基金發放失敗",
+      body: "{periodKey} 的全球基金發放失敗。",
     },
     MLM_RANK_UPGRADED: {
       title: "等級升級",

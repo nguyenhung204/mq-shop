@@ -688,7 +688,7 @@ export function useRunQuarterlyGlobal() {
   const qc = useQueryClient();
   const idempotency = useMemo(() => createIdempotencyKeyStore(), []);
   return useMutation({
-    mutationFn: (body?: { periodKey?: string }) => {
+    mutationFn: (body?: { periodKey?: string; acceptCurrentRanks?: boolean }) => {
       const payload = body ?? {};
       return adminMlmApi.runQuarterly(
         payload,
@@ -710,6 +710,8 @@ export function useRunQuarterlyGlobal() {
     },
     onError: (e) => {
       onWalletIdempotencyError(e, idempotency);
+      // the page answers this one itself: a confirmation (Super Admin) or an explanation
+      if (e instanceof ApiError && e.code === "GLOBAL_RANK_SNAPSHOT_MISSING") return;
       toast.error(walletErrorMessage(e, tt("toast.mlmQuarterlyRunFailed")));
     },
   });

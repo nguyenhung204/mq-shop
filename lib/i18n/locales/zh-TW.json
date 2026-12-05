@@ -1921,6 +1921,12 @@
       "runQuarterlyHint": "GLOBAL 僅在 GMT+8 季度結束後結算（1/1·4·7·10）。Cron 02:00 自動結上一季；管理後台按鈕也於季結束後才可按，避免季中少付。比例取自財務設定；入帳點數。",
       "runQuarterly": "執行季度全球基金",
       "runQuarterlyDone": "已完成 {periodKey} 季度 GLOBAL（{timezone}）。GMT+8 期間自 {periodStart} 至 {periodEnd}（不含當日）。",
+      "lateRanks": {
+        "missing": "{periodKey} 沒有季末階級快照，因此基金尚未發放，需由超級管理員決定。",
+        "title": "要依目前階級發放 {periodKey} 嗎？",
+        "body": "{periodKey} 沒有季末階級快照。確認後將依會員今日的階級分配基金：季末之後升降級者，會以新階級計算。系統會記錄由您確認。已發放的點數無法復原。",
+        "confirm": "依目前階級發放"
+      },
       "periodKey": "季度",
       "periodKeyInvalid": "請用 YYYYQn（例如 2026Q2）。",
       "periodKeyRequired": "請從總覽選擇季度。",

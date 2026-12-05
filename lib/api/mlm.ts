@@ -357,7 +357,7 @@ export const adminMlmApi = {
       headers: { "Idempotency-Key": idempotencyKey },
     }),
   runQuarterly: (
-    body: { periodKey?: string } | undefined,
+    body: { periodKey?: string; acceptCurrentRanks?: boolean } | undefined,
     idempotencyKey: string,
   ) =>
     api.post<{

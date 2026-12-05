@@ -177,6 +177,13 @@ function buildVars(
   return vars;
 }
 
+/** COMMISSION_JOB_FAILED is sent for an order, a month or a quarter: pick the text that matches its meta. */
+function copyKey(type: string, meta: Record<string, string> | null | undefined): string {
+  if (type !== "COMMISSION_JOB_FAILED") return type;
+  if (meta?.periodKey) return meta.kind ? `${type}_QUARTER_${meta.kind}` : `${type}_QUARTER`;
+  return meta?.yearMonth ? `${type}_MONTH` : type;
+}
+
 /** Localized title/body for inbox + toast. Falls back to BE copy only when type is unknown. */
 export function localizeNotification(
   n: Pick<ApiNotification, "type" | "title" | "body" | "meta" | "metaNames">,
@@ -184,7 +191,7 @@ export function localizeNotification(
 ): { title: string; body: string } {
   const type = (n.type || "GENERIC").toUpperCase();
   const lang = locale ?? "en";
-  const copy = NOTIFICATION_TYPE_COPY[lang]?.[type];
+  const copy = NOTIFICATION_TYPE_COPY[lang]?.[copyKey(type, n.meta)] ?? NOTIFICATION_TYPE_COPY[lang]?.[type];
 
   if (!copy) {
     return {

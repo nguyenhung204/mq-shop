@@ -1921,6 +1921,12 @@
       "runQuarterlyHint": "GLOBAL settles only after the GMT+8 quarter closes (1 Jan/Apr/Jul/Oct). Cron at 02:00 pays the prior quarter; the admin button unlocks then too so you do not underpay mid-quarter. Percent from Finance config; credits points.",
       "runQuarterly": "Run quarterly global fund",
       "runQuarterlyDone": "Quarterly GLOBAL for {periodKey} completed ({timezone}). GMT+8 period from {periodStart} until {periodEnd}.",
+      "lateRanks": {
+        "missing": "{periodKey} has no end-of-quarter rank snapshot, so the fund was not paid. A Super Admin has to decide.",
+        "title": "Pay {periodKey} on today's ranks?",
+        "body": "{periodKey} has no end-of-quarter rank snapshot. If you confirm, the fund is split by the ranks members hold today: anyone who moved up or down after the quarter ended is paid at the new rank. Your account is recorded as the one who confirmed. Points paid out cannot be undone.",
+        "confirm": "Pay on today's ranks"
+      },
       "periodKey": "Quarter",
       "periodKeyInvalid": "Use YYYYQn (e.g. 2026Q2).",
       "periodKeyRequired": "Select a quarter from the overview.",

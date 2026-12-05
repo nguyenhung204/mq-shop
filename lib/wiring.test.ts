@@ -26,6 +26,12 @@ describe("UI wiring to tested helpers", () => {
     expect(src("app/admin/wallet/payouts/page.tsx")).toContain("canShowPayoutResolve(user, row.status) ? (");
     expect(src("app/admin/wallet/payouts/[id]/page.tsx")).toContain("canShowPayoutResolve(user, payout.status) ? (");
   });
+  it("quarterly GLOBAL asks before paying on today's ranks", () => {
+    const page = src("app/admin/mlm/page.tsx");
+    // the flag is sent from one place only: the dialog's confirm
+    expect(page.match(/runQuarter\([^)]*, true\)/g)).toEqual(["runQuarter(lateRankPeriod, true)"]);
+    expect(page).toContain('if (hasRole("SUPER_ADMIN")) setLateRankPeriod(periodKey);');
+  });
   it("process / resolve hooks pick toasts via the pure helpers", () => {
     const q = src("lib/queries/wallet.ts");
     expect(q).toContain("processToast(res)");

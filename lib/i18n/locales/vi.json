@@ -1921,6 +1921,12 @@
       "runQuarterlyHint": "GLOBAL chốt khi quý GMT+8 đã đóng (đầu quý mới: 1/1·4·7·10). Cron 02:00 tự chạy quý trước; nút admin cũng chỉ bật sau khi đóng quý để tránh trả thiếu. % từ Finance config; ghi điểm.",
       "runQuarterly": "Chạy quỹ quý",
       "runQuarterlyDone": "Đã chạy quỹ quý {periodKey} thành công ({timezone}). Kỳ GMT+8 từ {periodStart} đến trước {periodEnd}.",
+      "lateRanks": {
+        "missing": "Quý {periodKey} không có bản chụp hạng cuối quý nên quỹ chưa được chia. Cần Super Admin quyết định.",
+        "title": "Chia quỹ {periodKey} theo hạng hiện tại?",
+        "body": "Quý {periodKey} không có bản chụp hạng cuối quý. Nếu xác nhận, quỹ được chia theo hạng hội viên đang giữ hôm nay: ai lên hoặc xuống hạng sau khi hết quý sẽ được tính theo hạng mới. Tài khoản của bạn được ghi là người xác nhận. Điểm đã chia không hoàn tác được.",
+        "confirm": "Chia theo hạng hiện tại"
+      },
       "periodKey": "Quý",
       "periodKeyInvalid": "Dùng YYYYQn (vd. 2026Q2).",
       "periodKeyRequired": "Chọn quý từ bảng tổng quan.",

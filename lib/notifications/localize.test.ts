@@ -1,6 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { localizeNotification } from "./localize";
 
+describe("localizeNotification commission job alerts", () => {
+  const alert = (meta: Record<string, string>) => ({ type: "COMMISSION_JOB_FAILED", title: "t", body: "b", meta, metaNames: null });
+
+  it("names the quarter or month and tells the Super Admin what to do, in every language", () => {
+    for (const locale of ["en", "vi", "zh-TW"] as const) {
+      const missing = localizeNotification(alert({ periodKey: "2026Q3", kind: "SNAPSHOT_MISSING" }), locale).body;
+      expect(missing).toContain("2026Q3");
+      expect(missing).toContain("MLM");
+      for (const meta of [{ periodKey: "2026Q3" }, { periodKey: "2026Q3", kind: "CAPTURED_LATE" }, { periodKey: "2026Q3", kind: "FAILED" }, { yearMonth: "2026-09" }] as Record<string, string>[]) {
+        const body = localizeNotification(alert(meta), locale).body;
+        expect(body).toContain(meta.periodKey ?? meta.yearMonth);
+        expect(body).not.toMatch(/[{}]/);
+      }
+    }
+    expect(localizeNotification(alert({ orderId: "ORD-1" }), "vi").body).toContain("ORD-1");
+  });
+});
+
 describe("localizeNotification point unit", () => {
   it("formats wallet transfer amount as điểm / points / 點", () => {
     const n = {

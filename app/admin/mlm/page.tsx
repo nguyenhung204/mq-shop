@@ -36,6 +36,8 @@ import {
   type SearchableSelectOption,
 } from "@/components/ui/SearchableSelect";
 import { AdminCardListSkeleton } from "@/components/ui/Skeleton";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { ApiError } from "@/lib/api/client";
 import { getErrorMessage } from "@/lib/queries/utils";
 import { MlmCreateRankSection, MlmPromotionRulesSection } from "@/components/admin/MlmPromotionRules";
 import { NetworkTreeFlow } from "@/components/wallet/network-tree/NetworkTreeFlow";
@@ -565,6 +567,8 @@ function MlmAdminInner() {
   const [expandedQuarter, setExpandedQuarter] = useState<string | null>(null);
   const [quarterlyOk, setQuarterlyOk] = useState("");
   const [quarterlyError, setQuarterlyError] = useState("");
+  /** quarter refused for lack of a rank snapshot, waiting for the Super Admin's decision */
+  const [lateRankPeriod, setLateRankPeriod] = useState<string | null>(null);
   const [editingRank, setEditingRank] = useState<MlmRankConfig | null>(null);
   const [editForm, setEditForm] = useState({ name: "", nameVi: "", nameEn: "", nameZhTw: "", teamPercent: "", referralPercent: "", globalFundTier: "", isActive: true });
 
@@ -805,18 +809,24 @@ function MlmAdminInner() {
       return;
     }
     try {
-      const res = await runQuarterly.mutateAsync({ periodKey });
-      setQuarterlyOk(
-        t("admin.mlm.runQuarterlyDone", {
-          periodKey: res.periodKey || periodKey,
-          timezone: res.timezone || "GMT+8",
-          periodStart: formatSettlementDayGmt8(res.periodStart),
-          periodEnd: formatSettlementDayGmt8(res.periodEnd),
-        }),
-      );
-    } catch {
-      /* toast from hook */
+      await runQuarter(periodKey);
+    } catch (err) {
+      if (!(err instanceof ApiError) || err.code !== "GLOBAL_RANK_SNAPSHOT_MISSING") return; // toast from hook
+      if (hasRole("SUPER_ADMIN")) setLateRankPeriod(periodKey);
+      else setQuarterlyError(t("admin.mlm.lateRanks.missing", { periodKey }));
     }
+  };
+
+  const runQuarter = async (key: string, acceptCurrentRanks?: boolean) => {
+    const res = await runQuarterly.mutateAsync({ periodKey: key, acceptCurrentRanks });
+    setQuarterlyOk(
+      t("admin.mlm.runQuarterlyDone", {
+        periodKey: res.periodKey || key,
+        timezone: res.timezone || "GMT+8",
+        periodStart: formatSettlementDayGmt8(res.periodStart),
+        periodEnd: formatSettlementDayGmt8(res.periodEnd),
+      }),
+    );
   };
 
   return (
@@ -1426,6 +1436,21 @@ function MlmAdminInner() {
             ) : null}
           </section>
         ) : null}
+
+        <ConfirmDialog
+          open={lateRankPeriod !== null}
+          tone="danger"
+          busy={runQuarterly.isPending}
+          title={t("admin.mlm.lateRanks.title", { periodKey: lateRankPeriod ?? "" })}
+          description={t("admin.mlm.lateRanks.body", { periodKey: lateRankPeriod ?? "" })}
+          confirmLabel={t("admin.mlm.lateRanks.confirm")}
+          onClose={() => setLateRankPeriod(null)}
+          onConfirm={async () => {
+            if (!lateRankPeriod) return;
+            await runQuarter(lateRankPeriod, true);
+            setLateRankPeriod(null);
+          }}
+        />
 
         {canMutateConfig ? (
           <section className="mq-card p-5 space-y-4">
