@@ -7,6 +7,7 @@ import {
   type TestSeller, type TestUser,
 } from "../support/factory";
 import { setWalletPin } from "../support/money-inputs";
+import { uiPageFor } from "../support/ui";
 
 /**
  * Money reconciliation: the settlement numbers below were worked out BY HAND from the client's rules, not read from the code.
@@ -137,7 +138,7 @@ async function refund(name: string) {
   await completeRmaAfterApproval(buyer, seller.user.api, rma.id);
 }
 
-test("refunds take back exactly what was paid; nothing is left behind", async () => {
+test("refunds take back exactly what was paid; nothing is left behind", async ({ browser }) => {
   // d2 (3333, second order of D). By hand, the month and quarter recomputed WITHOUT it, then cut:
   //   TEAM   C 2857*2% = 57.14 -> 57; B 114.28 + 319.92 + 114.28 = 548.48 -> 548; A 114.28 + 213.28 + 114.28 = 441.84 -> 441
   //   GLOBAL 2% of 11046 = 220.92 per fund: A 110 + 220 + 220 = 550; B 110
@@ -146,6 +147,14 @@ test("refunds take back exactly what was paid; nothing is left behind", async ()
   await refund("d2");
   await expect.poll(wallets).toEqual({ A: 1997, B: 1214, C: 256, D: 431, E: 0 });
   expect(await exportNet()).toBe(991 + 1214 + 256); // the export agrees with the wallets (A without the dividend)
+
+  // the member's rewards page: clawback lines carry a minus, the original lines say what is left
+  const { page, context } = await uiPageFor(browser, B.user);
+  await page.goto("/wallet/commissions");
+  for (const text of [/Taken back \(refund\)/, /−133 /, /−33 /, /Taken back 133 .* 114 .* left/, /Taken back 33 .* 110 .* left/]) {
+    await expect(page.getByText(text).first()).toBeVisible();
+  }
+  await context.close();
 
   // every other order refunded: referral, team and global must come back to the last point
   for (const name of ["d1", "e1", "e2", "c1"]) await refund(name);

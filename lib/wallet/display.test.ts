@@ -44,3 +44,21 @@ describe("MQ-06 transfer steps of 1000", () => {
     expect(maxTransferAmount(-5000)).toBe(0);
   });
 });
+
+describe("commissionAmounts after a refund", () => {
+  it("a clawback line is shown with a minus sign", () => {
+    const r = commissionAmounts({ points: 133, payoutAmount: "133.00", meta: { reversal: true } }, "pts");
+    expect([r.reversal, r.main, r.twd.startsWith("−"), r.clawed]).toEqual([true, "−133 pts", true, null]);
+  });
+  it("the original line says what was taken back (all orders) and what is left", () => {
+    const r = commissionAmounts(
+      { points: 247, payoutAmount: "74.00", meta: { refund: { byOrder: { a: { debitedPts: 13300 }, b: { debitedPts: 4000 } } } } },
+      "pts",
+    );
+    expect([r.reversal, r.main, r.clawed]).toEqual([false, "247 pts", { taken: "173 pts", left: "74 pts" }]);
+  });
+  it("a line nothing was taken from is unchanged", () => {
+    const r = commissionAmounts({ points: 247, payoutAmount: "247.00", meta: {} }, "pts");
+    expect([r.reversal, r.main, r.clawed]).toEqual([false, "247 pts", null]);
+  });
+});

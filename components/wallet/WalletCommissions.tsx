@@ -105,7 +105,9 @@ function CommissionsPanel({ embedded = false }: { embedded?: boolean }) {
         </p>
       ) : null}
 
-      {items.map((row) => (
+      {items.map((row) => {
+        const { reversal, clawed } = commissionAmounts(row, t("common.pointUnit"));
+        return (
         <div
           key={row.id}
           className="mq-card p-4 flex flex-wrap justify-between gap-3 text-sm"
@@ -116,7 +118,7 @@ function CommissionsPanel({ embedded = false }: { embedded?: boolean }) {
                 {labelOrLegacy(t, "wallet.commissionTypes", row.type)}
               </span>
               <span className={statusBadge(row.status)}>
-                {t(`wallet.commissionStatus.${row.status}`)}
+                {reversal ? t("wallet.commissionClawbackStatus") : t(`wallet.commissionStatus.${row.status}`)}
               </span>
               {row.periodYearMonth ? (
                 <span className="text-xs text-mq-text-muted">{row.periodYearMonth}</span>
@@ -129,15 +131,18 @@ function CommissionsPanel({ embedded = false }: { embedded?: boolean }) {
           </div>
           <div className="text-right shrink-0">
             <p className="text-[11px] uppercase tracking-wide text-mq-text-muted">
-              {t("wallet.commissionPayout")}
+              {t(reversal ? "wallet.commissionClawbackLabel" : "wallet.commissionPayout")}
             </p>
             <p className="tabular-nums font-medium">{commissionAmounts(row, t("common.pointUnit")).main}</p>
             <p className="text-xs text-mq-text-muted tabular-nums">
-              {t("wallet.commissionValueTwd")}: {commissionAmounts(row, t("common.pointUnit")).twd}
+              {clawed
+                ? t("wallet.commissionClawed", clawed)
+                : `${t("wallet.commissionValueTwd")}: ${commissionAmounts(row, t("common.pointUnit")).twd}`}
             </p>
           </div>
         </div>
-      ))}
+        );
+      })}
 
       {meta ? <PaginationBar page={page} meta={meta} onPageChange={setPage} /> : null}
     </div>

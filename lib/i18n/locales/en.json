@@ -3133,7 +3133,10 @@
     "fiatApproxRegion": "≈ {amount} ({currency})",
     "commissionsPayoutNote": "Amounts on the right are points credited to the wallet. Order bases stay TWD from recognized sales (after the 7-day return window), not from the purchase date.",
     "commissionPayout": "Credit (points)",
-    "commissionValueTwd": "Value (TWD)"
+    "commissionValueTwd": "Value (TWD)",
+    "commissionClawbackStatus": "Taken back (refund)",
+    "commissionClawbackLabel": "Taken back (points)",
+    "commissionClawed": "Taken back {taken} · {left} left"
   },
   "toast": {
     "somethingWentWrong": "Something went wrong",

@@ -86,6 +86,8 @@ export type CommissionRow = {
   creditedAt: string | null;
   createdAt: string;
   idempotencyKey?: string;
+  /** `reversal`: this row is a clawback line. `refund`: what refunds took from this row, per order. */
+  meta?: { reversal?: boolean; refund?: { byOrder?: Record<string, { debitedPts?: number }> } } | null;
 };
 
 export type ListCommissionsParams = {

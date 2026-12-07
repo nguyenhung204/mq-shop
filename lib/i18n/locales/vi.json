@@ -3133,7 +3133,10 @@
     "fiatApproxRegion": "≈ {amount} ({currency})",
     "commissionsPayoutNote": "Số bên phải là điểm đã/ sắp ghi có ví. Cơ sở đơn là TWD từ doanh số đã ghi nhận (sau 7 ngày đổi trả), không theo ngày đặt hàng.",
     "commissionPayout": "Ghi có (điểm)",
-    "commissionValueTwd": "Giá trị (TWD)"
+    "commissionValueTwd": "Giá trị (TWD)",
+    "commissionClawbackStatus": "Thu hồi do hoàn đơn",
+    "commissionClawbackLabel": "Thu hồi (điểm)",
+    "commissionClawed": "Đã thu hồi {taken} · còn lại {left}"
   },
   "toast": {
     "somethingWentWrong": "Đã xảy ra lỗi",
