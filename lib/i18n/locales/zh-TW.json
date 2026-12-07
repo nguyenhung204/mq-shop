@@ -122,7 +122,6 @@
     "mqQuality": "MQ 品質",
     "mqCollection": "MQ 系列",
     "cancel": "取消",
-    "onePointUsd": "1 點 = {usd} USD",
     "pointUnit": "點",
     "calendarGmt8Hint": "日期以 GMT+8（台灣）為準。越南與台灣後台選擇同一期間。",
     "datetimeGmt8Hint": "輸入時間為 GMT+8（台灣），非本機時鐘。"
@@ -983,7 +982,7 @@
         "categories": "維護前台分類樹",
         "users": "鎖定、解鎖與軟刪除帳號",
         "audit": "追蹤後台操作紀錄",
-        "orders": "跨店訂單匣、取消、代客下單",
+        "orders": "跨店訂單匣、取消、手動訂單",
         "rma": "賣家優先退貨、爭議與 SLA 逾期覆寫",
         "settlements": "追蹤結算：待對帳 → 已對帳",
         "transactions": "瀏覽 ORDER／PAYOUT；匯出報表",
@@ -1030,8 +1029,8 @@
           "schedule": "每小時（GMT+8）"
         },
         "order-proof-retention": {
-          "name": "刪除滿 60 天的訂單憑證",
-          "description": "每日 03:00 GMT+8：上傳後第 30、45 天提醒；滿 60 天刪除 S3 憑證（付款帳單、RMA 佐證、退款憑證）。",
+          "name": "刪除超過保存期限的訂單憑證",
+          "description": "每日 03:00 GMT+8：刪除保存滿 2 年的憑證檔案。付款帳單自訂單完成／取消起算（到期前 30 天提醒）；退貨照片與退款憑證自上傳起算（到期前 30、15 天提醒）。",
           "schedule": "每日 03:00（GMT+8）"
         },
         "order-sales-eligible": {
@@ -1056,7 +1055,7 @@
         },
         "quarterly-global-fund": {
           "name": "發放季度全站獎勵",
-          "description": "1/4/7/10 月 1 日 2 時（台灣時間）：依已鎖定等級與匯率，將剛結束季度的全站獎勵點數記入錢包。",
+          "description": "每年 1／4／7／10 月 1 日 02:00（台灣時間）：依凍結的階級，把上一季的全球分紅以點數發入錢包。",
           "schedule": "1/4/7/10 月 1 日 02:00（GMT+8）"
         },
         "rank-reconcile": {
@@ -1401,7 +1400,7 @@
     },
     "orders": {
       "title": "訂單",
-      "description": "跨店訂單匣、取消、代客下單。"
+      "description": "跨店訂單匣、取消、手動訂單。"
     },
     "rma": {
       "title": "RMA",
@@ -1472,19 +1471,15 @@
     },
     "financeConfigs": {
       "title": "費用設定",
-      "description": "平台費用（雙重控管）、1 點對應 USD，與顯示匯率 FX（Super Admin）。",
+      "description": "平台費用（雙人覆核）與顯示用匯率（超級管理員）。",
       "activeBanner": "生效中的費用設定",
       "noActive": "尚無生效的費用設定。請送出後等待會計核准。",
       "submitNew": "送出設定",
       "createHeading": "送出費用設定（待核准）",
-      "createHint": "API 金鑰只傳送一次 — 之後僅顯示是否已設定。點數美元值僅 Super Admin 可改；仍須會計核准。",
+      "createHint": "API 金鑰僅送出一次，之後只顯示是否已設定。仍需會計核准。",
       "formError": "平台費與佣金必須為 0 到 100 的數字。",
-      "formErrorPointUsd": "每點美元值必須大於 0 且不超過 100。",
       "platformFee": "平台費",
       "commission": "全球基金（佔 GMV %）",
-      "pointUsdValuePrefix": "1 點 =",
-      "pointUsdValueUnit": "USD",
-      "pointUsdValueHint": "預設 0.99999。公式：點數 =（佣金 TWD × TWD→USD）÷ 此值。",
       "gateway": "閘道",
       "gatewayOptional": "閘道名稱（選填）",
       "apiKeyOptional": "API 金鑰（選填）",
@@ -1518,7 +1513,7 @@
     "fx": {
       "title": "網站顯示匯率",
       "subtitle": "填寫 1 元台幣（TWD）等於多少 USD、VND、MYR、SGD。前台依此顯示各地區價格。",
-      "ledgerNote": "訂單、商店費用與對帳仍用 TWD。錢包點數（上方「1 點 = USD」）是另一項設定，不會用這裡的數字。",
+      "ledgerNote": "訂單、商店費用與對帳仍以 TWD 計算。錢包 1 點 = 1 TWD，不受下方匯率欄位影響。",
       "asOf": "上次更新",
       "source": "更新方式",
       "sourceManual": "管理員在本頁手動輸入",
@@ -1609,7 +1604,6 @@
       "confirmDeleteDesc": "{email} 將被軟刪除，請確認此操作。"
     },
     "ordersPage": {
-      "createForBuyer": "代客下單",
       "buyer": "買家",
       "searchBuyer": "依姓名或 Email 搜尋買家…",
       "productVariant": "商品規格",
@@ -1632,8 +1626,7 @@
       "proofHistory": "先前憑證",
       "searchProduct": "搜尋商品、SKU 或規格…",
       "searchProductHint": "商品、SKU、規格…",
-      "rejectPaymentDesc": "拒絕「{name}」的付款憑證？買家可重新上傳。",
-      "ledgerCheckoutNote": "管理員代下單以 TWD 計價並入帳，不套用顯示匯率。"
+      "rejectPaymentDesc": "拒絕「{name}」的付款憑證？買家可重新上傳。"
     },
     "rmaPage": {
       "pending": "待審",
@@ -1813,7 +1806,10 @@
         "gatewayRefRequired": "完成處理中的提領須填寫金流參考編號。",
         "gatewayRefTooLong": "金流參考編號最多 128 字元。",
         "noteInvalid": "備註須為 3-500 字元。"
-      }
+      },
+      "transferFailed": "轉帳失敗",
+      "transferFailedTitle": "標記為轉帳失敗",
+      "negativeWallet": "此會員錢包為負數：{balance}。核准或轉帳前請先確認。"
     },
     "walletAdjust": {
       "title": "錢包調整",
@@ -1943,7 +1939,7 @@
       "credited": "已入帳（團隊）",
       "creditedTeam": "團隊",
       "creditedGlobal": "全球",
-      "creditedLoyalty": "忠誠",
+      "creditedLoyalty": "全勤獎",
       "suggestedAction": "建議",
       "selectMonth": "請選擇有 GMV 的月份。",
       "selectedMonth": "已選：{yearMonth}",
@@ -2067,7 +2063,7 @@
         "referral": "推薦佣金",
         "team": "團隊佣金",
         "global": "全球利潤分享",
-        "loyalty": "忠誠度獎勵",
+        "loyalty": "全勤獎",
         "recipients": "{count} 位受益人",
         "viewDetail": "查看明細",
         "hideDetail": "收起明細",
@@ -2125,7 +2121,7 @@
         "summaryReferral": "推薦",
         "summaryTeam": "團隊",
         "summaryGlobal": "全球",
-        "summaryLoyalty": "忠誠度",
+        "summaryLoyalty": "全勤獎",
         "summaryCompanyKept": "公司保留",
         "summaryGrandTotal": "總支付金額",
         "markPaidTitle": "標記期間已支付",
@@ -2971,7 +2967,7 @@
       "REFERRAL": "推薦",
       "TEAM": "團隊",
       "GLOBAL": "全球",
-      "LOYALTY": "忠誠",
+      "LOYALTY": "全勤獎",
       "ADJUST": "調整",
       "SELLER_PAYOUT": "商店對帳"
     },
@@ -3042,7 +3038,7 @@
       "REFERRAL": "推薦",
       "TEAM": "團隊",
       "GLOBAL": "全球",
-      "LOYALTY": "忠誠"
+      "LOYALTY": "全勤獎"
     },
     "commissionStatus": {
       "PENDING": "待入帳",
@@ -3053,7 +3049,7 @@
     "txReasonAll": "全部原因",
     "pillarReferral": "推薦 — 被推薦人完成 ≥ NT$2,000 訂單時即可抽成。總裁（等級 6）以上上限 10%。",
     "pillarTeam": "團隊 — 月底依網路業績差額獎金（不含自購）。",
-    "pillarLoyalty": "忠誠 — 每月至少一筆完成訂單 ≥ NT$2,000（小單不累加）；連續 12 個月 → NT$28,000 TWD 以點數入帳。漏月重置。",
+    "pillarLoyalty": "全勤獎 — 每月至少一筆完成訂單 ≥ NT$2,000（小單不累加）；連續 12 個月 → NT$28,000 TWD 以點數入帳。漏月重置。",
     "pillarGlobal": "全球 — 平台業績 2% 依較高等級分配；空缺由公司保留。",
     "rankSeller": "買家",
     "rankLabel": "{name}",
@@ -3075,7 +3071,7 @@
     "rankProgressDone": "條件已達成 — 等待系統升級。",
     "bonusGuide": {
       "title": "如何獲得獎金",
-      "intro": "共三種獎金。金額依「已確認營業額」以 TWD 計算（非下單日或配達日），入帳時再依 FX 換成點數（1 點 = {usd} USD）。提領時點數再換回 TWD。升階（經銷商以上）需已核准商店。",
+      "intro": "共三種獎金。金額依已認列的業績以 TWD 計算（不看下單日或到貨日），並以點數存入錢包：1 點 = 1 TWD，小數捨去。升級（經銷商以上）需有已核准的商店。",
       "policyTitle": "訂單何時計入獎金",
       "policyEligible": "佣金、等級 PV 與店家對帳僅採用已確認營業額：訂單已付款、已配達簽收、7 天退貨期結束，且無進行中退貨／退款。在此之前不計入獎金 GMV。",
       "policyPeriod": "獎金所屬月份為訂單「確認」當月（GMT+8 日曆月），不是下單或付款月份。例如：8/31 購買並收貨 → 9/7 確認 → 該筆計入 9 月，而非 8 月。",
@@ -3128,12 +3124,11 @@
     "networkTreeCollapse": "收起",
     "networkViewTree": "樹狀圖",
     "networkViewList": "列表",
-    "pointsExplainer": "1 點 = {usd} USD。錢包持有點數；提領時點數 → TWD 轉帳，並依您的地區貨幣顯示約當金額。",
+    "pointsExplainer": "1 點 = 1 TWD。錢包以點數保存；提領時，會計轉帳與點數相同的 TWD 金額。",
     "pointsRateToday": "今日（您的地區）：1 點 ≈ {amount}",
     "withdrawFiatEstimate": "預估銀行撥款 ≈ {amount}",
     "fiatApprox": "≈ {amount}",
     "fiatLabel": "銀行法幣（TWD）",
-    "pointsRateTwd": "帳本／銀行：1 點 ≈ {amount}",
     "withdrawRegionApprox": "≈ {amount}（您的地區 {currency}）",
     "fiatApproxRegion": "≈ {amount}（{currency}）",
     "commissionsPayoutNote": "右側金額為錢包入帳的點數。訂單基礎為已確認營業額的 TWD（7 天退貨期後），非下單日。",
@@ -3503,7 +3498,9 @@
     "rmaRefundAmountInvalid": "此訂單已無可退款金額。",
     "rmaPartialRefundNotAllowed": "僅能整筆訂單全額退款，不可部分退款。",
     "orderPaidAtInvalid": "付款日期無效。",
-    "regionInvalid": "此地區目前無法使用。"
+    "regionInvalid": "此地區目前無法使用。",
+    "walletPayoutTransferFailed": "已記錄轉帳失敗，點數已退回錢包",
+    "accountWalletNotSettled": "尚無法關閉帳號：錢包須為 0，且沒有處理中的提領。"
   },
   "superAdmin": {
     "title": "系統管理",
@@ -4321,8 +4318,6 @@
     "facts": {
       "retained": "公司保留",
       "slots": "名額總數",
-      "fx": "匯率（TWD 對 USD）",
-      "peg": "點數價值（USD）",
       "tax": "已扣稅率",
       "lockAt": "季度鎖定時間",
       "snapshotAt": "凍結時間",
@@ -4394,7 +4389,9 @@
       "credited": "已入帳至您的錢包：{amount}（{points} 點）。",
       "creditPending": "已結算，入帳中：{amount}（{points} 點）。",
       "estimateNote": "這是預估值。季度未鎖定前會變動：管理員仍可調整名額，訂單仍可能被退回。季度鎖定並結算前不會支付任何款項。",
-      "finalNote": "本季已鎖定：這是最終金額，季度結算時入帳至您的錢包。"
+      "finalNote": "本季已鎖定：這是最終金額，季度結算時入帳至您的錢包。",
+      "activeSlots": "加盟主分紅：{count}個",
+      "subSlots": "子帳號名額合計：{count}個"
     },
     "title": "我的股利入帳",
     "intro": "已入帳至你錢包的季度股利。金額以 TWD 與錢包點數顯示。",

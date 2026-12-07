@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Check, Play, ShieldCheck, X } from "lucide-react";
+import { Ban, Check, Play, ShieldCheck, X } from "lucide-react";
 import type { PayoutRequestStatus, UserPayoutRequest } from "@/lib/api/wallet";
 import { formatMoney, formatPoints } from "@/lib/api/utils";
 import {
@@ -11,6 +11,7 @@ import {
   useProcessWalletPayout,
   useRejectWalletPayout,
   useResolveWalletPayout,
+  useTransferFailedWalletPayout,
 } from "@/lib/queries/wallet";
 import { AuthGuard } from "@/components/guards/AuthGuard";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
@@ -73,6 +74,7 @@ function WalletPayoutsInner() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [rejectId, setRejectId] = useState<string | null>(null);
+  const [failedId, setFailedId] = useState<string | null>(null);
   const [processTarget, setProcessTarget] = useState<UserPayoutRequest | null>(null);
   const [resolveTarget, setResolveTarget] = useState<{
     id: string;
@@ -93,6 +95,7 @@ function WalletPayoutsInner() {
   const reject = useRejectWalletPayout();
   const process = useProcessWalletPayout();
   const resolve = useResolveWalletPayout();
+  const transferFailed = useTransferFailedWalletPayout();
 
   return (
     <>
@@ -184,6 +187,11 @@ function WalletPayoutsInner() {
                   {row.bankInfo.accountName}
                 </p>
               ) : null}
+              {(row.status === "PENDING" || row.status === "APPROVED") && row.walletBalance?.startsWith("-") ? (
+                <p className="mq-alert mq-alert-error">
+                  {t("admin.walletPayouts.negativeWallet", { balance: formatPoints(row.walletBalance, t("common.pointUnit")) })}
+                </p>
+              ) : null}
               {row.rejectionReason ? (
                 <p className="text-xs text-mq-text-muted">
                   {t("admin.common.reason")}: {row.rejectionReason}
@@ -211,13 +219,22 @@ function WalletPayoutsInner() {
                 </>
               ) : null}
               {row.status === "APPROVED" && canProcess ? (
-                <AdminIconButton
-                  label={t("admin.walletPayouts.process")}
-                  icon={Play}
-                  tone="secondary"
-                  onClick={() => setProcessTarget(row)}
-                  disabled={process.isPending}
-                />
+                <>
+                  <AdminIconButton
+                    label={t("admin.walletPayouts.process")}
+                    icon={Play}
+                    tone="secondary"
+                    onClick={() => setProcessTarget(row)}
+                    disabled={process.isPending}
+                  />
+                  <AdminIconButton
+                    label={t("admin.walletPayouts.transferFailed")}
+                    icon={Ban}
+                    tone="reject"
+                    onClick={() => setFailedId(row.id)}
+                    disabled={transferFailed.isPending}
+                  />
+                </>
               ) : null}
               {canShowPayoutResolve(user, row.status) ? (
                 <AdminIconButton
@@ -246,6 +263,19 @@ function WalletPayoutsInner() {
           if (!rejectId) return;
           await reject.mutateAsync({ id: rejectId, reason });
           setRejectId(null);
+        }}
+      />
+      <AdminReasonModal
+        open={Boolean(failedId)}
+        title={t("admin.walletPayouts.transferFailedTitle")}
+        confirmLabel={t("admin.walletPayouts.transferFailed")}
+        maxLength={500}
+        busy={transferFailed.isPending}
+        onClose={() => setFailedId(null)}
+        onConfirm={async (reason) => {
+          if (!failedId) return;
+          await transferFailed.mutateAsync({ id: failedId, reason });
+          setFailedId(null);
         }}
       />
       <AdminConfirmPayoutDialog

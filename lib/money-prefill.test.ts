@@ -42,7 +42,7 @@ describe("formatPrefillDecimal", () => {
 import { localizeDecimalString } from "./money";
 describe("localizeDecimalString", () => {
   it.each(LOCALES)("%s: keeps digits and round-trips through the parser", (loc) => {
-    for (const s of ["5.00", "2.00", "4.5", "0.99999", "12"]) {
+    for (const s of ["5.00", "2.00", "4.5", "0.12345", "12"]) {
       const text = localizeDecimalString(s, loc);
       const res = parseLocaleMoneyInput(text, { locale: loc, maxDecimals: 8, allowZero: false });
       expect(res.ok, `${loc} ${text}`).toBe(true);

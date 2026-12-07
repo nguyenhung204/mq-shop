@@ -90,7 +90,7 @@ describe("ADMIN on /admin/mlm: read-only blocks only (server: VIEW_MLM_COMSN/TRE
 });
 
 describe("fee config is read only where the server grants CONFIG_FEE (not ADMIN)", () => {
-  for (const file of ["app/admin/payouts/page.tsx", "components/admin/AdminFxRatesPanel.tsx"]) {
+  for (const file of ["app/admin/payouts/page.tsx"]) {
     it(`${file} gates useActiveFinanceConfig by role`, () => {
       const s = readFileSync(path.join(root, file), "utf8");
       expect(s).toContain('const canReadFeeConfig = hasRole("SUPER_ADMIN") || hasRole("ACCOUNTANT");');

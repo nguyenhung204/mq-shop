@@ -15,7 +15,7 @@ import {
  *      inline <p role=alert> under the field. Rejected values -> exact message, text kept, no PUT.
  *      Prefilled values must be acceptable in every language (they are shown by the product itself) -> checked WITHOUT a DB write (PUT is fulfilled by the test).
  *      Accepted values are written for real (VND) and the old rates are restored in `finally`.
- *  Finance config (/admin/finance/configs create form): platform fee % and global fund % 0..100 2dp zero allowed; point value 8dp >0 max 100.
+ *  Finance config (/admin/finance/configs create form): platform fee % and global fund % 0..100 2dp zero allowed.
  *      Error in ONE banner (.mq-alert-error). Accepted values create a PENDING_APPROVAL config (never approved) which is rejected in `finally`.
  *  Dividend rate % (/admin/dividend/rates): validator parsePercentToBps = plain ASCII 0..100, 2 decimals, NOT locale aware; zero allowed.
  *      Messages admin.dividend.rates.errors.ratePercent.{required,invalid}. Rates are append-only (no delete), so accepted values are NOT written:
@@ -27,7 +27,6 @@ test.describe.configure({ timeout: 300_000 }); // the `serial` project already r
 const FX_MYR: MoneyProfile = { maxDec: 8, allowZero: false, allowNeg: false, max: 10 };
 const FX_VND: MoneyProfile = { maxDec: 8, allowZero: false, allowNeg: false, max: 100000 };
 const FEE: MoneyProfile = { maxDec: 2, allowZero: true, allowNeg: false, min: 0, max: 100 };
-const POINT: MoneyProfile = { maxDec: 8, allowZero: false, allowNeg: false, max: 100 };
 
 // ---------------------------------------------------------------------------------------------------------------------
 // FX
@@ -123,16 +122,15 @@ for (const locale of LOCALES) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// FINANCE CONFIG (platform fee %, global fund %, point value)
+// FINANCE CONFIG (platform fee %, global fund %)
 // ---------------------------------------------------------------------------------------------------------------------
 const FIELD_LABELS = (locale: Locale) => ({
   fee: `${tr(locale, "admin.financeConfigs.platformFee")} (%)`,
   commission: `${tr(locale, "admin.financeConfigs.commission")} (%)`,
-  point: tr(locale, "admin.financeConfigs.pointUsdValuePrefix"), // label also wraps unit + hint text: matched as substring (see getByLabel calls)
 });
 
 for (const locale of LOCALES) {
-  for (const [field, profile] of [["fee", FEE], ["commission", FEE], ["point", POINT]] as const) {
+  for (const [field, profile] of [["fee", FEE], ["commission", FEE]] as const) {
     test(`finance config ${field} [${locale}]: rejected values show the exact banner message, keep the text, no POST`, async ({ browser }) => {
       const sa = await apiAs("SUPER_ADMIN");
       const { page, context } = await pageIn(browser, { api: sa }, locale);
@@ -140,11 +138,10 @@ for (const locale of LOCALES) {
       await page.goto("/admin/finance/configs");
       const labels = FIELD_LABELS(locale);
       const form = page.locator("form").filter({ has: page.getByLabel(labels.fee, { exact: true }) });
-      // the first field that fails is the one reported (fee, then commission, then point): fill the others validly
+      // the first field that fails is the one reported (fee, then commission): fill the others validly
       await form.getByLabel(labels.fee, { exact: true }).fill(locale === "vi" ? "1" : "1");
       await form.getByLabel(labels.commission, { exact: true }).fill("1");
-      await form.getByLabel(labels.point).fill("1");
-      const input = field === "point" ? form.getByLabel(labels.point) : form.getByLabel(labels[field], { exact: true });
+      const input = form.getByLabel(labels[field], { exact: true });
       const rows: ResultRow[] = [];
       for (const v of VALUES) {
         const exp = expectMoney(v, locale, profile);
@@ -177,7 +174,6 @@ for (const locale of LOCALES) {
         const form = page.locator("form").filter({ has: page.getByLabel(labels.fee, { exact: true }) });
         await form.getByLabel(labels.fee, { exact: true }).fill(raw);
         await form.getByLabel(labels.commission, { exact: true }).fill(raw);
-        await form.getByLabel(labels.point).fill("1");
         const resp = page.waitForResponse((r) => /\/admin\/finance\/configs$/.test(r.url()) && r.request().method() === "POST");
         await form.getByRole("button", { name: tr(locale, "admin.financeConfigs.submitBtn") }).click();
         const r = await resp;

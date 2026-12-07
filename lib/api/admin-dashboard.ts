@@ -71,7 +71,6 @@ export const ADMIN_DASHBOARD_QUEUE_ORDER: (keyof AdminDashboardQueues)[] = [
   "settlementsPendingReconcile",
   "sellerPayoutsPending",
   "walletPayoutsPending",
-  "promotionsPending",
   "dsarSubmitted",
   "dsarApprovedAwaitingExecute",
   "staffPending",

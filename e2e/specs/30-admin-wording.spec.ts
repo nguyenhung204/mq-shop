@@ -5,13 +5,11 @@ import { LOCALES, pageIn, tr } from "../support/money-inputs";
 
 /** What the customer reads on admin screens: no test-only payment method (production refuses MOCK) and no developer wording. */
 for (const locale of LOCALES) {
-  test(`admin wording [${locale}]: create-for-buyer starts on bank transfer without MOCK; export hint is plain`, async ({ browser }) => {
+  test(`admin wording [${locale}]: no create-for-buyer form on the orders page (MQ-15); export hint is plain`, async ({ browser }) => {
     const { page, context } = await pageIn(browser, { api: await apiAs("SUPER_ADMIN") }, locale);
     await page.goto("/admin/orders");
-    await page.getByRole("button", { name: tr(locale, "admin.ordersPage.createForBuyer") }).click();
-    const method = page.getByRole("combobox", { name: tr(locale, "checkout.paymentMethod") });
-    await expect(method).toHaveValue("OFF_PLATFORM");
-    expect(await method.locator("option").evaluateAll((o) => o.map((x) => (x as HTMLOptionElement).value))).toEqual(["OFF_PLATFORM", "COD"]);
+    await expect(page.getByRole("link", { name: tr(locale, "admin.nav.manualOrder") }).first()).toBeVisible();
+    await expect(page.getByRole("combobox", { name: tr(locale, "checkout.paymentMethod") })).toHaveCount(0);
 
     await page.goto("/admin/transactions");
     await expect(page.getByText(tr(locale, "transactions.exportHint"))).toBeVisible();
@@ -20,8 +18,8 @@ for (const locale of LOCALES) {
   });
 }
 
-// the form's default must really create an order (the old default, MOCK, is refused in production)
-test("create-for-buyer with the default method places a PENDING bank-transfer order", async () => {
+// the admin checkout API stays: a bank-transfer order is accepted (MOCK is refused in production)
+test("admin checkout with bank transfer places a PENDING bank-transfer order", async () => {
   const seller = await createSellerWithSku({ prefix: "adminco" });
   const buyer = await createUser({ prefix: "adminbuyer" });
   const order = await ok<any>(await (await apiAs("SUPER_ADMIN")).post("admin/orders/checkout", {

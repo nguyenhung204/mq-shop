@@ -36,80 +36,83 @@ async function openPromoForm(page: Page, locale: Locale, sku: string, type: "PER
 }
 const discountLabel = (locale: Locale, type: "PERCENT" | "FIXED") => tr(locale, type === "PERCENT" ? "seller.promotions.discountPct" : "seller.promotions.discountAmt");
 
-for (const locale of LOCALES) {
-  for (const [cellName, field, type, profile] of [
-    ["promo-percent", "discount", "PERCENT", PROMO_PERCENT],
-    ["promo-fixed", "discount", "FIXED", PROMO_FIXED],
-    ["promo-budget", "budget", "PERCENT", PROMO_BUDGET],
-  ] as const) {
-    test(`promotion ${field} (${type}) [${locale}]: rejected values show the exact banner message, keep the text, no API call`, async ({ browser }) => {
-      const seller = await createSellerWithSku({ prefix: "promo-bad" });
+// the seller promotion screen is hidden for now (MQ-15, app/seller/promotions/layout.tsx): un-skip when it comes back
+test.describe.skip("seller promotion form", () => {
+  for (const locale of LOCALES) {
+    for (const [cellName, field, type, profile] of [
+      ["promo-percent", "discount", "PERCENT", PROMO_PERCENT],
+      ["promo-fixed", "discount", "FIXED", PROMO_FIXED],
+      ["promo-budget", "budget", "PERCENT", PROMO_BUDGET],
+    ] as const) {
+      test(`promotion ${field} (${type}) [${locale}]: rejected values show the exact banner message, keep the text, no API call`, async ({ browser }) => {
+        const seller = await createSellerWithSku({ prefix: "promo-bad" });
+        const { page, context } = await pageIn(browser, seller.user, locale);
+        const reqs = watchRequests(page, "POST", /\/promotions$/);
+        const form = await openPromoForm(page, locale, seller.sku, type);
+        const input = field === "budget" ? form.getByLabel(tr(locale, "seller.promotions.budget"), { exact: true }) : form.getByLabel(discountLabel(locale, type), { exact: true });
+        if (field === "budget") await form.getByLabel(discountLabel(locale, type), { exact: true }).fill("10");
+        const submit = form.getByRole("button", { name: tr(locale, "seller.promotions.submit") });
+        const rows: ResultRow[] = [];
+        for (const v of VALUES) {
+          const exp = expectMoney(v, locale, profile);
+          if (exp.ok) continue;
+          if (field === "budget" && v.id === "blank spaces only") continue; // budget: blank = "no budget", valid
+          if (field === "discount" && v.id === "blank spaces only") { /* required + non-empty text => parser EMPTY */ }
+          const raw = rawFor(v, locale);
+          await input.fill(raw);
+          const n0 = reqs.count();
+          await submit.click();
+          let msg = "(no message)";
+          try { await form.locator(".mq-alert-error").first().waitFor({ state: "visible", timeout: 3000 }); msg = (await form.locator(".mq-alert-error").first().innerText()).trim(); } catch { /* none */ }
+          const kept = (await input.inputValue()) === raw;
+          row(rows, v.id, raw, `${moneyMsg(locale, exp.code, { maxDecimals: profile.maxDec, max: profile.max })} | kept=true | req=0`, `${msg} | kept=${kept} | req=${reqs.count() - n0}`, exp.code);
+          await input.fill(""); // clears the banner state is not needed; the next fill replaces it
+        }
+        saveResults(`${cellName}/invalid`, locale, rows);
+        await context.close();
+        expect((await sql("select count(*)::int c from promotions where shop_id=$1", [seller.shopId]))[0].c).toBe(0);
+      });
+    }
+
+    test(`promotion discount FIXED + budget [${locale}]: accepted values are sent canonical and stored exactly`, async ({ browser }) => {
+      const seller = await createSellerWithSku({ prefix: "promo-ok" });
       const { page, context } = await pageIn(browser, seller.user, locale);
-      const reqs = watchRequests(page, "POST", /\/promotions$/);
-      const form = await openPromoForm(page, locale, seller.sku, type);
-      const input = field === "budget" ? form.getByLabel(tr(locale, "seller.promotions.budget"), { exact: true }) : form.getByLabel(discountLabel(locale, type), { exact: true });
-      if (field === "budget") await form.getByLabel(discountLabel(locale, type), { exact: true }).fill("10");
-      const submit = form.getByRole("button", { name: tr(locale, "seller.promotions.submit") });
       const rows: ResultRow[] = [];
       for (const v of VALUES) {
-        const exp = expectMoney(v, locale, profile);
-        if (exp.ok) continue;
-        if (field === "budget" && v.id === "blank spaces only") continue; // budget: blank = "no budget", valid
-        if (field === "discount" && v.id === "blank spaces only") { /* required + non-empty text => parser EMPTY */ }
+        const exp = expectMoney(v, locale, PROMO_FIXED);
+        const expB = expectMoney(v, locale, PROMO_BUDGET);
+        if (!exp.ok || !expB.ok || v.big) continue;
         const raw = rawFor(v, locale);
-        await input.fill(raw);
-        const n0 = reqs.count();
-        await submit.click();
-        let msg = "(no message)";
-        try { await form.locator(".mq-alert-error").first().waitFor({ state: "visible", timeout: 3000 }); msg = (await form.locator(".mq-alert-error").first().innerText()).trim(); } catch { /* none */ }
-        const kept = (await input.inputValue()) === raw;
-        row(rows, v.id, raw, `${moneyMsg(locale, exp.code, { maxDecimals: profile.maxDec, max: profile.max })} | kept=true | req=0`, `${msg} | kept=${kept} | req=${reqs.count() - n0}`, exp.code);
-        await input.fill(""); // clears the banner state is not needed; the next fill replaces it
+        const form = await openPromoForm(page, locale, seller.sku, "FIXED");
+        await form.getByLabel(discountLabel(locale, "FIXED"), { exact: true }).fill(raw);
+        await form.getByLabel(tr(locale, "seller.promotions.budget"), { exact: true }).fill(raw);
+        const resp = page.waitForResponse((r) => /\/promotions$/.test(r.url()) && r.request().method() === "POST");
+        await form.getByRole("button", { name: tr(locale, "seller.promotions.submit") }).click();
+        const r = await resp;
+        const body = JSON.parse(r.request().postData() ?? "{}");
+        const db = await sql("select discount_value::text d, budget::text b from promotions where shop_id=$1 order by created_at desc limit 1", [seller.shopId]);
+        row(rows, v.id, raw, `status=2xx discount=${exp.canonical} budget=${exp.canonical} stored=${centsOf(exp.canonical)}/${centsOf(exp.canonical)}`,
+          `status=${r.status() === 201 || r.status() === 200 ? "2xx" : r.status()} discount=${body.discountValue} budget=${body.budget} stored=${db[0] ? centsOf(db[0].d) : "none"}/${db[0]?.b ? centsOf(db[0].b) : "none"}`);
       }
-      saveResults(`${cellName}/invalid`, locale, rows);
+      saveResults("promo-fixed-budget/valid", locale, rows);
       await context.close();
-      expect((await sql("select count(*)::int c from promotions where shop_id=$1", [seller.shopId]))[0].c).toBe(0);
     });
   }
 
-  test(`promotion discount FIXED + budget [${locale}]: accepted values are sent canonical and stored exactly`, async ({ browser }) => {
-    const seller = await createSellerWithSku({ prefix: "promo-ok" });
-    const { page, context } = await pageIn(browser, seller.user, locale);
-    const rows: ResultRow[] = [];
-    for (const v of VALUES) {
-      const exp = expectMoney(v, locale, PROMO_FIXED);
-      const expB = expectMoney(v, locale, PROMO_BUDGET);
-      if (!exp.ok || !expB.ok || v.big) continue;
-      const raw = rawFor(v, locale);
-      const form = await openPromoForm(page, locale, seller.sku, "FIXED");
-      await form.getByLabel(discountLabel(locale, "FIXED"), { exact: true }).fill(raw);
-      await form.getByLabel(tr(locale, "seller.promotions.budget"), { exact: true }).fill(raw);
-      const resp = page.waitForResponse((r) => /\/promotions$/.test(r.url()) && r.request().method() === "POST");
-      await form.getByRole("button", { name: tr(locale, "seller.promotions.submit") }).click();
-      const r = await resp;
-      const body = JSON.parse(r.request().postData() ?? "{}");
-      const db = await sql("select discount_value::text d, budget::text b from promotions where shop_id=$1 order by created_at desc limit 1", [seller.shopId]);
-      row(rows, v.id, raw, `status=2xx discount=${exp.canonical} budget=${exp.canonical} stored=${centsOf(exp.canonical)}/${centsOf(exp.canonical)}`,
-        `status=${r.status() === 201 || r.status() === 200 ? "2xx" : r.status()} discount=${body.discountValue} budget=${body.budget} stored=${db[0] ? centsOf(db[0].d) : "none"}/${db[0]?.b ? centsOf(db[0].b) : "none"}`);
-    }
-    saveResults("promo-fixed-budget/valid", locale, rows);
+  test("promotion PERCENT 100 is the top of the range, 100.01 is refused (stored exactly)", async ({ browser }) => {
+    const seller = await createSellerWithSku({ prefix: "promo-pct" });
+    const { page, context } = await pageIn(browser, seller.user, "en");
+    const form = await openPromoForm(page, "en", seller.sku, "PERCENT");
+    await form.getByLabel(discountLabel("en", "PERCENT"), { exact: true }).fill("100.01");
+    await form.getByRole("button", { name: tr("en", "seller.promotions.submit") }).click();
+    await expect(form.locator(".mq-alert-error")).toHaveText(moneyMsg("en", "ABOVE_MAX", { max: 100 }));
+    await form.getByLabel(discountLabel("en", "PERCENT"), { exact: true }).fill("100");
+    const resp = page.waitForResponse((r) => /\/promotions$/.test(r.url()) && r.request().method() === "POST");
+    await form.getByRole("button", { name: tr("en", "seller.promotions.submit") }).click();
+    expect([200, 201]).toContain((await resp).status());
+    expect(centsOf((await sql("select discount_value::text d from promotions where shop_id=$1", [seller.shopId]))[0].d)).toBe(10000n);
     await context.close();
   });
-}
-
-test("promotion PERCENT 100 is the top of the range, 100.01 is refused (stored exactly)", async ({ browser }) => {
-  const seller = await createSellerWithSku({ prefix: "promo-pct" });
-  const { page, context } = await pageIn(browser, seller.user, "en");
-  const form = await openPromoForm(page, "en", seller.sku, "PERCENT");
-  await form.getByLabel(discountLabel("en", "PERCENT"), { exact: true }).fill("100.01");
-  await form.getByRole("button", { name: tr("en", "seller.promotions.submit") }).click();
-  await expect(form.locator(".mq-alert-error")).toHaveText(moneyMsg("en", "ABOVE_MAX", { max: 100 }));
-  await form.getByLabel(discountLabel("en", "PERCENT"), { exact: true }).fill("100");
-  const resp = page.waitForResponse((r) => /\/promotions$/.test(r.url()) && r.request().method() === "POST");
-  await form.getByRole("button", { name: tr("en", "seller.promotions.submit") }).click();
-  expect([200, 201]).toContain((await resp).status());
-  expect(centsOf((await sql("select discount_value::text d from promotions where shop_id=$1", [seller.shopId]))[0].d)).toBe(10000n);
-  await context.close();
 });
 
 // ---------------------------------------------------------------------------------------------------------------------

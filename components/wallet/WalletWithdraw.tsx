@@ -52,8 +52,6 @@ function WithdrawPanel({
   const {
     displayCurrency,
     onePointDisplay,
-    onePointTwd,
-    pointUsdLabel,
     isRegionTwd,
     estimateWithdraw,
     formatRegion,
@@ -180,19 +178,12 @@ function WithdrawPanel({
       {localError ? <div className="mq-alert mq-alert-error">{localError}</div> : null}
       <div className="rounded-md border border-mq-border/70 bg-mq-surface/40 px-4 py-3 text-sm space-y-1">
         <p className="text-mq-text-secondary">
-          {t("wallet.pointsExplainer", { usd: pointUsdLabel })}
+          {t("wallet.pointsExplainer")}
         </p>
-        {onePointDisplay != null ? (
+        {!isRegionTwd && onePointDisplay != null ? (
           <p className="text-xs text-mq-text-muted">
             {t("wallet.pointsRateToday", {
               amount: formatRate(onePointDisplay),
-            })}
-          </p>
-        ) : null}
-        {!isRegionTwd && onePointTwd != null ? (
-          <p className="text-xs text-mq-text-muted">
-            {t("wallet.pointsRateTwd", {
-              amount: formatRate(onePointTwd, "TWD"),
             })}
           </p>
         ) : null}

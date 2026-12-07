@@ -15,7 +15,7 @@ import {
  *
  * Expected values come from an independent BigInt oracle (no product import), cents everywhere:
  *   G = commission TWD cents (10000.00 TWD = 1000000)
- *   points at flush = whole points, cut (MQ-03): floor(twd * 0.031 / 0.99999), returned in hundredths   (FX 0.031, peg 0.99999)
+ *   points at flush = whole points, cut (MQ-03): floor(twd), returned in hundredths   (1 point = 1 TWD)
  * MQ-02: only whole-order refunds, so a held commission is cancelled in full and a released one is debited in full.
  */
 test.describe.configure({ mode: "serial", timeout: 240_000 });
@@ -40,7 +40,7 @@ test.beforeAll(() => setHold(true));
 test.afterAll(() => setHold(false));
 
 const G = 1000000n; // 10000.00 TWD commission
-const pointsOf = (twdCents: bigint) => ((twdCents * 3100n) / (99999n * 100n)) * 100n;
+const pointsOf = (twdCents: bigint) => (twdCents / 100n) * 100n;
 const referral = async (orderId: string): Promise<CommissionRow> => (await commissionRowsOfOrder(orderId)).find((r) => r.type === "REFERRAL")!;
 const cents = (v: string | number) => decimalToCents(String(v));
 
@@ -63,7 +63,7 @@ test("hold=true: referral commission is PENDING and the referrer's wallet is not
   expect(row.wallet_tx_id).toBeNull();
   expect(row.meta.payoutHold).toBe(true);
   expect(cents(row.payout_amount)).toBe(G);
-  expect(row.meta.points).toBe(310); // what a later flush would credit
+  expect(row.meta.points).toBe(10000); // what a later flush would credit
   await expectWalletUntouched(s);
 });
 

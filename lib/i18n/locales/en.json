@@ -122,7 +122,6 @@
     "mqQuality": "MQ Quality",
     "mqCollection": "MQ Collection",
     "cancel": "Cancel",
-    "onePointUsd": "1 point = {usd} USD",
     "pointUnit": "points",
     "calendarGmt8Hint": "Dates are GMT+8 (Taiwan). Admins in VN and TW select the same period.",
     "datetimeGmt8Hint": "Times are GMT+8 (Taiwan), not your computer clock."
@@ -983,7 +982,7 @@
         "categories": "Maintain the storefront catalog tree",
         "users": "Lock, unlock, and soft-delete accounts",
         "audit": "Trace admin actions across the platform",
-        "orders": "Cross-shop inbox, cancel, create on behalf of buyers",
+        "orders": "Cross-shop inbox, cancel, manual orders",
         "rma": "Seller-first returns, disputes, and escalated SLA overrides",
         "settlements": "Track settlements: pending reconcile → reconciled",
         "transactions": "Browse ORDER and PAYOUT rows; export reports",
@@ -1031,7 +1030,7 @@
         },
         "order-proof-retention": {
           "name": "Delete expired order proof files",
-          "description": "Daily 03:00 GMT+8: remind at 30 and 45 days after upload; delete S3 proof files after 60 elapsed days (payment bills, RMA evidence, refund proof).",
+          "description": "Daily 03:00 GMT+8: delete proof files kept for 2 years. Payment bills count from order completion/cancellation (one notice 30 days before); return photos and refund proofs count from upload (notices 30 and 15 days before).",
           "schedule": "Every day at 03:00 (GMT+8)"
         },
         "order-sales-eligible": {
@@ -1056,7 +1055,7 @@
         },
         "quarterly-global-fund": {
           "name": "Pay quarterly platform rewards",
-          "description": "On 1 Jan/Apr/Jul/Oct at 02:00 (Taiwan time): pay platform-wide rewards for the closed quarter into point wallets, using frozen ranks and the locked exchange rate.",
+          "description": "On 1 Jan/Apr/Jul/Oct at 02:00 (Taiwan time): pay platform-wide rewards for the closed quarter into point wallets, using frozen ranks.",
           "schedule": "1 Jan / Apr / Jul / Oct at 02:00 (GMT+8)"
         },
         "rank-reconcile": {
@@ -1401,7 +1400,7 @@
     },
     "orders": {
       "title": "Orders",
-      "description": "Cross-shop inbox, cancel, create on behalf of buyers."
+      "description": "Cross-shop inbox, cancel, manual orders."
     },
     "rma": {
       "title": "RMA",
@@ -1472,19 +1471,15 @@
     },
     "financeConfigs": {
       "title": "Fee configuration",
-      "description": "Platform fees (dual-control), USD value of 1 point, and display FX rates (Super Admin).",
+      "description": "Platform fees (dual-control) and display FX rates (Super Admin).",
       "activeBanner": "Active fee configuration",
       "noActive": "No active fee configuration yet. Submit one and wait for accountant approval.",
       "submitNew": "Submit config",
       "createHeading": "Submit fee configuration (pending approval)",
-      "createHint": "API keys are sent once and never shown again — only set/not-set flags remain. Point USD value is Super Admin only; accountant approval still applies.",
+      "createHint": "API keys are sent once and never shown again — only set/not-set flags remain. Accountant approval still applies.",
       "formError": "Platform fee and commission must be numbers between 0 and 100.",
-      "formErrorPointUsd": "USD per point must be greater than 0 and at most 100.",
       "platformFee": "Platform fee",
       "commission": "Global Fund (% of GMV)",
-      "pointUsdValuePrefix": "1 point =",
-      "pointUsdValueUnit": "USD",
-      "pointUsdValueHint": "Default 0.99999. Formula: points = (commission TWD × TWD→USD) ÷ this value.",
       "gateway": "Gateway",
       "gatewayOptional": "Gateway name (optional)",
       "apiKeyOptional": "API key (optional)",
@@ -1518,7 +1513,7 @@
     "fx": {
       "title": "Website display rates",
       "subtitle": "Enter how many USD, VND, MYR, or SGD equal 1 Taiwan dollar (TWD). Shoppers see prices in their region using these numbers.",
-      "ledgerNote": "Orders, shop fees, and reconciliation stay in TWD. Wallet points (the “1 point = USD” field above) are separate — they do not use these boxes.",
+      "ledgerNote": "Orders, shop fees, and reconciliation stay in TWD. 1 wallet point = 1 TWD — these boxes do not change it.",
       "asOf": "Last updated",
       "source": "How it was set",
       "sourceManual": "Typed here by an admin",
@@ -1609,7 +1604,6 @@
       "confirmDeleteDesc": "{email} will be soft-deleted. Please confirm."
     },
     "ordersPage": {
-      "createForBuyer": "Create for buyer",
       "buyer": "Buyer",
       "searchBuyer": "Search buyer by name or email…",
       "productVariant": "Product variant",
@@ -1632,8 +1626,7 @@
       "proofHistory": "Previous bills",
       "searchProduct": "Search product, SKU, or variant…",
       "searchProductHint": "Product, SKU, options…",
-      "rejectPaymentDesc": "Reject the payment proof for “{name}”? The buyer can upload a new proof.",
-      "ledgerCheckoutNote": "Admin orders are charged and recorded in TWD (ledger). Display FX is not applied."
+      "rejectPaymentDesc": "Reject the payment proof for “{name}”? The buyer can upload a new proof."
     },
     "rmaPage": {
       "pending": "Requested",
@@ -1813,7 +1806,10 @@
         "gatewayRefRequired": "Enter the gateway reference to complete a PROCESSING payout.",
         "gatewayRefTooLong": "Gateway reference is at most 128 characters.",
         "noteInvalid": "Note must be 3-500 characters."
-      }
+      },
+      "transferFailed": "Transfer failed",
+      "transferFailedTitle": "Mark the bank transfer as failed",
+      "negativeWallet": "This member's wallet is negative: {balance}. Check before approving or transferring."
     },
     "walletAdjust": {
       "title": "Wallet adjust",
@@ -2195,7 +2191,7 @@
           "nullMeaning": "Not configured: treated as 0, so the quarter locks at 00:01 on the day right after it ends."
         },
         "loyaltyBonusEnabled": {
-          "label": "Perfect attendance bonus (全勤獎)",
+          "label": "Perfect attendance bonus",
           "description": "At least one single order of NT$2,000 or more every month for 12 months in a row earns NT$28,000, again after every 12 months. Counting starts in the month it is switched on (off and on again restarts it). Off (default) = nothing is calculated; bonuses already paid stay and are still taken back on a refund."
         },
         "withdrawMinPoints": {
@@ -3075,7 +3071,7 @@
     "rankProgressDone": "Condition met — waiting for the system to promote you.",
     "bonusGuide": {
       "title": "How rewards work",
-      "intro": "Three reward types. Amounts are calculated in TWD from recognized sales (not from the purchase or delivery date), then converted to points when credited (1 point = {usd} USD, via FX). Withdraw later converts points back to TWD. Rank upgrades (Distributor+) require an approved shop.",
+      "intro": "Three reward types. Amounts are calculated in TWD from recognized sales (not from the purchase or delivery date) and credited to your wallet as points: 1 point = 1 TWD, decimals are dropped. Rank upgrades (Distributor+) require an approved shop.",
       "policyTitle": "When an order counts toward rewards",
       "policyEligible": "Commission, rank PV, and shop reconciliation only use recognized sales: the order is paid, delivered and received, the 7-day return window has ended, and there is no open return or refund. Until then the order is not in GMV for rewards.",
       "policyPeriod": "The reward month is the calendar month (GMT+8) when the order becomes recognized — not the month you placed or paid for it. Example: buy and receive on 31 Aug → recognized on 7 Sep → that order counts in September, not August.",
@@ -3128,12 +3124,11 @@
     "networkTreeCollapse": "Collapse",
     "networkViewTree": "Tree",
     "networkViewList": "List",
-    "pointsExplainer": "1 point = {usd} USD. Wallet holds points; withdraw converts points → TWD for bank transfer, then shown in your region currency.",
+    "pointsExplainer": "1 point = 1 TWD. The wallet holds points; on withdrawal the accountant transfers the same number of TWD.",
     "pointsRateToday": "Today in your region: 1 point ≈ {amount}",
     "withdrawFiatEstimate": "Estimated bank payout ≈ {amount}",
     "fiatApprox": "≈ {amount}",
     "fiatLabel": "Bank fiat (TWD)",
-    "pointsRateTwd": "Ledger / bank: 1 point ≈ {amount}",
     "withdrawRegionApprox": "≈ {amount} in your region ({currency})",
     "fiatApproxRegion": "≈ {amount} ({currency})",
     "commissionsPayoutNote": "Amounts on the right are points credited to the wallet. Order bases stay TWD from recognized sales (after the 7-day return window), not from the purchase date.",
@@ -3503,7 +3498,9 @@
     "rmaRefundAmountInvalid": "There is nothing left to refund on this order.",
     "rmaPartialRefundNotAllowed": "Only the whole order can be refunded, not part of it.",
     "orderPaidAtInvalid": "The payment date is not valid.",
-    "regionInvalid": "This region is not available."
+    "regionInvalid": "This region is not available.",
+    "walletPayoutTransferFailed": "Marked as a failed transfer; the points are back in the wallet",
+    "accountWalletNotSettled": "The account cannot be closed yet: the wallet must be exactly 0 with no withdrawal in progress."
   },
   "superAdmin": {
     "title": "System administration",
@@ -4321,8 +4318,6 @@
     "facts": {
       "retained": "Kept by the company",
       "slots": "Total slots",
-      "fx": "FX rate (TWD to USD)",
-      "peg": "Point value (USD)",
       "tax": "Tax taken out",
       "lockAt": "Quarter locked",
       "snapshotAt": "Frozen at",
@@ -4394,7 +4389,9 @@
       "credited": "Credited to your wallet: {amount} ({points} points).",
       "creditPending": "Settled, being credited: {amount} ({points} points).",
       "estimateNote": "This is an estimate. It changes while the quarter is open: an administrator can still change slots and orders can still be returned. Nothing is paid until the quarter is locked and settled.",
-      "finalNote": "The quarter is locked: this is the final amount, credited to your wallet when the quarter is settled."
+      "finalNote": "The quarter is locked: this is the final amount, credited to your wallet when the quarter is settled.",
+      "activeSlots": "Franchise owner dividend slots: {count}",
+      "subSlots": "Sub-account slots: {count} in total"
     },
     "title": "My dividend credits",
     "intro": "Quarterly dividends credited to your wallet. Amounts are in TWD and in wallet points.",

@@ -50,6 +50,7 @@ export const API_ERROR_I18N: Record<string, string> = {
   WALLET_PIN_INVALID: "toast.walletPinInvalid",
   WALLET_INSUFFICIENT_BALANCE: "toast.walletInsufficientBalance",
   WALLET_NEGATIVE_BALANCE: "toast.walletNegativeBalance",
+  ACCOUNT_WALLET_NOT_SETTLED: "toast.accountWalletNotSettled",
   WALLET_TRANSFER_NOT_MULTIPLE: "toast.walletTransferNotMultiple",
   WALLET_WITHDRAW_NOT_MULTIPLE: "toast.walletWithdrawNotMultiple",
   WALLET_WITHDRAW_BELOW_MIN: "toast.walletWithdrawBelowMin",

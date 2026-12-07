@@ -79,10 +79,10 @@ describe("UI wiring to tested helpers", () => {
       expect(raw(f).trimStart().startsWith('"use client";'), f).toBe(true);
     }
   });
-  it("admin create-for-buyer offers no MOCK payment and gateway names go through gatewayLabel", () => {
+  it("the old create-for-buyer form is gone (MQ-15) and gateway names go through gatewayLabel", () => {
     const orders = src("app/admin/orders/page.tsx");
-    expect(orders).toContain('useState<PaymentMethod>("OFF_PLATFORM")');
-    expect(orders).not.toContain('value="MOCK"');
+    expect(orders).not.toContain("useAdminCheckout");
+    expect(orders).toContain('href="/admin/orders/manual"');
     expect(src("app/admin/payouts/page.tsx")).toContain("gatewayLabel(active.gatewayName, t)");
     expect(src("app/admin/finance/configs/page.tsx")).toContain("gatewayLabel(cfg.gatewayName, t)");
   });

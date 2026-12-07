@@ -28,7 +28,7 @@ const money = (cents: string) => ({ cents, amount: "x" });
 const settlement = (over: Partial<SettlementView> = {}): SettlementView => ({
   id: "s1", quarter: "2026Q4", status: "COMPLETED", pool: money("1234567890123456789"), remainder: money("99"), paidTotal: money("1234567890123456690"),
   companyRetained: money("99"), totalSlots: 300, itemCount: 3, counts: { pending: 0, credited: 2, skippedZero: 1, skippedNoWallet: 0 }, taxBps: 525,
-  rateIntervals: [], fxRateTwdUsd: 31.5, pointUsdValue: 1, lockAt: "2027-01-02T00:00:00Z", snapshotAt: "2027-01-03T00:00:00Z", reportHash: "h",
+  rateIntervals: [], lockAt: "2027-01-02T00:00:00Z", snapshotAt: "2027-01-03T00:00:00Z", reportHash: "h",
   finishedAt: "2027-01-03T00:05:00Z", meta: null, createdAt: "2027-01-03T00:00:00Z", ...over,
 });
 const item = (over: Partial<SettlementItem> = {}): SettlementItem => ({
@@ -120,7 +120,6 @@ describe("views", () => {
     expect(html).toContain('href="/admin/dividend/settlements/2026Q4"');
     const facts = wrap(createElement(SettlementFacts, { s: settlement() }));
     expect(facts).toContain("5.25%");
-    expect(facts).toContain("31.5");
     expect(facts).toContain("0.99 TWD");
   });
   it("a failed settlement shows its reason; the retained amount is a dash until COMPLETED", () => {

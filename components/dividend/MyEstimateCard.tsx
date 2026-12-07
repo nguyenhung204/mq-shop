@@ -30,6 +30,26 @@ export function MyEstimateCard() {
       {q.isError ? <div className="mq-alert mq-alert-error">{getErrorMessage(q.error, t("admin.common.failed"))}</div> : null}
       {view ? (
         <>
+          <div className="text-sm space-y-1" data-row="active-slots">
+            <p className="text-lg font-semibold tabular-nums">{t("dividendCredits.estimate.activeSlots", { count: String(view.active.slots) })}</p>
+            {view.active.expiry ? <p className="text-xs text-mq-text-muted">{t("dividendCredits.estimate.expires", { date: view.active.expiry })}</p> : null}
+          </div>
+          {view.subAccounts.rows.length > 0 ? (
+            <div className="text-sm space-y-1" data-row="sub-slots">
+              <p className="font-medium">{t("dividendCredits.estimate.subSlots", { count: String(view.subAccounts.total) })}</p>
+              <ul className="space-y-1">
+                {view.subAccounts.rows.map((r) => (
+                  <li key={r.id} className="flex flex-wrap justify-between gap-2">
+                    <span>{r.name}</span>
+                    <span className="tabular-nums">
+                      {t("dividendCredits.estimate.activeSlots", { count: String(r.slots) })}
+                      {r.expiry ? ` · ${t("dividendCredits.estimate.expires", { date: r.expiry })}` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           {view.slots === 0 && !view.expiredEarly ? (
             <p className="text-sm text-mq-text-muted" data-row="no-slots">{t("dividendCredits.estimate.noSlots")}</p>
           ) : (

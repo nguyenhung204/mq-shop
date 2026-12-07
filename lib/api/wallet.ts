@@ -7,8 +7,6 @@ export type Wallet = {
   availableBalance: string;
   frozenBalance: string;
   currency: "USD" | string;
-  /** Active 1 PTS = N USD (finance config; default 0.99999). */
-  pointUsdValue?: string;
   updatedAt: string;
 };
 
@@ -116,6 +114,8 @@ export type UserPayoutRequest = {
   /** Snapshot fiat TWD equivalent at withdraw time (PTS → TWD via FX). */
   fiatAmount?: string | null;
   status: PayoutRequestStatus;
+  /** Admin screens only: the member's available points now (negative after a refund clawback). */
+  walletBalance?: string | null;
   bankInfo?: BankInfo | null;
   rejectionReason?: string | null;
   gatewayRef?: string | null;
@@ -211,6 +211,9 @@ export const adminWalletPayoutApi = {
     api.post<UserPayoutRequest>(`/admin/wallet/payouts/${id}/approve`, {}),
   reject: (id: string, body: { reason: string }) =>
     api.post<UserPayoutRequest>(`/admin/wallet/payouts/${id}/reject`, body),
+  /** MQ-14: the bank transfer did not go through; the points go back to the member. */
+  transferFailed: (id: string, body: { reason: string }) =>
+    api.post<UserPayoutRequest>(`/admin/wallet/payouts/${id}/transfer-failed`, body),
   /** SUPER_ADMIN (`PROCESS_PAYOUT`): settle a PROCESSING / PAID_UNRECONCILED payout by hand. */
   resolve: (id: string, body: ResolvePayoutBody) =>
     api.post<{ data: UserPayoutRequest; message?: string }>(

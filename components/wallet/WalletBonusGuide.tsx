@@ -44,7 +44,7 @@ export function WalletBonusGuide({ className = "" }: { className?: string }) {
   const { data: ranks } = useSellerMlmRankConfigs({ enabled: hasRole("SELLER") });
   const {
     onePointDisplay,
-    pointUsdLabel,
+    isRegionTwd,
     formatRate,
   } = usePointsDisplayFx();
 
@@ -69,7 +69,7 @@ export function WalletBonusGuide({ className = "" }: { className?: string }) {
           {t("wallet.bonusGuide.title")}
         </h3>
         <p className="text-sm text-mq-text-muted leading-relaxed">
-          {t("wallet.bonusGuide.intro", { usd: pointUsdLabel })}
+          {t("wallet.bonusGuide.intro")}
         </p>
         <div className="rounded-md border border-mq-accent-orange/30 bg-mq-accent-orange/5 px-3 py-2.5 text-sm space-y-2">
           <p className="font-medium text-mq-text">{t("wallet.bonusGuide.policyTitle")}</p>
@@ -82,7 +82,7 @@ export function WalletBonusGuide({ className = "" }: { className?: string }) {
         </div>
         <div className="rounded-md border border-mq-border/70 bg-mq-surface-subtle px-3 py-2.5 text-sm space-y-1">
           <p className="text-mq-text-secondary">{t("wallet.bonusGuide.pointsFlow")}</p>
-          {onePointDisplay != null ? (
+          {!isRegionTwd && onePointDisplay != null ? (
             <p className="text-xs text-mq-text-muted">
               {t("wallet.bonusGuide.pointsRateToday", {
                 amount: formatRate(onePointDisplay),

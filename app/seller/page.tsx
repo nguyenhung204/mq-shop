@@ -61,7 +61,6 @@ export default function SellerPage() {
               ["/seller/settlements", "seller.overview.settlementsCard"],
               ["/seller/transactions", "seller.overview.transactionsCard"],
               ["/seller/landing-cost", "seller.overview.landingCostCard"],
-              ["/seller/promotions", "seller.overview.promotionsCard"],
               ["/seller/rma", "seller.overview.rmaCard"],
               ["/seller/materials", "seller.overview.materialsCard"],
             ] as const

@@ -249,8 +249,6 @@ function WalletInner({ embedded = false }: { embedded?: boolean }) {
   const { data: referral } = useReferralLink();
   const {
     onePointDisplay,
-    onePointTwd,
-    pointUsdLabel,
     isRegionTwd,
     formatRate,
   } = usePointsDisplayFx();
@@ -386,19 +384,12 @@ function WalletInner({ embedded = false }: { embedded?: boolean }) {
 
           <div className="rounded-md border border-mq-border/70 bg-mq-surface/40 px-4 py-3 text-sm space-y-1">
             <p className="text-mq-text-secondary">
-              {t("wallet.pointsExplainer", { usd: pointUsdLabel })}
+              {t("wallet.pointsExplainer")}
             </p>
-            {onePointDisplay != null ? (
+            {!isRegionTwd && onePointDisplay != null ? (
               <p className="text-xs text-mq-text-muted">
                 {t("wallet.pointsRateToday", {
                   amount: formatRate(onePointDisplay),
-                })}
-              </p>
-            ) : null}
-            {!isRegionTwd && onePointTwd != null ? (
-              <p className="text-xs text-mq-text-muted">
-                {t("wallet.pointsRateTwd", {
-                  amount: formatRate(onePointTwd, "TWD"),
                 })}
               </p>
             ) : null}

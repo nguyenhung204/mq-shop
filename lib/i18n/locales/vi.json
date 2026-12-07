@@ -122,7 +122,6 @@
     "mqQuality": "Chất lượng MQ",
     "mqCollection": "Bộ sưu tập MQ",
     "cancel": "Hủy",
-    "onePointUsd": "1 điểm = {usd} USD",
     "pointUnit": "điểm",
     "calendarGmt8Hint": "Ngày theo GMT+8 (Đài Loan). Admin VN và TW chọn cùng một kỳ.",
     "datetimeGmt8Hint": "Giờ nhập là GMT+8 (Đài Loan), không theo giờ máy."
@@ -983,7 +982,7 @@
         "categories": "Quản lý cây danh mục storefront",
         "users": "Khoá, mở khoá và xoá mềm tài khoản",
         "audit": "Theo dõi thao tác admin trên hệ thống",
-        "orders": "Hộp thư đơn, huỷ, tạo hộ người mua",
+        "orders": "Hộp thư đơn, huỷ, đơn nhập tay",
         "rma": "Đổi trả ưu tiên seller, khiếu nại và override SLA",
         "settlements": "Theo dõi settlement: chờ đối soát → đã đối soát",
         "transactions": "Xem ORDER và PAYOUT; xuất báo cáo",
@@ -1030,8 +1029,8 @@
           "schedule": "Mỗi giờ (GMT+8)"
         },
         "order-proof-retention": {
-          "name": "Xóa chứng từ đơn hết hạn 60 ngày",
-          "description": "Mỗi ngày lúc 03:00 GMT+8: nhắc chuông ngày 30 và 45 sau khi tải; xóa file S3 sau 60 ngày (bill thanh toán, ảnh RMA, proof hoàn tiền).",
+          "name": "Xóa chứng từ đơn hết hạn lưu giữ",
+          "description": "Mỗi ngày lúc 03:00 GMT+8: xóa file chứng từ đã lưu đủ 2 năm. Bill thanh toán tính từ ngày hoàn thành/hủy đơn (nhắc trước 30 ngày); ảnh trả hàng và chứng từ hoàn tiền tính từ ngày tải lên (nhắc trước 30 và 15 ngày).",
           "schedule": "Mỗi ngày lúc 03:00 (GMT+8)"
         },
         "order-sales-eligible": {
@@ -1056,7 +1055,7 @@
         },
         "quarterly-global-fund": {
           "name": "Chi thưởng toàn hệ thống theo quý",
-          "description": "Ngày 1 tháng 1/4/7/10 lúc 2 giờ (giờ Đài Loan): chia thưởng quỹ toàn hệ thống cho quý vừa đóng, cộng điểm vào ví theo cấp bậc đã chốt và tỷ giá đã khóa.",
+          "description": "Ngày 1 tháng 1/4/7/10 lúc 2 giờ (giờ Đài Loan): chia thưởng quỹ toàn hệ thống cho quý vừa đóng, cộng điểm vào ví theo cấp bậc đã chốt.",
           "schedule": "1/1 · 1/4 · 1/7 · 1/10 lúc 02:00 (GMT+8)"
         },
         "rank-reconcile": {
@@ -1401,7 +1400,7 @@
     },
     "orders": {
       "title": "Đơn hàng",
-      "description": "Hộp thư đơn, huỷ, tạo hộ người mua."
+      "description": "Hộp thư đơn, huỷ, đơn nhập tay."
     },
     "rma": {
       "title": "RMA",
@@ -1472,19 +1471,15 @@
     },
     "financeConfigs": {
       "title": "Cấu hình phí",
-      "description": "Phí nền tảng (dual-control), giá USD của 1 điểm, và tỷ giá hiển thị FX (Super Admin).",
+      "description": "Phí nền tảng (dual-control) và tỷ giá hiển thị FX (Super Admin).",
       "activeBanner": "Cấu hình phí đang hoạt động",
       "noActive": "Chưa có cấu hình hoạt động. Gửi mới và chờ kế toán duyệt.",
       "submitNew": "Gửi cấu hình",
       "createHeading": "Gửi cấu hình phí (chờ duyệt)",
-      "createHint": "API key chỉ gửi một lần — sau đó chỉ còn cờ đã thiết lập hay chưa. Giá USD/điểm chỉ Super Admin sửa; kế toán vẫn duyệt cấu hình.",
+      "createHint": "API key chỉ gửi một lần — sau đó chỉ còn cờ đã thiết lập hay chưa. Kế toán duyệt cấu hình.",
       "formError": "Phí nền tảng và commission phải là số từ 0 đến 100.",
-      "formErrorPointUsd": "USD của 1 điểm phải lớn hơn 0 và tối đa 100.",
       "platformFee": "Phí nền tảng",
       "commission": "Quỹ Global Fund (%GMV)",
-      "pointUsdValuePrefix": "1 điểm =",
-      "pointUsdValueUnit": "USD",
-      "pointUsdValueHint": "Mặc định 0.99999. Công thức: điểm = (hoa hồng TWD × TWD→USD) ÷ số này.",
       "gateway": "Gateway",
       "gatewayOptional": "Tên gateway (tuỳ chọn)",
       "apiKeyOptional": "API key (tuỳ chọn)",
@@ -1518,7 +1513,7 @@
     "fx": {
       "title": "Tỷ giá hiện giá trên website",
       "subtitle": "Nhập 1 đô Đài (TWD) đổi ra bao nhiêu USD, VND, MYR, SGD. Khách thấy giá theo tiền khu vực nhờ các số này.",
-      "ledgerNote": "Đơn hàng, phí shop và đối soát vẫn tính TWD. Điểm ví (ô 1 điểm = USD phía trên) là chuyện khác — không lấy từ các ô tỷ giá này.",
+      "ledgerNote": "Đơn hàng, phí shop và đối soát vẫn tính TWD. 1 điểm ví = 1 TWD — không lấy từ các ô tỷ giá này.",
       "asOf": "Cập nhật lúc",
       "source": "Cách cập nhật",
       "sourceManual": "Nhập tay trên trang này",
@@ -1609,7 +1604,6 @@
       "confirmDeleteDesc": "{email} sẽ bị xoá mềm. Thao tác này cần xác nhận."
     },
     "ordersPage": {
-      "createForBuyer": "Tạo hộ người mua",
       "buyer": "Người mua",
       "searchBuyer": "Tìm buyer theo tên hoặc email…",
       "productVariant": "Biến thể sản phẩm",
@@ -1632,8 +1626,7 @@
       "proofHistory": "Bill trước đó",
       "searchProduct": "Tìm sản phẩm, SKU hoặc biến thể…",
       "searchProductHint": "Sản phẩm, SKU, tùy chọn…",
-      "rejectPaymentDesc": "Từ chối chứng từ thanh toán của “{name}”? Người mua có thể tải chứng từ mới.",
-      "ledgerCheckoutNote": "Đơn admin luôn tính và ghi sổ TWD. Không áp dụng FX hiển thị."
+      "rejectPaymentDesc": "Từ chối chứng từ thanh toán của “{name}”? Người mua có thể tải chứng từ mới."
     },
     "rmaPage": {
       "pending": "Chờ duyệt",
@@ -1813,7 +1806,10 @@
         "gatewayRefRequired": "Nhập mã tham chiếu cổng để hoàn tất khoản rút đang PROCESSING.",
         "gatewayRefTooLong": "Mã tham chiếu cổng tối đa 128 ký tự.",
         "noteInvalid": "Ghi chú phải từ 3-500 ký tự."
-      }
+      },
+      "transferFailed": "Chuyển thất bại",
+      "transferFailedTitle": "Đánh dấu chuyển khoản thất bại",
+      "negativeWallet": "Ví thành viên đang âm: {balance}. Hãy kiểm tra trước khi duyệt hoặc chuyển tiền."
     },
     "walletAdjust": {
       "title": "Điều chỉnh ví",
@@ -1943,7 +1939,7 @@
       "credited": "Đã ghi nhận (đội)",
       "creditedTeam": "Đội",
       "creditedGlobal": "Toàn cầu",
-      "creditedLoyalty": "Trung thành",
+      "creditedLoyalty": "Chuyên cần",
       "suggestedAction": "Gợi ý",
       "selectMonth": "Chọn tháng có GMV để chạy.",
       "selectedMonth": "Đang chọn: {yearMonth}",
@@ -2067,7 +2063,7 @@
         "referral": "Hoa hồng giới thiệu",
         "team": "Hoa hồng đội nhóm",
         "global": "Chia sẻ lợi nhuận toàn cầu",
-        "loyalty": "Thưởng trung thành",
+        "loyalty": "Thưởng chuyên cần",
         "recipients": "{count} người nhận",
         "viewDetail": "Xem chi tiết",
         "hideDetail": "Ẩn chi tiết",
@@ -2125,7 +2121,7 @@
         "summaryReferral": "Giới thiệu",
         "summaryTeam": "Đội nhóm",
         "summaryGlobal": "Toàn cầu",
-        "summaryLoyalty": "Trung thành",
+        "summaryLoyalty": "Chuyên cần",
         "summaryCompanyKept": "Công ty giữ",
         "summaryGrandTotal": "Tổng chi trả",
         "markPaidTitle": "Đánh dấu kỳ đã chi",
@@ -2195,7 +2191,7 @@
           "nullMeaning": "Chưa cấu hình: coi như 0, quý khóa lúc 00:01 ngay ngày sau khi kết thúc."
         },
         "loyaltyBonusEnabled": {
-          "label": "Thưởng chuyên cần (全勤獎)",
+          "label": "Thưởng chuyên cần",
           "description": "Mỗi tháng có ít nhất một đơn đơn lẻ từ NT$2.000, đủ 12 tháng liên tiếp thì thưởng NT$28.000, nhận lặp lại được. Chuỗi đếm từ tháng bật (tắt rồi bật lại thì đếm lại). Tắt (mặc định) = không tính; thưởng đã trả vẫn giữ và vẫn bị thu hồi khi hoàn đơn."
         },
         "withdrawMinPoints": {
@@ -2971,7 +2967,7 @@
       "REFERRAL": "Giới thiệu",
       "TEAM": "Đội nhóm",
       "GLOBAL": "Toàn cầu",
-      "LOYALTY": "Trung thành",
+      "LOYALTY": "Chuyên cần",
       "ADJUST": "Điều chỉnh",
       "SELLER_PAYOUT": "Đối soát shop"
     },
@@ -3042,7 +3038,7 @@
       "REFERRAL": "Giới thiệu",
       "TEAM": "Đội nhóm",
       "GLOBAL": "Toàn cầu",
-      "LOYALTY": "Trung thành"
+      "LOYALTY": "Chuyên cần"
     },
     "commissionStatus": {
       "PENDING": "Chờ ghi có",
@@ -3053,7 +3049,7 @@
     "txReasonAll": "Tất cả lý do",
     "pillarReferral": "Giới thiệu — khi người bạn mời hoàn tất đơn ≥ NT$2.000, bạn nhận %. Trần 10% từ cấp Tổng tài (cấp 6) trở lên.",
     "pillarTeam": "Đội nhóm — thưởng chênh lệch cuối tháng trên doanh số mạng (không tính mua của chính bạn).",
-    "pillarLoyalty": "Trung thành — mỗi tháng cần ít nhất một đơn hoàn tất ≥ NT$2.000 (không cộng dồn đơn nhỏ); đủ 12 tháng liên tiếp → NT$28.000 TWD ghi có thành điểm. Gián đoạn tháng sẽ reset chuỗi.",
+    "pillarLoyalty": "Chuyên cần — mỗi tháng cần ít nhất một đơn hoàn tất ≥ NT$2.000 (không cộng dồn đơn nhỏ); đủ 12 tháng liên tiếp → NT$28.000 TWD ghi có thành điểm. Gián đoạn tháng sẽ reset chuỗi.",
     "pillarGlobal": "Toàn cầu — 2% doanh số sàn chia theo các cấp cao; cấp trống công ty giữ.",
     "rankSeller": "Người mua hàng",
     "rankLabel": "{name}",
@@ -3075,7 +3071,7 @@
     "rankProgressDone": "Đã đủ điều kiện — chờ hệ thống nâng cấp.",
     "bonusGuide": {
       "title": "Cách nhận thưởng",
-      "intro": "Có ba loại thưởng. Số tiền tính bằng TWD từ doanh số đã ghi nhận (không theo ngày đặt hay ngày giao), rồi quy đổi sang điểm khi ghi có ví (1 điểm = {usd} USD, qua FX). Khi rút, điểm đổi lại TWD. Lộ trình thăng cấp (Nhà phân phối trở lên) cần shop được duyệt.",
+      "intro": "Có ba loại thưởng. Số tiền tính bằng TWD từ doanh số đã ghi nhận (không theo ngày đặt hay ngày giao) và ghi có vào ví bằng điểm: 1 điểm = 1 TWD, phần lẻ bị bỏ. Lộ trình thăng cấp (Nhà phân phối trở lên) cần shop được duyệt.",
       "policyTitle": "Khi nào đơn được tính thưởng",
       "policyEligible": "Hoa hồng, PV hạng và đối soát shop chỉ dùng doanh số đã ghi nhận: đơn đã thanh toán, đã giao nhận, hết 7 ngày đổi trả, và không còn yêu cầu trả hàng / hoàn tiền đang mở. Trước đó đơn chưa vào GMV thưởng.",
       "policyPeriod": "Tháng thưởng là tháng dương lịch (GMT+8) khi đơn được ghi nhận — không phải tháng bạn đặt hay thanh toán. Ví dụ: mua và nhận ngày 31/08 → ghi nhận 07/09 → đơn tính vào tháng 9, không phải tháng 8.",
@@ -3128,12 +3124,11 @@
     "networkTreeCollapse": "Thu gọn",
     "networkViewTree": "Cây",
     "networkViewList": "Danh sách",
-    "pointsExplainer": "1 điểm = {usd} USD. Ví giữ điểm; khi rút quy đổi điểm → TWD để chuyển khoản, đồng thời hiển thị theo tiền khu vực của bạn.",
+    "pointsExplainer": "1 điểm = 1 TWD. Ví giữ điểm; khi rút, kế toán chuyển đúng số TWD bằng số điểm.",
     "pointsRateToday": "Hôm nay (khu vực của bạn): 1 điểm ≈ {amount}",
     "withdrawFiatEstimate": "Ước tính nhận (ngân hàng) ≈ {amount}",
     "fiatApprox": "≈ {amount}",
     "fiatLabel": "Tiền chuyển khoản (TWD)",
-    "pointsRateTwd": "Sổ / ngân hàng: 1 điểm ≈ {amount}",
     "withdrawRegionApprox": "≈ {amount} theo khu vực ({currency})",
     "fiatApproxRegion": "≈ {amount} ({currency})",
     "commissionsPayoutNote": "Số bên phải là điểm đã/ sắp ghi có ví. Cơ sở đơn là TWD từ doanh số đã ghi nhận (sau 7 ngày đổi trả), không theo ngày đặt hàng.",
@@ -3503,7 +3498,9 @@
     "rmaRefundAmountInvalid": "Đơn này không còn số tiền nào để hoàn.",
     "rmaPartialRefundNotAllowed": "Chỉ được hoàn toàn bộ đơn, không hoàn một phần.",
     "orderPaidAtInvalid": "Ngày thanh toán không hợp lệ.",
-    "regionInvalid": "Khu vực này hiện không khả dụng."
+    "regionInvalid": "Khu vực này hiện không khả dụng.",
+    "walletPayoutTransferFailed": "Đã ghi nhận chuyển thất bại, điểm đã trả về ví",
+    "accountWalletNotSettled": "Chưa đóng được tài khoản: ví phải bằng 0 và không còn yêu cầu rút đang xử lý."
   },
   "superAdmin": {
     "title": "Quản trị hệ thống",
@@ -4321,8 +4318,6 @@
     "facts": {
       "retained": "Công ty giữ lại",
       "slots": "Tổng số suất",
-      "fx": "Tỷ giá (TWD sang USD)",
-      "peg": "Giá trị điểm (USD)",
       "tax": "Thuế đã loại",
       "lockAt": "Quý bị khóa lúc",
       "snapshotAt": "Chốt lúc",
@@ -4394,7 +4389,9 @@
       "credited": "Đã ghi có vào ví: {amount} ({points} điểm).",
       "creditPending": "Đã chốt, đang ghi có: {amount} ({points} điểm).",
       "estimateNote": "Đây là số dự kiến. Số này thay đổi khi quý còn mở: quản trị viên vẫn có thể đổi suất và đơn vẫn có thể bị trả. Chưa có khoản nào được trả cho đến khi quý được khóa và chốt.",
-      "finalNote": "Quý đã khóa: đây là số cuối cùng, sẽ ghi có vào ví khi quý được chốt."
+      "finalNote": "Quý đã khóa: đây là số cuối cùng, sẽ ghi có vào ví khi quý được chốt.",
+      "activeSlots": "Cổ tức chủ nhượng quyền: {count} suất",
+      "subSlots": "Suất của tài khoản con: tổng {count} suất"
     },
     "title": "Cổ tức đã nhận",
     "intro": "Cổ tức theo quý đã ghi vào ví của bạn. Số tiền tính bằng TWD và điểm ví.",

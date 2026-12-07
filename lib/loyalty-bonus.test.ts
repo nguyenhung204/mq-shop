@@ -24,6 +24,6 @@ describe("12-month bonus texts", () => {
       { type: "COMMISSION_LOYALTY_CREDITED", title: "Server title", body: "Server body", meta: { amount: "28000" } },
       "vi",
     );
-    expect(out.title).toBe("Thưởng trung thành");
+    expect(out.title).toBe("Thưởng chuyên cần");
   });
 });

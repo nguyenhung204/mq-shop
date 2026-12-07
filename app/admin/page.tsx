@@ -137,12 +137,6 @@ const cards: {
     icon: Percent,
   },
   {
-    href: "/admin/promotions",
-    navKey: "promotions",
-    permissions: ["APPROVE_PROMO", "MANAGE_PROMO"],
-    icon: BadgePercent,
-  },
-  {
     href: "/admin/banners",
     navKey: "banners",
     permissions: ["MANAGE_CONTENT"],

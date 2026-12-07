@@ -115,12 +115,6 @@ const links: NavEntry[] = [
     icon: Calculator,
     sellerOnly: true,
   },
-  {
-    href: "/seller/promotions",
-    labelKey: "seller.nav.promotions",
-    icon: BadgePercent,
-    sellerOnly: true,
-  },
   { href: "/seller/rma", labelKey: "seller.nav.rma", icon: RotateCcw, sellerOnly: true },
   { href: "/seller/refunds", labelKey: "seller.nav.refunds", icon: Undo2, sellerOnly: true },
   {

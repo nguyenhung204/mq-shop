@@ -86,12 +86,12 @@ test.describe.serial("exports with data of our own", () => {
 
   test.beforeAll(async () => {
     test.setTimeout(240_000);
-    // commission + wallet data: referrer credited 310.00 pts, then a full refund claws back all 310.00 pts
+    // commission + wallet data: referrer credited 10000 pts, then a full refund claws back all of them
     ref = await createCreditedReferralOrder();
     const rma = await openRma(ref.buyer, ref.order.id);
     await ok(await ref.referrer.user.api.post(`rma/${rma.id}/approve`, {}));
     await completeRmaAfterApproval(ref.buyer, ref.referrer.user.api, rma.id);
-    await expect.poll(() => clawedBackCents(ref.order.id), { timeout: 20_000 }).toBe(31000n);
+    await expect.poll(() => clawedBackCents(ref.order.id), { timeout: 20_000 }).toBe(1_000_000n);
     // names that a spreadsheet would execute (profile API; shop names have no edit API)
     await ok(await ref.referrer.user.api.patch("users/me", { fullName: evil.refName }));
     await ok(await ref.buyer.api.patch("users/me", { fullName: evil.buyerName }));
@@ -148,13 +148,13 @@ test.describe.serial("exports with data of our own", () => {
     expect(new Set(com.data.map((r) => r.beneficiary_name))).toEqual(new Set([`'${evil.refName}`]));
     expect(new Set(wal.data.map((r) => r.user_name))).toEqual(new Set([`'${evil.refName}`]));
 
-    // commission rows: one CREDIT (+310.00 pts) and one REVERSAL (-310.00 pts); negative numbers are NOT apostrophe-prefixed
+    // commission rows: one CREDIT (+10000 pts) and one REVERSAL (-10000 pts); negative numbers are NOT apostrophe-prefixed
     const movements = com.data.map((r) => r.movement).sort();
     expect(movements).toEqual(["CREDIT", "REVERSAL"]);
     const credit = com.data.find((r) => r.movement === "CREDIT")!;
     const rev = com.data.find((r) => r.movement === "REVERSAL")!;
-    expect(c100(credit.wallet_points)).toBe(31000n);
-    expect(rev.wallet_points).toBe("-310");
+    expect(c100(credit.wallet_points)).toBe(1_000_000n);
+    expect(rev.wallet_points).toBe("-10000");
     expect(rev.original_ledger_id).toBe(credit.movement_id);
     // TOTAL lines vs recomputation, per movement and the wallet net
     for (const mv of ["CREDIT", "REVERSAL"]) {

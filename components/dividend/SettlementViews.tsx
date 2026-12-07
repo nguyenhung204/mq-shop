@@ -117,8 +117,6 @@ export function SettlementFacts({ s }: { s: SettlementView }) {
       {row(t("dividendSettlements.col.paid"), `${formatMoney(s.paidTotal, intl)} TWD`)}
       {row(t("dividendSettlements.facts.retained"), s.companyRetained ? `${formatMoney(s.companyRetained, intl)} TWD` : "—")}
       {row(t("dividendSettlements.facts.slots"), String(s.totalSlots))}
-      {row(t("dividendSettlements.facts.fx"), String(s.fxRateTwdUsd))}
-      {row(t("dividendSettlements.facts.peg"), String(s.pointUsdValue))}
       {row(t("dividendSettlements.facts.tax"), formatBps(s.taxBps))}
       {row(t("dividendSettlements.facts.lockAt"), formatDateTimeGmt8(s.lockAt, intl))}
       {row(t("dividendSettlements.facts.snapshotAt"), formatDateTimeGmt8(s.snapshotAt, intl))}

@@ -22,7 +22,7 @@ gives a browser page logged in as that user (English UI).
 | `support/backend-ctl.ts`: `runEligibility(orderId)`, `runReversalSweep()` | run the hourly cron steps that have no HTTP route (see below) |
 
 ```ts
-const s = await createCreditedReferralOrder();          // order total 100005, referrer credited 310.00 pts
+const s = await createCreditedReferralOrder();          // order total 100005, referrer credited 10000 pts
 const rma = await openRma(s.buyer, s.order.id);
 await ok(await s.referrer.user.api.post(`rma/${rma.id}/approve`, { refundAmount: "40000.00" }));
 await completeRmaAfterApproval(s.buyer, s.referrer.user.api, rma.id);
@@ -31,7 +31,7 @@ expect(await clawedBackCents(s.order.id)).toBe((s.creditedCents * 4000000n) / 10
 
 ## Numbers (why 100000, not 1000)
 Referral commission needs order subtotal >= 2000 TWD (hard-coded) and a rank >= 1 referrer; max rate is 10% (rank 6+).
-With the seeded FX 0.031 and default point value 0.99999: 100000 x 10% = 10000 TWD -> round2(10000 x 0.031 / 0.99999) = **310.00 points**,
+1 point = 1 TWD: 100000 x 10% = 10000 TWD = **10000 points**,
 no setting changed. Clawback per step = floor(C x cumulativeRefundCents / orderTotalCents) in hundredths; order total includes the 5 TWD shipping.
 
 ## Where SQL / non-HTTP is used (each has a comment in factory.ts)

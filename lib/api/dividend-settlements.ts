@@ -24,8 +24,6 @@ export type SettlementView = {
   counts: { pending: number; credited: number; skippedZero: number; skippedNoWallet: number } | null;
   taxBps: number;
   rateIntervals: unknown;
-  fxRateTwdUsd: number;
-  pointUsdValue: number;
   lockAt: string;
   snapshotAt: string;
   reportHash: string;
@@ -100,6 +98,10 @@ export const dividendCreditsApi = {
 
 /** GET /dividend/my-estimate: MY slots at the end of a quarter and the expected dividend (an estimate until the quarter is locked). */
 export type MyDividendEstimate = {
+  /** slots valid right now, whatever quarter is being looked at */
+  active: { slots: number; expiresAt: string | null };
+  /** my own sub-account tree (not the referral tree) */
+  subAccounts: { slots: number; items: Array<{ userId: string; fullName: string | null; email: string; slots: number; expiresAt: string | null }> };
   quarter: string;
   currentQuarter: string;
   closed: boolean;

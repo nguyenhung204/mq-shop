@@ -955,7 +955,7 @@ function CommissionReportInner() {
               <StatCard label={tr("companyKeptTotal")} value={formatMoneyExact(data.kpi?.companyKeptTotal ?? "0")} />
               <StatCard
                 label={tr("roundingDifference")}
-                value={`${formatMoneyExact(data.roundingDifference?.twd ?? "0")} + ${stripZeroFraction(data.roundingDifference?.points ?? "0")} PTS`}
+                value={formatMoneyExact(data.roundingDifference?.twd ?? "0")}
               />
               {data.globalFxAsOf ? (
                 <StatCard

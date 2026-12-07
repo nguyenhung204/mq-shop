@@ -24,7 +24,6 @@ import { PaginationBar } from "@/components/ui/PaginationBar";
 import { AdminCardListSkeleton } from "@/components/ui/Skeleton";
 import { useAdminShops } from "@/lib/queries/admin";
 import { getErrorMessage } from "@/lib/queries/utils";
-import { POINT_USD_VALUE, formatPointUsdValue } from "@/lib/points";
 import { localizeDecimalString, getMoneyInputErrorMessage, parseLocaleMoneyInput } from "@/lib/money";
 
 const STATUSES: Array<FinanceConfigStatus | ""> = [
@@ -37,7 +36,6 @@ const STATUSES: Array<FinanceConfigStatus | ""> = [
 type FormState = {
   platformFeePercent: string;
   commissionPercent: string;
-  pointUsdValue: string;
   gatewayName: string;
   apiKey: string;
   secretKey: string;
@@ -47,7 +45,6 @@ type FormState = {
 const emptyForm = (locale: string | null): FormState => ({
   platformFeePercent: localizeDecimalString("5.00", locale ?? "en"),
   commissionPercent: localizeDecimalString("2.00", locale ?? "en"),
-  pointUsdValue: localizeDecimalString(POINT_USD_VALUE, locale ?? "en"),
   gatewayName: "",
   apiKey: "",
   secretKey: "",
@@ -107,26 +104,9 @@ function buildBody(
       }),
     };
   }
-  const pu = parseLocaleMoneyInput(form.pointUsdValue, {
-    locale,
-    maxDecimals: 8,
-    allowZero: false,
-    allowNegative: false,
-    max: 100,
-  });
-  if (!pu.ok) {
-    return {
-      error: getMoneyInputErrorMessage(pu.error, t, {
-        locale,
-        maxDecimals: 8,
-        max: 100,
-      }),
-    };
-  }
   const body: CreateFinanceConfigBody = {
     platformFeePercent: pf.canonical,
     commissionPercent: cm.canonical,
-    pointUsdValue: pu.canonical,
   };
   const gateway = form.gatewayName.trim();
   if (gateway) body.gatewayName = gateway;
@@ -142,10 +122,6 @@ function formatWhen(iso: string | null | undefined): string {
   } catch {
     return iso;
   }
-}
-
-function pointUsdLine(t: (key: string, vars?: Record<string, string>) => string, raw?: string | null): string {
-  return t("common.onePointUsd", { usd: formatPointUsdValue(raw) });
 }
 
 function isYearMonth(value: string): boolean {
@@ -246,9 +222,6 @@ function FinanceConfigsInner() {
                       commissionPercent:
                         localizeDecimalString(active?.commissionPercent?.trim(), locale ?? "en") ||
                         defaults.commissionPercent,
-                      pointUsdValue:
-                        localizeDecimalString(active?.pointUsdValue?.trim(), locale ?? "en") ||
-                        defaults.pointUsdValue,
                     });
                   }
                   return next;
@@ -300,28 +273,6 @@ function FinanceConfigsInner() {
                   }
                   required
                 />
-              </label>
-              <label className="space-y-1 text-sm sm:col-span-2">
-                <span className="text-mq-text-muted">
-                  {t("admin.financeConfigs.pointUsdValuePrefix")}
-                </span>
-                <div className="flex items-center gap-2">
-                  <input
-                    className="mq-input"
-                    inputMode="decimal"
-                    value={form.pointUsdValue}
-                    onChange={(e) =>
-                      setForm({ ...form, pointUsdValue: e.target.value })
-                    }
-                    required
-                  />
-                  <span className="text-sm text-mq-text-muted shrink-0">
-                    {t("admin.financeConfigs.pointUsdValueUnit")}
-                  </span>
-                </div>
-                <span className="text-xs text-mq-text-muted">
-                  {t("admin.financeConfigs.pointUsdValueHint")}
-                </span>
               </label>
               <label className="space-y-1 text-sm sm:col-span-2">
                 <span className="text-mq-text-muted">
@@ -448,9 +399,6 @@ function FinanceConfigsInner() {
                   {t("admin.financeConfigs.commission")}:{" "}
                   <strong>{formatPercent(active.commissionPercent)}</strong>
                 </span>
-                <span>
-                  <strong>{pointUsdLine(t, active.pointUsdValue)}</strong>
-                </span>
                 {active.gatewayName ? (
                   <span>
                     {t("admin.financeConfigs.gateway")}:{" "}
@@ -519,8 +467,6 @@ function FinanceConfigsInner() {
                   {" · "}
                   {t("admin.financeConfigs.commission")}:{" "}
                   <strong>{formatPercent(cfg.commissionPercent)}</strong>
-                  {" · "}
-                  <strong>{pointUsdLine(t, cfg.pointUsdValue)}</strong>
                 </p>
                 <p className="text-mq-text-muted">
                   {cfg.gatewayName

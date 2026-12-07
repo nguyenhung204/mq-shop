@@ -703,8 +703,8 @@ export const NOTIFICATION_TYPE_COPY: Record<
       body: "Thưởng toàn cầu {amount} đã vào ví.",
     },
     COMMISSION_LOYALTY_CREDITED: {
-      title: "Thưởng trung thành",
-      body: "Thưởng trung thành {amount} đã vào ví.",
+      title: "Thưởng chuyên cần",
+      body: "Thưởng chuyên cần {amount} đã vào ví.",
     },
     COMMISSION_REFERRAL_TRIGGERED: {
       title: "Kích hoạt hoa hồng",
@@ -1093,8 +1093,8 @@ export const NOTIFICATION_TYPE_COPY: Record<
       body: "全球獎金 {amount} 已入帳。",
     },
     COMMISSION_LOYALTY_CREDITED: {
-      title: "忠誠獎金",
-      body: "忠誠獎金 {amount} 已入帳。",
+      title: "全勤獎",
+      body: "全勤獎 {amount} 已入帳。",
     },
     COMMISSION_REFERRAL_TRIGGERED: {
       title: "推薦佣金已觸發",

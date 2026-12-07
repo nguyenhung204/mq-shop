@@ -3,6 +3,8 @@ import type { MyDividendEstimate } from "@/lib/api/dividend-settlements";
 import { buildMyEstimateView } from "./my-estimate-view";
 
 const base = (over: Partial<MyDividendEstimate> = {}): MyDividendEstimate => ({
+  active: { slots: 3, expiresAt: null },
+  subAccounts: { slots: 0, items: [] },
   quarter: "2026Q4",
   currentQuarter: "2026Q4",
   closed: false,
@@ -25,7 +27,20 @@ describe("buildMyEstimateView", () => {
       expiredEarly: false,
       now: "75 TWD",
       credited: null,
+      active: { slots: 3, expiry: null },
+      subAccounts: { total: 0, rows: [] },
     });
+  });
+  it("MQ-10: my slots valid now and each sub-account, named by email when it has no name", () => {
+    const v = buildMyEstimateView(
+      base({
+        active: { slots: 7, expiresAt: "2026-12-31T04:00:00.000Z" },
+        subAccounts: { slots: 3, items: [{ userId: "c1", fullName: null, email: "c@x.co", slots: 3, expiresAt: null }] },
+      }),
+    );
+    expect(v.active.slots).toBe(7);
+    expect(v.active.expiry).toContain("2026");
+    expect(v.subAccounts).toEqual({ total: 3, rows: [{ id: "c1", name: "c@x.co", slots: 3, expiry: null }] });
   });
   it("a locked quarter is final", () => {
     const v = buildMyEstimateView(base({ locked: true, estimate: { currentNtd: 1444 } }));

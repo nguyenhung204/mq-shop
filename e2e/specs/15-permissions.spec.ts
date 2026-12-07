@@ -23,7 +23,7 @@ import { discoverIds, fillRoute, listAppRoutes, NIL_UUID, settleAfterGoto, viewe
  *    (so WAREHOUSE/CS are refused on /seller/inventory|rma|orders although those pages list them: dead code, not a leak).
  *  - Alias pages that only redirect (notifications/new|catalog, super-admin) use the target page's guard.
  *    /admin/fx-rates is NOT an alias: it is its own page for ADMIN + SUPER_ADMIN (server: CONFIG_SYS ADMIN=P, ACCOUNTANT=N).
- *  - /admin/rank-tree is hidden (made-up members): every staff role is sent back to /admin.
+ *  - /admin/rank-tree is hidden (made-up members) and /admin/promotions too (MQ-15): every staff role is sent back to /admin.
  *  - Where the table is ambiguous, the matching API call decides (see the API matrix further down).
  */
 type Role = RoleName;
@@ -66,7 +66,7 @@ const UI_MATRIX: Record<string, UiRule> = {
   "/admin/platform-staff": { allow: [AD, SA] },
   "/admin/products": { allow: [AD, SA] },
   "/admin/products-view": { allow: [AD, SA] }, // WAREHOUSE: GET /products is 403 (M1)
-  "/admin/promotions": { allow: [AD, SA] },
+  "/admin/promotions": { allow: STAFF, landing: "/admin" }, // hidden page (MQ-15)
   "/admin/rank-tree": { allow: STAFF, landing: "/admin" }, // hidden page
   "/admin/rbac": { allow: [SA] },
   "/admin/refund-cases": { allow: [CS, AC, AD, SA] },
@@ -115,6 +115,8 @@ test.describe("A. matrix completeness", () => {
     for (const route of guardedRoutes.filter((r) => r.startsWith("/admin"))) {
       const file = path.join(appDir, route, "page.tsx");
       const src = fs.readFileSync(file, "utf8");
+      const layout = path.join(appDir, route, "layout.tsx");
+      if (fs.existsSync(layout) && /redirect\(/.test(fs.readFileSync(layout, "utf8"))) continue; // hidden by its layout
       if (/redirect\(/.test(src) && !/<AuthGuard/.test(src)) continue; // alias page: covered by its target
       const m = src.match(/<AuthGuard[^>]*?roles=\{\[([^\]]*)\]\}/s);
       const pageRoles = m ? [...m[1].matchAll(/"([A-Z_]+)"/g)].map((x) => x[1]) : null;
@@ -202,10 +204,10 @@ test.describe("C. role x route (UI guard)", () => {
 // /admin/audit-logs was shown to ACCOUNTANT and /admin/landing-cost to CS although the page refuses them.
 // The server refuses them too (logic sheet #37). /admin/rank-tree is hidden from every role.
 const MENU_MUST_NOT_SHOW: Record<string, string[]> = {
-  ACCOUNTANT: ["/admin/audit-logs", "/admin/fx-rates", "/admin/rank-tree"],
+  ACCOUNTANT: ["/admin/audit-logs", "/admin/fx-rates", "/admin/rank-tree", "/admin/promotions"],
   CS: ["/admin/landing-cost"],
-  ADMIN: ["/admin/finance/configs", "/admin/rank-tree"],
-  SUPER_ADMIN: ["/admin/rank-tree"],
+  ADMIN: ["/admin/finance/configs", "/admin/rank-tree", "/admin/promotions"],
+  SUPER_ADMIN: ["/admin/rank-tree", "/admin/promotions"],
   WAREHOUSE: ["/admin/products-view", "/admin/transfers"],
 };
 const MENU_MUST_SHOW: Record<string, string[]> = {

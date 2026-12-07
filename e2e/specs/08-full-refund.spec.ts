@@ -9,7 +9,7 @@ import { getRma, uiPageFor } from "../support/ui";
 
 /**
  * MQ-02: only a whole order can be refunded. A refund takes back 100% of the commission credited for the order.
- * The referral commission needs a subtotal >= 2000 TWD, so the order is 100000 (+5 shipping); the referrer earns 310.00 points
+ * The referral commission needs a subtotal >= 2000 TWD, so the order is 100000 (+5 shipping); the referrer earns 10000 points
  * (see factory.createCreditedReferralOrder).
  */
 test.describe.configure({ timeout: 180_000 });
@@ -29,7 +29,7 @@ async function setup(): Promise<ReferralSetup & { total: bigint }> {
 
 test("buyer opens RMA in the UI; the seller dialog has no amount field; the full refund claws back all commission", async ({ browser }) => {
   const s = await setup();
-  expect(s.creditedCents).toBe(31000n); // 310.00 points
+  expect(s.creditedCents).toBe(1_000_000n); // 10000 TWD = 10000 points
   const orderId = s.order.id;
 
   const buyerUi = await uiPageFor(browser, s.buyer);
@@ -90,14 +90,14 @@ test("an amount below the order total is refused for seller and staff (RMA_PARTI
 test("referrer wallet short of points: full clawback at once, negative balance, withdraw and transfer blocked until covered (MQ-04)", async ({ browser }) => {
   const s = await setup();
   await setWalletPin(s.referrer.user, "123456");
-  await adjustWallet(s.referrer.user.id, "-300.00", "e2e: leave 10.00 of 310.00 points"); // admin debit
+  await adjustWallet(s.referrer.user.id, "-9990.00", "e2e: leave 10 of 10000 points"); // admin debit
   expect((await walletOf(s.referrer.user)).availableCents).toBe(1000n);
 
   const rma = await openRma(s.buyer, s.order.id);
   await ok(await s.referrer.user.api.post(`rma/${rma.id}/approve`, {}));
   await completeRmaAfterApproval(s.buyer, s.referrer.user.api, rma.id);
-  await expectClawed(s.order.id, s.creditedCents); // 310.00 taken from 10.00
-  expect((await walletOf(s.referrer.user)).availableCents).toBe(-30000n);
+  await expectClawed(s.order.id, s.creditedCents); // 10000 taken from 10
+  expect((await walletOf(s.referrer.user)).availableCents).toBe(-999_000n);
   expect((await commissionRowsOfOrder(s.order.id)).find((r) => r.type === "REFERRAL")!.status).toBe("VOID");
 
   const bankInfo = { bankName: "B", accountNumber: "1", accountName: "N" };
@@ -114,7 +114,7 @@ test("referrer wallet short of points: full clawback at once, negative balance, 
   for (const path of ["/wallet", "/wallet/withdraw", "/wallet/p2p"]) {
     await ui.page.goto(path);
     await expect(ui.page.getByText("Your wallet balance is negative").first(), path).toBeVisible();
-    await expect(ui.page.getByText("-300 points").first(), path).toBeVisible();
+    await expect(ui.page.getByText("-9,990 points").first(), path).toBeVisible();
   }
   await ui.page.goto("/wallet/withdraw");
   await expect(ui.page.getByRole("button", { name: "Submit withdrawal", exact: true })).toBeDisabled();
@@ -124,11 +124,11 @@ test("referrer wallet short of points: full clawback at once, negative balance, 
   const admin = await uiPageFor(browser, { api: await apiAs("SUPER_ADMIN") });
   await admin.page.goto("/admin/users");
   await admin.page.getByPlaceholder("Search by email or name…").fill(s.referrer.user.email);
-  const cell = admin.page.getByRole("cell", { name: "-300 points", exact: true });
+  const cell = admin.page.getByRole("cell", { name: "-9,990 points", exact: true });
   await expect(cell).toBeVisible();
   await expect(cell).toHaveClass(/text-red-600/);
   await admin.context.close();
 
-  await adjustWallet(s.referrer.user.id, "500.00", "e2e: new points cover the debt first");
+  await adjustWallet(s.referrer.user.id, "10190.00", "e2e: new points cover the debt first");
   expect((await walletOf(s.referrer.user)).availableCents).toBe(20000n);
 });

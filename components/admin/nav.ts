@@ -288,13 +288,6 @@ export const adminNavItems: AdminNavItem[] = [
     group: "finance_mlm",
   },
   {
-    href: "/admin/promotions",
-    labelKey: "admin.nav.promotions",
-    icon: BadgePercent,
-    permissions: ["APPROVE_PROMO", "MANAGE_PROMO"],
-    group: "marketing",
-  },
-  {
     href: "/admin/banners",
     labelKey: "admin.nav.banners",
     icon: ImageIcon,

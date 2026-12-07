@@ -477,6 +477,20 @@ export function useRejectWalletPayout() {
   });
 }
 
+export function useTransferFailedWalletPayout() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+      adminWalletPayoutApi.transferFailed(id, { reason }),
+    onSuccess: () => {
+      suppressNotificationToasts();
+      toast.success(tt("toast.walletPayoutTransferFailed"));
+      void qc.invalidateQueries({ queryKey: adminWalletKeys.all });
+    },
+    onError: (e) => toast.error(walletErrorMessage(e, tt("admin.common.failed"))),
+  });
+}
+
 export function useProcessWalletPayout() {
   const qc = useQueryClient();
   const idempotency = useMemo(() => createIdempotencyKeyStore(), []);

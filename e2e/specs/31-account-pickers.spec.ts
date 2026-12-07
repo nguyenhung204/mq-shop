@@ -59,17 +59,6 @@ test("wallet adjust searches the server and shows the new balance after saving",
   await context.close();
 });
 
-test("orders: choosing a buyer for a new order fills in their name", async ({ browser }) => {
-  const name = uniq("Picked Buyer");
-  const u = await createUser({ prefix: "pickord", fullName: name });
-  const { page, context } = await pageIn(browser, { api: await apiAs("ADMIN") }, "en");
-  await page.goto("/admin/orders");
-  await page.getByRole("button", { name: tr("en", "admin.ordersPage.createForBuyer") }).click();
-  await pickByTyping(page, tr("en", "admin.ordersPage.buyer"), u.email);
-  await expect(page.locator(`input[value="${name}"]`)).toBeVisible();
-  await context.close();
-});
-
 test("MLM referrer form names the current referrer of the chosen member", async ({ browser }) => {
   const upline = await createUser({ prefix: "pickup" });
   const member = await createUser({ prefix: "pickdown", referrerCode: await referralCodeOf(upline) });

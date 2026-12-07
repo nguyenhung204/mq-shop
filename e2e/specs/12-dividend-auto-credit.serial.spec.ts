@@ -26,18 +26,8 @@ const FROM_Q = "dividendAutoCreditFromQuarter";
 
 // ---- independent BigInt oracle -------------------------------------------------------------------------------------
 
-/** "0.031" -> {n: 31n, d: 1000n} */
-function frac(s: string): { n: bigint; d: bigint } {
-  const [w, f = ""] = String(s).split(".");
-  return { n: BigInt(w + f), d: 10n ** BigInt(f.length) };
-}
-/** points in hundredths: whole points, cut (MQ-03) = floor(TWD * fx / peg) * 100 */
-function pointsOracle(twd: bigint, fx: string, peg: string): bigint {
-  const a = frac(fx), b = frac(peg);
-  const num = twd * 100n * a.n * b.d;
-  const den = a.d * b.n;
-  return (num / (den * 100n)) * 100n;
-}
+/** points in hundredths of a whole-TWD share: 1 point = 1 TWD */
+const pointsOracle = (twd: bigint): bigint => twd * 100n;
 /** slots -> whole-TWD share = floor(pool_cents * slots / (total * 100)) */
 const shareTwd = (poolCents: bigint, slots: bigint, total: bigint) => (poolCents * slots) / (total * 100n);
 const cents2 = (c: bigint) => `${c / 100n}.${String(c % 100n).padStart(2, "0")}`;
@@ -98,8 +88,6 @@ test("dividend auto credit: off by default, needs the first quarter, pays each a
     expect(rates.n, "no dividend rate row in force => default 10%").toBe("0");
     const [ordersIn] = await sql<{ n: string }>(`SELECT COUNT(*)::text AS n FROM orders WHERE sales_eligible_at >= $1 AND sales_eligible_at < $2`, [new Date(start), new Date(end)]);
     expect(ordersIn.n, `no foreign order rewarded inside ${QX}`).toBe("0");
-    const [fxRow] = await sql<{ rate: string; age_days: string }>(`SELECT rate::text AS rate, EXTRACT(EPOCH FROM (now() - effective_at)) / 86400 AS age_days FROM fx_rates WHERE quote_currency = 'USD' AND effective_at <= now() ORDER BY effective_at DESC LIMIT 1`);
-    expect(Number(fxRow.age_days), "fx rate must be at most 7 days old or the snapshot is refused").toBeLessThan(7);
     const rep0 = await ok<any>(await sa.get(`admin/dividend/quarters/${QX}/report`));
     expect(rep0.locked, `${QX} is locked`).toBe(true);
 
@@ -215,8 +203,6 @@ test("dividend auto credit: off by default, needs the first quarter, pays each a
     expect(BigInt(s.remainder.cents)).toBe(remainderCents);
     expect(s.totalSlots).toBe(Number(total));
     expect(s.itemCount).toBe(holders.length);
-    expect(Number(s.fxRateTwdUsd)).toBe(Number(fxRow.rate)); // the latest fx row was frozen
-    expect(Number(s.pointUsdValue)).toBeGreaterThan(0);
     expect(det.items).toHaveLength(holders.length);
     // every holder (ours and foreign): amount, points and status as the oracle says
     const mine = new Set(accounts.map((a) => a.u.id));
@@ -226,7 +212,7 @@ test("dividend auto credit: off by default, needs the first quarter, pays each a
       expect(item, `item of ${h.userId}`).toBeTruthy();
       expect(item.slots).toBe(Number(h.slots));
       expect(BigInt(item.amountTwd.cents)).toBe(h.twd * 100n);
-      const pts = pointsOracle(h.twd, String(s.fxRateTwdUsd), String(s.pointUsdValue));
+      const pts = pointsOracle(h.twd);
       expect(item.points).toBe(cents2(pts));
       const [u] = await sql<{ status: string; has_wallet: boolean }>(`SELECT u.status, EXISTS (SELECT 1 FROM wallets w WHERE w.user_id = u.id) AS has_wallet FROM users u WHERE u.id = $1`, [h.userId]); // SQL: read
       const payable = pts > 0n && h.twd > 0n && !!u && u.status !== "DELETED" && u.status !== "PENDING_ACTIVATION" && u.has_wallet;
@@ -236,7 +222,7 @@ test("dividend auto credit: off by default, needs the first quarter, pays each a
     }
     for (const [i, a] of expected.entries()) {
       const item = det.items.find((x: any) => x.userId === a.u.id);
-      const pts = pointsOracle(a.twd, String(s.fxRateTwdUsd), String(s.pointUsdValue));
+      const pts = pointsOracle(a.twd);
       expect(item.status).toBe("CREDITED");
       expect(item.walletTxId).toBeTruthy();
       const rows = await tx(a.u.id);
@@ -257,7 +243,7 @@ test("dividend auto credit: off by default, needs the first quarter, pays each a
       const row = ownerUi.page.locator("tbody tr").first();
       await expect(row).toContainText(`${QX.slice(0, 4)} Q${QX.slice(5)}`);
       // MQ-07: the points cell shows a whole number
-      await expect(row.getByRole("cell", { name: String(pointsOracle(a.twd, String(s.fxRateTwdUsd), String(s.pointUsdValue)) / 100n), exact: true })).toBeVisible();
+      await expect(row.getByRole("cell", { name: String(pointsOracle(a.twd) / 100n), exact: true })).toBeVisible();
       await expect(row).toContainText("Credited");
       await ownerUi.context.close();
       void i;

@@ -27,7 +27,10 @@ async function screens(browser: Browser, on: boolean) {
     await admin.page.locator("#ym-input").fill("2001-02");
     await admin.page.getByRole("button", { name: tr(locale, "admin.mlm.commissionReport.load") }).click();
     await expect(admin.page.getByText(tr(locale, "admin.mlm.commissionReport.summaryTeam"), { exact: true }).first()).toBeVisible();
-    await expect(admin.page.getByText(tr(locale, "admin.mlm.commissionReport.summaryLoyalty"), { exact: true })).toHaveCount(count);
+    const loyaltyCard = admin.page.getByText(tr(locale, "admin.mlm.commissionReport.summaryLoyalty"), { exact: true });
+    // zh-TW names the card and the section below it the same (全勤獎), so "on" only asks for at least one
+    if (on) await expect(loyaltyCard.first()).toBeVisible();
+    else await expect(loyaltyCard).toHaveCount(0);
     await admin.context.close();
   }
 }

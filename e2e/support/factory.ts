@@ -222,7 +222,7 @@ export interface ReferralSetup {
  * Referrer (seller, rank 6 = 10% referral rate, with the SKU) + buyer registered under them + one order of `quantity` units paid (MOCK),
  * delivered, then pushed past the 7-day hold so the REFERRAL commission is credited to the referrer's wallet.
  * Defaults: unitPrice 100000 TWD (+ 5 shipping) => subtotal 100000 >= the 2000 referral minimum, commission 10000 TWD,
- * 10000 * 0.031 / 0.99999 = 310.00 points. The RMA window is re-opened afterwards (see SQL comments) so a refund can still be requested.
+ * 10000 TWD = 10000 points. The RMA window is re-opened afterwards (see SQL comments) so a refund can still be requested.
  */
 /** Referrer (seller, rank 6) + referred buyer + DELIVERED order, not yet past the 7-day hold (no commission row yet). */
 export async function createDeliveredReferralOrder(opts: { unitPrice?: string; quantity?: number; referrerRank?: number } = {}): Promise<{ referrer: TestSeller; buyer: TestUser; order: any }> {
