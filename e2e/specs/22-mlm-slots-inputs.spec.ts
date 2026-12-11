@@ -82,7 +82,8 @@ async function runToastCell(c: ToastCell): Promise<ResultRow[]> {
       row(rows, v.id, raw, expected, `${msg ?? "(no message)"} | kept=${kept} | req=${c.reqs.count() - n0}`, exp.code);
     } else {
       // accepted: a request leaves (fulfilled by the test) and no validation toast is shown
-      await expect.poll(() => c.reqs.count() - n0, { message: `${v.id} typed ${JSON.stringify(raw)} should reach the network`, timeout: 4000 }).toBe(1);
+      // the request always leaves, but on a loaded machine it has been seen almost 5 s after the click
+      await expect.poll(() => c.reqs.count() - n0, { message: `${v.id} typed ${JSON.stringify(raw)} should reach the network`, timeout: 15000 }).toBe(1);
       const body = (c.onRequest?.() ?? []).at(-1);
       const okPayload = c.payloadOf ? c.payloadOf(exp.canonical)(body) : true;
       row(rows, v.id, raw, `accepted ${exp.canonical} | payload=true`, `accepted ${exp.canonical} | payload=${okPayload}`, "ok");
