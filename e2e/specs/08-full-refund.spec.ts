@@ -68,7 +68,7 @@ test("buyer opens RMA in the UI; the seller dialog has no amount field; the full
   expect(referral.status).toBe("VOID");
 });
 
-test("an amount below the order total is refused for seller and staff (RMA_PARTIAL_REFUND_NOT_ALLOWED); another shop is 403", async () => {
+test("an amount below the order total is refused for seller and staff (RMA_PARTIAL_REFUND_NOT_ALLOWED); another shop is 404", async () => {
   const s = await setup();
   const rma = await openRma(s.buyer, s.order.id);
   const callers = [s.referrer.user.api, await apiAs("SUPER_ADMIN"), await apiAs("ADMIN"), await apiAs("CS"), await apiAs("WAREHOUSE")];
@@ -79,7 +79,7 @@ test("an amount below the order total is refused for seller and staff (RMA_PARTI
   }
   const other = await createSellerWithSku({ prefix: "other" });
   for (const body of [{ refundAmount: "100.00" }, {}]) {
-    expect((await other.user.api.post(`rma/${rma.id}/approve`, body)).status(), JSON.stringify(body)).toBe(403);
+    expect((await other.user.api.post(`rma/${rma.id}/approve`, body)).status(), JSON.stringify(body)).toBe(404); // answers like an unknown id
   }
   expect((await getRma(s.buyer.api, rma.id)).status).toBe("REQUESTED");
   expect(await clawedBackCents(s.order.id)).toBe(0n);

@@ -245,7 +245,7 @@ for (const locale of LOCALES) {
       await input.fill(raw);
       await input.blur();
       await form.getByRole("button", { name: tr(locale, "storefront.applyPrice") }).click();
-      const expectedParam = Number(exp.canonical) === 0 ? null : String(Number(exp.canonical)); // the app sends the number: 100.50 -> 100.5
+      const expectedParam = String(Number(exp.canonical)); // the app sends the number, zero included: 100.50 -> 100.5, 0 -> 0
       let actualParam: string | null = "(no navigation)";
       try { await expect.poll(() => new URL(page.url()).searchParams.get("minPrice"), { timeout: 3000 }).toBe(expectedParam); actualParam = expectedParam; } catch { actualParam = new URL(page.url()).searchParams.get("minPrice") ?? "(none)"; }
       row(rows, v.id, raw, `minPrice=${expectedParam}`, `minPrice=${actualParam}`);

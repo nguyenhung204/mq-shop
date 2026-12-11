@@ -3,7 +3,7 @@ import { anon, ok } from "../support/api";
 import { sql } from "../support/db";
 import { createUser } from "../support/factory";
 import { fillVerifyOtpUi, ipContext, newEmail, startRegistrationUi, userByEmail, userById, wrongOtp } from "../support/identity";
-import { latestOtp } from "../support/otp";
+import { latestOtp, loggedOtps } from "../support/otp";
 import { watchHealth } from "../support/cart-ui";
 import { runSubAccountExpirySweep } from "../support/backend-ctl-subexpiry";
 import { findRawKeys, visibleTextOf } from "../support/perm-ui";
@@ -241,8 +241,9 @@ test("7-day rule: an unclaimed sub-account is released after 7 days (slot back, 
     await context.close();
     // the freed e-mail can be registered again right away
     const api = await anon();
+    const seen = loggedOtps(staleEmails[i]).length; // the sub-account invite already logged a code for this address
     await ok(await api.post("auth/register", { email: staleEmails[i], fullName: "Back again" }));
-    await ok(await api.post("auth/register/verify-otp", { email: staleEmails[i], otp: await latestOtp(staleEmails[i]), password: DEFAULT_PASSWORD }), [200, 201]);
+    await ok(await api.post("auth/register/verify-otp", { email: staleEmails[i], otp: await latestOtp(staleEmails[i], 10_000, seen), password: DEFAULT_PASSWORD }), [200, 201]);
     expect(await userByEmail(staleEmails[i])).toMatchObject({ status: "ACTIVE", parent_account_id: null });
   }
   // another sweep changes nothing: the released stay released, the 6d23h rows stay pending
