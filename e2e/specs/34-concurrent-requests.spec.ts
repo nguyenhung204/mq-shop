@@ -78,7 +78,21 @@ test("refund steps fired 30 times: one return, completed once, commission taken 
   await ok(await s.buyer.api.post(`rma/${id}/return-shipped`, { trackingCode: "TRK-0001", carrier: "E2E" }));
   await ok(await seller.post(`rma/${id}/return-received`, {}));
   await ok(await seller.post(`rma/${id}/accept-return`, {}));
-  await ok(await seller.ctx.post(`rma/${id}/refund-proof`, { multipart: { proof: { name: "p.png", mimeType: "image/png", buffer: PNG } }, headers: { "idempotency-key": crypto.randomUUID() } }));
+  // BUG-015: the Idempotency-Key is optional on refund-proof. 30 uploads with one key store one file; the same key again
+  // replays it; without a key it works as before (the new upload replaces the proof)
+  const proof = (headers: Record<string, string>) =>
+    seller.ctx.post(`rma/${id}/refund-proof`, { multipart: { proof: { name: "p.png", mimeType: "image/png", buffer: PNG } }, headers });
+  const proofUrl = async () => (await sql<{ u: string | null }>("select refund_proof_url u from rma_requests where id=$1", [id]))[0].u;
+  const key = crypto.randomUUID();
+  const statuses = await Promise.all(Array.from({ length: N }, () => proof({ "idempotency-key": key }).then((r) => r.status())));
+  expect(statuses.filter((c) => c === 200).length).toBeGreaterThan(0);
+  expect(statuses.every((c) => c === 200 || c === 409)).toBe(true);
+  const first = await proofUrl();
+  expect(first).toBeTruthy();
+  expect((await proof({ "idempotency-key": key })).status()).toBe(200);
+  expect(await proofUrl()).toBe(first);
+  await ok(await proof({}));
+  expect(await proofUrl()).not.toBe(first);
   await ok(await seller.post(`rma/${id}/refund-sent`, {}));
   expect(await volley(N, () => s.buyer.api.post(`rma/${id}/confirm-completed`, {}))).toEqual({ good: 1, server: 0 });
   await expect.poll(async () => (await walletOf(s.referrer.user)).availableCents, { timeout: 20_000 }).toBe(0n);
