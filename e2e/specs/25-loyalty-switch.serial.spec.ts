@@ -41,6 +41,9 @@ test.afterAll(async () => {
 });
 
 test("MQ-08 off by default, ADMIN reads but cannot switch, SUPER_ADMIN switches it on and off", async ({ browser }) => {
+  // BUG-022: three rounds of screens() (3 languages x seller + admin page) are 18 page loads: the default 60 s is too
+  // short on a 2-CPU machine
+  test.setTimeout(180_000);
   const admin = await apiAs("ADMIN");
   expect((await settingOf(admin, KEY)).value).toBe(false);
   expect((await errOf(await putSetting(admin, KEY, true, "admin must not switch"))).status).toBe(403);

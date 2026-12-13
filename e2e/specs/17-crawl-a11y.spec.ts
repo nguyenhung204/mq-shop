@@ -158,7 +158,9 @@ const AXE_PAGES: Array<{ route: string; who: Who | "GUEST" }> = [
   { route: "/admin/shops", who: "ADMIN_SA" }, { route: "/admin/users", who: "ADMIN_SA" },
 ];
 test("axe accessibility scan of the main pages (recorded in .report-extra/axe-summary.json)", async ({ browser }) => {
-  test.setTimeout(300_000);
+  // BUG-021: 27 pages, each loaded and scanned in its own browser context; under the full parallel run one page can take
+  // well over 10 s, so the budget grows with the list (30 s a page) instead of a flat 300 s
+  test.setTimeout(AXE_PAGES.length * 30_000);
   const w = await world();
   const summary: Record<string, Array<{ id: string; impact: string | null | undefined; nodes: number }>> = {};
   for (const p of AXE_PAGES) {

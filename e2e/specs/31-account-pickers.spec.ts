@@ -42,7 +42,7 @@ test("manual order for an Admin buyer saves", async ({ browser }) => {
 
 test("wallet adjust searches the server and shows the new balance after saving", async ({ browser }) => {
   const u = await createUser({ prefix: "pickwal" });
-  await adjustWallet(u.id, 70);
+  await adjustWallet(u.id, "70");
   const { page, context } = await pageIn(browser, { api: await apiAs("SUPER_ADMIN") }, "en");
   await page.goto("/admin/wallet/adjust");
   // the new account is also in the first, unsearched page: wait for the typed search itself

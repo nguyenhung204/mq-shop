@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { anon, apiAs, ok } from "../support/api";
 import { sql } from "../support/db";
-import { PNG, createCreditedReferralOrder, createSellerWithSku, createUser, walletOf } from "../support/factory";
+import { PNG, createCreditedReferralOrder, createSellerWithSku, createUser, walletOf, type TestUser } from "../support/factory";
 
 /** Many identical requests at the same moment: each action happens exactly once and the backend keeps answering. */
 test.describe.configure({ timeout: 240_000 });
@@ -23,7 +23,7 @@ const idOf = (o: any) => (o.order ?? o.orders?.[0] ?? o).id as string;
 
 test("30 buyers fight for 10 items: exactly 10 are sold", async () => {
   const seller = await createSellerWithSku({ stock: 10, prefix: "c1" });
-  const buyers = [];
+  const buyers: TestUser[] = [];
   for (let i = 0; i < N; i++) buyers.push(await createUser({ prefix: "cb1" }));
   const v = await volley(N, (i) => buyers[i].api.post("orders/checkout", { items: [{ variantId: seller.variantId, quantity: 1 }], shippingAddress: ADDRESS, paymentMethod: "MOCK" }));
   expect(v).toEqual({ good: 10, server: 0 });
