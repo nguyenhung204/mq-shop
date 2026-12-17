@@ -6,6 +6,7 @@ import { Loader2, Search, X } from "lucide-react";
 import { useDebouncedCallback } from "@/lib/hooks/useDebounce";
 import { categoryLabel } from "@/lib/api/categoryLabel";
 import {
+  parseListingSort,
   rootCategories,
   useCatalogCategories,
   useCatalogListingPage,
@@ -37,7 +38,7 @@ export function ShopContent() {
 
   const q = searchParams.get("q") || "";
   const categoryId = searchParams.get("category") || undefined;
-  const sort = searchParams.get("sort") || "";
+  const sort = parseListingSort(searchParams.get("sort"));
   const page = Number(searchParams.get("page") || "1") || 1;
   const minPrice = parseOptionalNumber(searchParams.get("minPrice"));
   const maxPrice = parseOptionalNumber(searchParams.get("maxPrice"));
@@ -80,6 +81,7 @@ export function ShopContent() {
     countryCode: regionCode || undefined,
     minPrice,
     maxPrice,
+    sort,
     page,
     pageSize: 8,
   });
@@ -89,12 +91,7 @@ export function ShopContent() {
     [categoriesQuery.data],
   );
 
-  const products = useMemo(() => {
-    const items = listingQuery.data?.items ?? [];
-    if (sort === "price-low") return [...items].sort((a, b) => a.price - b.price);
-    if (sort === "price-high") return [...items].sort((a, b) => b.price - a.price);
-    return items;
-  }, [listingQuery.data?.items, sort]);
+  const products = listingQuery.data?.items ?? [];
 
   // Keep page within valid bounds if total pages shrinks after filtering
   useEffect(() => {
@@ -219,7 +216,7 @@ export function ShopContent() {
               <button
                 type="button"
                 className="text-mq-text-muted hover:text-mq-text"
-                aria-label="Clear"
+                aria-label={t("storefront.clearSearch")}
                 onClick={onClearSearch}
               >
                 <X size={14} />
@@ -235,7 +232,7 @@ export function ShopContent() {
 
           <select
             className="mq-input mq-storefront-sort"
-            value={sort}
+            value={sort ?? ""}
             aria-label={t("shop.sortDefault")}
             onChange={(e) => updateParams({ sort: e.target.value || null })}
           >

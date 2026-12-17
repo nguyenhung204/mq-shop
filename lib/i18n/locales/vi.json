@@ -29,8 +29,6 @@
     "selectShop": "Chọn shop…",
     "categories": "Danh mục",
     "products": "Sản phẩm",
-    "topDeals": "Ưu đãi",
-    "elements": "Thành phần",
     "home": "Trang chủ",
     "wishlist": "Yêu thích",
     "account": "Tài khoản",
@@ -42,7 +40,6 @@
     "viewAllResults": "Xem tất cả kết quả",
     "shopNow": "Mua ngay",
     "newSeason": "Mùa mới",
-    "bestSelling": "Bán chạy",
     "notifications": "Thông báo",
     "notificationsLive": "cập nhật trực tiếp",
     "markAllRead": "Đọc tất cả",
@@ -57,8 +54,9 @@
     "menu": "Menu",
     "noCategoriesYet": "Chưa có danh mục nào.",
     "noProductsInCategory": "Chưa có sản phẩm trong danh mục này.",
-    "noProductsYet": "Chưa có sản phẩm nào.",
-    "mqCollectionAlt": "Bộ sưu tập MQ"
+    "mqCollectionAlt": "Bộ sưu tập MQ",
+    "closeSearch": "Đóng tìm kiếm",
+    "noProductsYet": "Chưa có sản phẩm nào."
   },
   "notificationsPage": {
     "title": "Thông báo",
@@ -86,32 +84,14 @@
   },
   "footer": {
     "getToKnowUs": "Về MQ",
-    "information": "Thông tin",
     "ordersReturns": "Đơn hàng & Đổi trả",
     "aboutUs": "Về chúng tôi",
     "contactUs": "Liên hệ",
     "faqs": "Hỏi đáp",
-    "termsPolicy": "Điều khoản",
-    "careers": "Tuyển dụng",
-    "helpCenter": "Trợ giúp",
-    "feedback": "Phản hồi",
-    "sizeGuide": "Hướng dẫn size",
-    "payments": "Thanh toán",
     "trackOrder": "Theo dõi đơn",
-    "delivery": "Giao hàng",
-    "services": "Dịch vụ",
     "returns": "Đổi trả",
-    "exchange": "Đổi hàng",
-    "newsletter": "Bản tin",
-    "newsletterDesc": "Đăng ký để nhận ưu đãi và tin tức từ MQ.",
-    "emailPlaceholder": "Email của bạn",
-    "subscribe": "Đăng ký",
-    "copyright": "© 2026 MQ. Bảo lưu mọi quyền."
-  },
-  "badge": {
-    "sale": "sale",
-    "hot": "hot",
-    "new": "mới"
+    "copyright": "© 2026 MQ. Bảo lưu mọi quyền.",
+    "privacyPolicy": "Chính sách bảo mật"
   },
   "common": {
     "discoverNow": "Khám phá ngay",
@@ -133,7 +113,7 @@
     "hero2Subtitle": "Hàng hóa chất lượng, bền vững theo thời gian",
     "heroCta1": "Khám phá ngay",
     "heroCta2": "Xem bộ sưu tập",
-    "seasonSale": "Khuyến mãi",
+    "shopProducts": "Sản phẩm",
     "forEveryMoment": "CHO MỌI KHOẢNH KHẮC",
     "timelessDesign": "THIẾT KẾ VƯỢT THỜI GIAN",
     "thoughtfulGifts": "QUÀ TẶNG Ý NGHĨA",
@@ -155,14 +135,14 @@
     "compareMqDesc": "100% vật liệu tự nhiên tuyển chọn, chế tác thủ công tinh xảo.",
     "compareMqBadge": "Chế tác thủ công",
     "compareMqNote": "Đạt chứng chỉ kiểm định chất lượng & bảo hành độc quyền MQ",
-    "trustPayment": "Thanh toán linh hoạt",
-    "trustPaymentDesc": "Trả góp với Klarna hoặc Afterpay khi thanh toán.",
-    "trustSupport": "Hỗ trợ trực tuyến",
-    "trustSupportDesc": "Đội ngũ hỗ trợ sẵn sàng 7 ngày/tuần.",
-    "trustReturns": "Đổi trả 14 ngày",
-    "trustReturnsDesc": "Đổi trả dễ dàng trong 14 ngày sau giao hàng.",
-    "trustQuality": "Chất lượng cao cấp",
-    "trustQualityDesc": "Mỗi sản phẩm được chọn lọc kỹ lưỡng.",
+    "trustPayment": "Chuyển khoản ngân hàng",
+    "trustPaymentDesc": "Chuyển khoản thẳng cho shop rồi tải ảnh chứng từ lên đơn hàng.",
+    "trustSupport": "Hỏi shop",
+    "trustSupportDesc": "Email liên hệ của shop có ở trang sản phẩm.",
+    "trustReturns": "Trả hàng trong 7 ngày",
+    "trustReturnsDesc": "Gửi yêu cầu trả hàng trong 7 ngày kể từ khi nhận hàng.",
+    "trustQuality": "Shop được xét duyệt",
+    "trustQualityDesc": "Mỗi shop đều được xét duyệt trước khi bán hàng.",
     "testimonial1": "MQ đã thay đổi cách tôi mua sắm online. Mỗi món đồ đều tinh tế và bền.",
     "testimonial2": "Sản phẩm đẹp, giao hàng nhanh, dịch vụ tuyệt vời.",
     "testimonial3": "Cuối cùng cũng có thương hiệu hiểu chất lượng hơn số lượng.",
@@ -214,7 +194,8 @@
     "loadFailed": "Không tải được sản phẩm.",
     "notFound": "Gian hàng không khả dụng",
     "notFoundHint": "Gian hàng này không còn công khai hoặc đã tạm khóa.",
-    "browseMarketplace": "Xem sàn mua sắm"
+    "browseMarketplace": "Xem sàn mua sắm",
+    "clearSearch": "Xóa tìm kiếm"
   },
   "cart": {
     "title": "Giỏ hàng",
@@ -250,7 +231,8 @@
     "lowStock": "Sắp hết hàng",
     "outOfStock": "Hết hàng",
     "priceChanged": "Giá đã thay đổi",
-    "checkout": "Mua hàng"
+    "checkout": "Mua hàng",
+    "remove": "Xóa sản phẩm"
   },
   "confirm": {
     "dismiss": "Huỷ",
@@ -394,8 +376,6 @@
     "askUsNoEmail": "Shop chưa công khai email liên hệ.",
     "copyEmail": "Sao chép email",
     "emailCopied": "Đã sao chép",
-    "deliveryEstimate": "Giao hàng dự kiến: 3–5 ngày làm việc",
-    "freeShippingNote": "Phí ship báo tại checkout (TWD); miễn phí khi có promo free-ship",
     "secureCheckout": "Thanh toán an toàn và bảo mật",
     "tabDescription": "Mô tả",
     "tabAdditional": "Thông tin thêm",
@@ -409,9 +389,6 @@
     "unitsAvailable": "sản phẩm có sẵn",
     "relatedTitle": "Có thể bạn cũng thích",
     "saleEndsSoon": "Sắp kết thúc giảm giá!",
-    "badgeOriginal": "Chính hãng 100%",
-    "badgeBestPrice": "Giá tốt nhất",
-    "badgeFreeShipping": "Freeship",
     "wishlisted": "Đã yêu thích",
     "buyNow": "Mua ngay",
     "soldBy": "Bán bởi",
@@ -435,7 +412,11 @@
       "ratingRequired": "Chọn điểm từ 1 đến 5.",
       "invalidImage": "Loại ảnh không hợp lệ. Dùng JPEG, PNG, WebP hoặc GIF.",
       "imageTooLarge": "Mỗi ảnh phải ≤ 5MB."
-    }
+    },
+    "shippingNote": "Phí vận chuyển hiện ở bước thanh toán sau khi bạn nhập địa chỉ.",
+    "prevImage": "Ảnh trước",
+    "nextImage": "Ảnh sau",
+    "thumbnail": "Ảnh"
   },
   "orders": {
     "title": "Đơn hàng của tôi",
@@ -783,17 +764,17 @@
       "hintExpired": "Mã đã hết hạn — bấm Resend OTP để nhận mã mới.",
       "ariaExpires": "OTP hết hạn sau {time}",
       "ariaExpired": "OTP đã hết hạn"
+    },
+    "hub": {
+      "welcome": "Xin chào, {name}",
+      "roles": "Vai trò: {roles}"
     }
   },
   "mega": {
     "productTypes": "Loại sản phẩm",
     "allProducts": "Tất cả sản phẩm",
     "newArrivals": "Hàng mới",
-    "onSale": "Giảm giá",
-    "pages": "Trang",
-    "features": "Tính năng",
-    "quickView": "Xem nhanh",
-    "bestSellers": "Bán chạy"
+    "pages": "Trang"
   },
   "pages": {
     "privacyPolicy": "Chính sách bảo mật",
@@ -936,7 +917,8 @@
         "tooShort": "Lý do phải có ít nhất 3 ký tự.",
         "tooLong": "Lý do tối đa 500 ký tự."
       },
-      "region": "Khu vực"
+      "region": "Khu vực",
+      "clear": "Xóa"
     },
     "overview": {
       "title": "Quản trị",
@@ -2689,7 +2671,9 @@
       "qrHint": "JPEG / PNG / WebP / GIF · ≤5MB. Buyer thấy khi checkout. Lưu WebP (không cắt).",
       "saveBankInfo": "Lưu thông tin ngân hàng",
       "bankPin": "PIN ví",
-      "bankPinHint": "PIN ví 6 số, bắt buộc khi đổi tài khoản nhận tiền của shop."
+      "bankPinHint": "PIN ví 6 số, bắt buộc khi đổi tài khoản nhận tiền của shop.",
+      "taxIdPlaceholder": "1–15 chữ số",
+      "documentHint": "JPEG / PNG / WebP / PDF · ≤5MB."
     },
     "productsPage": {
       "pendingReview": "Chờ duyệt",
@@ -3784,77 +3768,50 @@
   },
   "aboutPage": {
     "title": "Về chúng tôi",
-    "ourStory": "Câu chuyện của chúng tôi",
-    "heading": "Tuyển chọn chất lượng cho cuộc sống hiện đại",
-    "paragraph1": "MQ được thành lập dựa trên niềm tin đơn giản: mọi vật dụng hàng ngày đều xứng đáng được đẹp, hữu ích và bền bỉ. Chúng tôi tuyển chọn từng sản phẩm — từ phụ kiện, thời trang đến đồ gia dụng và công nghệ.",
-    "paragraph2": "Đội ngũ của chúng tôi đi khắp thế giới để tìm kiếm những nhà sản xuất và thương hiệu chia sẻ cam kết về chất lượng, bền vững và thiết kế tinh tế.",
-    "inspirationTitle": "Cảm hứng, Đổi mới và Cơ hội",
-    "inspirationDesc": "Chúng tôi tin rằng thiết kế tuyệt vời nên dành cho tất cả mọi người. MQ kết nối chất lượng cao cấp với giá cả phải chăng.",
-    "vision": "Tầm nhìn",
-    "visionText": "Trở thành điểm đến đáng tin cậy nhất cho hàng hoá phong cách sống trên toàn thế giới.",
-    "mission": "Sứ mệnh",
-    "missionText": "Kết nối con người với những sản phẩm nâng tầm trải nghiệm hàng ngày.",
-    "support": "Hỗ trợ",
-    "supportText": "Chăm sóc khách hàng tận tâm, đổi trả dễ dàng và nguồn gốc minh bạch.",
-    "submitTask": "Gửi yêu cầu",
-    "submitTaskDesc": "Cho chúng tôi biết bạn đang tìm gì, đội ngũ sẽ tìm giúp bạn.",
-    "sendMessage": "Gửi tin nhắn",
-    "sendMessageDesc": "Liên hệ bất cứ lúc nào — chúng tôi phản hồi trong 24 giờ.",
-    "trustedExperience": "Trải nghiệm đáng tin cậy",
-    "trustedExperienceDesc": "Hơn một thập kỷ tuyển chọn hàng hoá chất lượng cho cuộc sống hiện đại.",
-    "yearsExp": "Năm kinh nghiệm",
-    "teamMembers": "Thành viên",
-    "happyCustomers": "Khách hàng hài lòng",
-    "designAwards": "Giải thưởng thiết kế",
+    "heading": "Sàn thương mại mỹ phẩm và sức khỏe",
+    "paragraph1": "MQ Plaza là sàn thương mại điện tử cho mỹ phẩm và sản phẩm sức khỏe. Các shop độc lập tự đăng và bán sản phẩm của mình. MQ Plaza xét duyệt từng shop trước khi shop được bán hàng.",
+    "paragraph2": "Chúng tôi phục vụ Đài Loan, Malaysia, Việt Nam và Singapore. Người mua chuyển khoản trực tiếp cho shop và có thể yêu cầu trả hàng trong 7 ngày kể từ khi nhận hàng.",
     "wantToKnowMore": "Muốn tìm hiểu thêm?",
-    "weLoveToHear": "Chúng tôi rất muốn nghe từ bạn.",
+    "weLoveToHear": "Xem cách liên hệ shop hoặc tìm đơn hàng của bạn.",
     "contactUs": "Liên hệ"
   },
   "contactPage": {
     "title": "Liên hệ",
     "getInTouch": "Liên hệ với chúng tôi",
-    "yourName": "Họ và tên",
-    "yourEmail": "Email của bạn",
-    "yourMessage": "Lời nhắn của bạn",
-    "sendMessage": "Gửi tin nhắn",
-    "address": "Địa chỉ",
-    "addressContent": "123 MQ Street, Design District\nNew York, NY 10001",
-    "phone": "Điện thoại",
-    "phoneContent": "+1 (555) 123-4567",
-    "email": "Email",
-    "emailContent": "hello@mq.com",
-    "hours": "Giờ làm việc",
-    "hoursContent": "Thứ 2 – Thứ 6: 9am – 6pm EST\nThứ 7: 10am – 4pm EST"
+    "productTitle": "Về một sản phẩm",
+    "productText": "Mở trang sản phẩm và chọn \"{ask}\" để xem email của shop.",
+    "orderTitle": "Về đơn hàng hoặc trả hàng",
+    "orderText": "Tải chứng từ thanh toán, hủy đơn và trả hàng đều nằm ở trang của đơn hàng đó.",
+    "companyTitle": "MQ Plaza",
+    "companyText": "Địa chỉ, số điện thoại và email của MQ Plaza sẽ được công bố tại trang này."
   },
   "faqsPage": {
     "title": "Câu hỏi thường gặp",
     "q1": "Chính sách đổi trả như thế nào?",
-    "a1": "Chúng tôi hỗ trợ đổi trả miễn phí trong 14 ngày kể từ ngày giao hàng. Sản phẩm phải chưa qua sử dụng và còn nguyên bao bì. Liên hệ đội hỗ trợ để bắt đầu quy trình đổi trả.",
+    "a1": "Bạn có thể gửi yêu cầu trả hàng trong 7 ngày kể từ khi nhận hàng, ngay ở trang đơn hàng. Shop sẽ xét yêu cầu. Tiền được hoàn cho cả đơn, không hoàn một phần.",
     "q2": "Thời gian vận chuyển mất bao lâu?",
-    "a2": "Vận chuyển tiêu chuẩn thường 3–5 ngày làm việc. Phí ship báo tại checkout bằng TWD. Freeship khi có khuyến mãi miễn phí vận chuyển.",
-    "q3": "Có giao hàng quốc tế không?",
-    "a3": "Có, chúng tôi giao đến hơn 40 quốc gia. Phí vận chuyển quốc tế và thời gian giao hàng khác nhau tuỳ theo điểm đến.",
+    "a2": "Mỗi shop tự gửi đơn của mình, nên thời gian tùy vào shop và địa chỉ của bạn. Phí vận chuyển hiện ở bước thanh toán sau khi bạn nhập địa chỉ.",
+    "q3": "MQ Plaza phục vụ những khu vực nào?",
+    "a3": "Đài Loan, Malaysia, Việt Nam và Singapore. Mỗi sản phẩm chỉ hiện ở những khu vực mà shop đã chọn.",
     "q4": "Làm sao để theo dõi đơn hàng?",
-    "a4": "Khi đơn hàng được gửi đi, bạn sẽ nhận mã theo dõi qua email. Bạn cũng có thể theo dõi đơn từ bảng điều khiển tài khoản.",
+    "a4": "Mở mục \"Đơn hàng của tôi\" để xem trạng thái từng đơn. Shop cập nhật khi đơn được gửi và giao. Trang web chưa cung cấp mã vận đơn.",
     "shipping": "Vận chuyển",
-    "shippingDesc": "Giao hàng nhanh và đáng tin cậy",
+    "shippingDesc": "Do từng shop gửi hàng",
     "returns": "Đổi trả",
-    "returnsDesc": "Đổi trả miễn phí trong 14 ngày",
+    "returnsDesc": "Trong 7 ngày kể từ khi nhận hàng",
     "supportTitle": "Hỗ trợ",
-    "supportDesc": "Chúng tôi sẵn sàng hỗ trợ 7 ngày/tuần",
+    "supportDesc": "Liên hệ shop qua email",
     "moreQuestions": "Thêm câu hỏi",
     "q5": "Chấp nhận phương thức thanh toán nào?",
-    "a5": "Chúng tôi chấp nhận Visa, Mastercard, American Express, PayPal, Apple Pay và Google Pay. Cũng có Klarna và Afterpay cho trả góp linh hoạt.",
-    "q6": "Sản phẩm MQ có chính hãng không?",
-    "a6": "Mọi sản phẩm trong bộ sưu tập đều 100% chính hãng. Chúng tôi làm việc trực tiếp với các thương hiệu và nhà phân phối uỷ quyền để đảm bảo chất lượng.",
+    "a5": "Chuyển khoản ngân hàng trực tiếp cho shop. Sau khi đặt hàng, trang đơn hàng hiện thông tin thanh toán của shop. Bạn chuyển khoản, tải chứng từ lên, rồi shop xác nhận đã nhận tiền.",
+    "q6": "Ai bán các sản phẩm này?",
+    "a6": "Các shop độc lập. MQ Plaza xét duyệt từng shop trước khi được bán và xét duyệt sản phẩm trước khi đăng. Nếu có câu hỏi về sản phẩm, hãy liên hệ shop bán sản phẩm đó.",
     "q7": "Có thể sửa hoặc huỷ đơn hàng không?",
-    "a7": "Đơn hàng có thể sửa hoặc huỷ trong vòng 1 giờ sau khi đặt. Sau đó, hãy liên hệ bộ phận hỗ trợ để được giúp đỡ.",
-    "q8": "Có dịch vụ gói quà không?",
-    "a8": "Có! Chọn gói quà khi thanh toán với phí $5. Hộp quà cao cấp MQ cũng có sẵn cho một số sản phẩm."
+    "a7": "Bạn có thể hủy đơn ở trang đơn hàng khi đơn còn ở trạng thái chờ xử lý. Đơn đã đặt không sửa được: hãy hủy rồi đặt đơn mới."
   },
   "privacyPage": {
     "title": "Chính sách bảo mật",
-    "lastUpdated": "Cập nhật lần cuối: Tháng 7, 2026",
+    "lastUpdated": "Cập nhật lần cuối: Tháng 12, 2026",
     "introTitle": "Giới thiệu",
     "introText": "MQ (\"chúng tôi\") tôn trọng quyền riêng tư và cam kết bảo vệ dữ liệu cá nhân của bạn. Chính sách bảo mật này giải thích cách chúng tôi thu thập, sử dụng và bảo vệ thông tin của bạn khi bạn truy cập website hoặc mua hàng.",
     "collectTitle": "Thông tin chúng tôi thu thập",
@@ -3864,9 +3821,9 @@
     "securityTitle": "Bảo mật dữ liệu",
     "securityText": "Chúng tôi áp dụng các biện pháp kỹ thuật và tổ chức phù hợp để bảo vệ dữ liệu cá nhân khỏi truy cập, thay đổi hoặc phá hủy trái phép.",
     "rightsTitle": "Quyền của bạn",
-    "rightsText": "Bạn có quyền truy cập, chỉnh sửa hoặc xoá dữ liệu cá nhân. Liên hệ privacy@mq.com để thực hiện quyền này.",
+    "rightsText": "Bạn có quyền truy cập, chỉnh sửa hoặc xoá dữ liệu cá nhân. Sau khi đăng nhập, bạn có thể sửa thông tin và gửi yêu cầu xoá dữ liệu ở trang tài khoản.",
     "contactTitle": "Liên hệ",
-    "contactText": "Nếu có câu hỏi về chính sách bảo mật, vui lòng liên hệ privacy@mq.com."
+    "contactText": "Nếu có câu hỏi về chính sách bảo mật, vui lòng xem trang Liên hệ."
   },
   "roleSwitcher": {
     "shop": "Mua sắm",
@@ -4418,5 +4375,9 @@
     "invalidRange": "Giá tối thiểu không được lớn hơn giá tối đa.",
     "invalidPercent": "Nhập phần trăm hợp lệ từ 0 đến 100 (tối đa {maxDecimals} chữ số thập phân, vd: {example}).",
     "invalidInteger": "Nhập số nguyên từ {min} đến {max}."
+  },
+  "errorPage": {
+    "hint": "Đã xảy ra lỗi ngoài dự kiến. Vui lòng thử lại.",
+    "retry": "Thử lại"
   }
 }

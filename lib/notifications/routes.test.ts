@@ -122,3 +122,18 @@ describe("resolveNotificationRoute MLM admin routes", () => {
     expect(resolveNotificationRoute({ type: "COMMISSION_JOB_FAILED" }, { roles: ["CS"] })).toBeNull();
   });
 });
+
+describe("resolveNotificationRoute shop application (UI-01)", () => {
+  const route = (type: string, roles: string[]) =>
+    resolveNotificationRoute({ type, meta: { shopId: "s1" } } as never, { roles } as never);
+  it("the applicant (still a BUYER) and the seller open the shop page", () => {
+    for (const type of ["SHOP_APPROVED", "SHOP_REJECTED", "SHOP_SUSPENDED", "SHOP_REINSTATED"]) {
+      expect(route(type, ["BUYER"]), type).toBe("/seller/shop");
+      expect(route(type, ["BUYER", "SELLER"]), type).toBe("/seller/shop");
+    }
+  });
+  it("new shop staff are sent to the staff portal, never to the seller pages", () => {
+    for (const r of ["CS", "WAREHOUSE", "ACCOUNTANT"]) expect(route("STAFF_ROLE_ASSIGNED", [r]), r).toBe("/admin");
+    expect(route("STAFF_ROLE_ASSIGNED", ["BUYER"])).toBe("/account");
+  });
+});

@@ -1,3 +1,4 @@
+import { isStaffRole } from "@/lib/auth/routes";
 import { DIVIDEND_CREDIT_ROLES } from "@/lib/dividend/access";
 import type { ApiNotification, NotificationType, Role } from "@/lib/api/types";
 
@@ -93,9 +94,8 @@ export function resolveNotificationRoute(
       return "/account";
 
     case "STAFF_ROLE_ASSIGNED": {
-      const m = requireMeta(meta, ["shopId"]);
-      if (m) return `/seller/shop`;
-      return seller ? "/seller" : "/account";
+      if (seller) return "/seller/shop";
+      return ctx.roles.some(isStaffRole) ? "/admin" : "/account";
     }
 
     case "PLATFORM_ADMIN_ACCOUNT":
@@ -118,7 +118,8 @@ export function resolveNotificationRoute(
     case "SHOP_REINSTATED":
     case "SHOP_BANK_INFO_SETUP":
     case "SHOP_BANK_INFO_REMINDER":
-      return seller ? "/seller/shop" : "/account";
+      // the owner of a shop that is pending or rejected is still a BUYER
+      return seller || ctx.roles.includes("BUYER") ? "/seller/shop" : "/account";
 
     case "PRODUCT_APPROVED":
     case "PRODUCT_REJECTED":

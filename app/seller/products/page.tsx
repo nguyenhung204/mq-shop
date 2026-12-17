@@ -630,7 +630,7 @@ function ProductsInner() {
               {t("seller.productsPage.countryCodesHint")}
             </p>
             <div className="flex flex-wrap gap-3">
-              {productCountryOptions().map(({ code, label }) => (
+              {productCountryOptions(locale ?? "en", form.countryCodes).map(({ code, label }) => (
                 <label
                   key={code}
                   className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border cursor-pointer transition-colors ${

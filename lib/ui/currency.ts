@@ -1,4 +1,4 @@
-import { getFxDecimals } from "@/lib/fx/convert";
+import { currencySymbol, getFxDecimals } from "@/lib/fx/convert";
 import {
   parseLocaleIntInput,
   parseLocaleMoneyInput,
@@ -41,7 +41,7 @@ export function getCurrencySymbol(currency: string, locale = "en-US"): string {
       currency,
     }).formatToParts(0);
     const sym = parts.find((p) => p.type === "currency")?.value;
-    return sym || currency;
+    return sym ? currencySymbol(sym, currency) : currency;
   } catch {
     return currency;
   }
@@ -63,7 +63,7 @@ export function getCurrencyAffix(
     const numIndex = parts.findIndex(
       (p) => p.type === "integer" || p.type === "decimal",
     );
-    const symbol = parts[curIndex]?.value || currency;
+    const symbol = currencySymbol(parts[curIndex]?.value || currency, currency);
     return {
       symbol,
       position: curIndex < numIndex ? "prefix" : "suffix",

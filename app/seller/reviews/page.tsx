@@ -186,11 +186,6 @@ function SellerReviewsInner() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold text-mq-text">{t("seller.titles.reviews")}</h1>
-        <p className="text-sm text-mq-text-muted mt-1">{t("seller.titles.reviewsDesc")}</p>
-      </div>
-
       {isError ? (
         <div className="mq-alert mq-alert-error">
           {getErrorMessage(error, t("admin.common.failed"))}

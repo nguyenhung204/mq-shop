@@ -210,6 +210,7 @@ export const catalogApi = {
     countryCode?: string;
     minPrice?: number;
     maxPrice?: number;
+    sort?: "price-low" | "price-high";
     page?: number;
     pageSize?: number;
   }) => {
@@ -223,6 +224,7 @@ export const catalogApi = {
           countryCode: query.countryCode,
           minPrice: query.minPrice,
           maxPrice: query.maxPrice,
+          sort: query.sort,
           page: query.page ?? 1,
           pageSize: query.pageSize ?? 8,
         },

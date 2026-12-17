@@ -229,11 +229,6 @@ export function ProductPageContent({
           </div>
 
           <div>
-            <div className="flex flex-wrap gap-2 mb-4 text-xs">
-              <span className="mq-badge mq-badge-teal">{t("product.badgeOriginal")}</span>
-              <span className="mq-badge mq-badge-teal">{t("product.badgeBestPrice")}</span>
-              <span className="mq-badge mq-badge-teal">{t("product.badgeFreeShipping")}</span>
-            </div>
             <p className="text-xs text-mq-text-muted uppercase tracking-[0.15em] mb-2">
               {product.shop?.name || product.brand}
             </p>
@@ -403,8 +398,7 @@ export function ProductPageContent({
             </div>
 
             <div className="border-t border-mq-border pt-6 space-y-3 text-sm text-mq-text-secondary">
-              <p>{t("product.deliveryEstimate")}</p>
-              <p>{t("product.freeShippingNote")}</p>
+              <p>{t("product.shippingNote")}</p>
               <p className="text-xs text-mq-text-muted">{t("product.secureCheckout")}</p>
             </div>
           </div>
@@ -444,8 +438,7 @@ export function ProductPageContent({
           {tab === 2 ? <ProductReviewsTab productId={product.id} /> : null}
           {tab === 3 ? (
             <div className="text-sm text-mq-text-secondary space-y-2">
-              <p>{t("product.deliveryEstimate")}</p>
-              <p>{t("product.freeShippingNote")}</p>
+              <p>{t("product.shippingNote")}</p>
             </div>
           ) : null}
         </div>

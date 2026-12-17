@@ -19,7 +19,8 @@ import { discoverIds, fillRoute, listAppRoutes, NIL_UUID, settleAfterGoto, viewe
  *  - No access token: middleware.ts answers 307 -> /my-account?next=<path> for /admin/*, /seller/*, /super-admin/*.
  *  - Signed in: AuthGuard(roles) lets a role in when it matches `roles`; `permissions` is IGNORED when `roles` is given
  *    (AuthGuard: allowed = roles ? roleOk : permOk). A refused role is sent to "/" (client-side router.replace).
- *  - Effective allowed roles = LAYOUT roles ∩ PAGE roles. /admin layout = the 5 staff roles; /seller layout = SELLER ONLY
+ *  - Effective allowed roles = LAYOUT roles ∩ PAGE roles. /admin layout = the 5 staff roles; /seller layout = SELLER,
+ *    plus BUYER on /seller/shop and /seller/shop/detail (UI-01: that is where a buyer applies for a shop)
  *    (so WAREHOUSE/CS are refused on /seller/inventory|rma|orders although those pages list them: dead code, not a leak).
  *  - Alias pages that only redirect (notifications/new|catalog, super-admin) use the target page's guard.
  *    /admin/fx-rates is NOT an alias: it is its own page for ADMIN + SUPER_ADMIN (server: CONFIG_SYS ADMIN=P, ACCOUNTANT=N).
@@ -89,12 +90,13 @@ const UI_MATRIX: Record<string, UiRule> = {
   "/admin/wallet/payouts/[id]": { allow: [AC, AD, SA] },
   "/super-admin": { allow: [SA], landing: "/admin/system" },
 };
-// every /seller/* page: the layout admits SELLER only
+// every /seller/* page: the layout admits SELLER only, except the shop page where a BUYER applies (UI-01)
 const SELLER_ONLY: UiRule = { allow: [SE] };
+const SHOP_PAGE: UiRule = { allow: [SE, BU] };
 
 const isGuardedRoute = (r: string) => /^\/(admin|seller|super-admin)(\/|$)/.test(r);
 const guardedRoutes = listAppRoutes().filter(isGuardedRoute);
-const ruleOf = (route: string): UiRule | undefined => (route.startsWith("/seller") ? SELLER_ONLY : UI_MATRIX[route]);
+const ruleOf = (route: string): UiRule | undefined => (/^\/seller\/shop(\/|$)/.test(route) ? SHOP_PAGE : route.startsWith("/seller") ? SELLER_ONLY : UI_MATRIX[route]);
 const HOME = "/";
 
 // =====================================================================================================

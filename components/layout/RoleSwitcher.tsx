@@ -9,7 +9,7 @@ const portals = [
   { href: "/", labelKey: "roleSwitcher.shop", match: (p: string) => p === "/" || p.startsWith("/shop") || p.startsWith("/product") || p.startsWith("/cart") || p.startsWith("/checkout") || p.startsWith("/orders") || p.startsWith("/transactions") },
   { href: "/seller", labelKey: "roleSwitcher.seller", role: "SELLER" as const, match: (p: string) => p.startsWith("/seller") },
   { href: "/admin", labelKey: "roleSwitcher.admin", roles: ["ADMIN", "SUPER_ADMIN", "ACCOUNTANT"] as const, match: (p: string) => p.startsWith("/admin") },
-  { href: "/wallet", labelKey: "roleSwitcher.wallet", match: (p: string) => p.startsWith("/wallet") || p.startsWith("/mlm") },
+  { href: "/wallet", labelKey: "roleSwitcher.wallet", roles: ["BUYER", "SELLER", "SUPER_ADMIN"] as const, match: (p: string) => p.startsWith("/wallet") || p.startsWith("/mlm") },
 ];
 
 export function RoleSwitcher() {

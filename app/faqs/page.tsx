@@ -51,7 +51,6 @@ export default function FAQsPage() {
     { q: t("faqsPage.q5"), a: t("faqsPage.a5") },
     { q: t("faqsPage.q6"), a: t("faqsPage.a6") },
     { q: t("faqsPage.q7"), a: t("faqsPage.a7") },
-    { q: t("faqsPage.q8"), a: t("faqsPage.a8") },
   ];
 
   return (

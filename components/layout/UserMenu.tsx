@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { LogOut } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { canReviewRma, canUseWallet } from "@/lib/auth/menu";
 import type { AuthUser } from "@/lib/api/types";
 
 function userInitials(user: AuthUser): string {
@@ -45,7 +46,7 @@ function UserAvatar({ user }: { user: AuthUser }) {
 
 export function UserMenu() {
   const { t } = useLanguage();
-  const { user, isAuthenticated, logout, hasRole, hasAnyPermission } = useAuth();
+  const { user, isAuthenticated, logout, hasRole } = useAuth();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -96,12 +97,7 @@ export function UserMenu() {
 
   const showAdmin =
     hasRole("ADMIN") || hasRole("SUPER_ADMIN") || hasRole("ACCOUNTANT") || hasRole("CS") || hasRole("WAREHOUSE");
-  const showAdminRma =
-    hasRole("ADMIN") ||
-    hasRole("SUPER_ADMIN") ||
-    hasRole("CS") ||
-    hasRole("WAREHOUSE") ||
-    hasAnyPermission(["PROCESS_RMA", "MANAGE_RMA"]);
+  const showAdminRma = canReviewRma(user.roles);
 
   return (
     <div
@@ -143,14 +139,16 @@ export function UserMenu() {
         >
           {t("account.myOrders")}
         </Link>
-        <Link
-          href="/wallet"
-          role="menuitem"
-          className="mq-user-menu-item"
-          onClick={() => setOpen(false)}
-        >
-          {t("account.links.wallet")}
-        </Link>
+        {canUseWallet(user.roles) ? (
+          <Link
+            href="/wallet"
+            role="menuitem"
+            className="mq-user-menu-item"
+            onClick={() => setOpen(false)}
+          >
+            {t("account.links.wallet")}
+          </Link>
+        ) : null}
         {!hasRole("SELLER") ? (
           <Link
             href="/rma"

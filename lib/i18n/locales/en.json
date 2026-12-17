@@ -29,8 +29,6 @@
     "selectShop": "Select shop…",
     "categories": "Categories",
     "products": "Products",
-    "topDeals": "Offers",
-    "elements": "Ingredients",
     "home": "Home",
     "wishlist": "Wishlist",
     "account": "Account",
@@ -42,7 +40,6 @@
     "viewAllResults": "View all results",
     "shopNow": "Shop Now",
     "newSeason": "New Season",
-    "bestSelling": "Best Selling",
     "notifications": "Notifications",
     "notificationsLive": "live updates",
     "markAllRead": "Mark all read",
@@ -57,8 +54,9 @@
     "menu": "Menu",
     "noCategoriesYet": "No categories yet.",
     "noProductsInCategory": "No products in this category yet.",
-    "noProductsYet": "No products yet.",
-    "mqCollectionAlt": "MQ Collection"
+    "mqCollectionAlt": "MQ Collection",
+    "closeSearch": "Close search",
+    "noProductsYet": "No products yet."
   },
   "notificationsPage": {
     "title": "Notifications",
@@ -86,32 +84,14 @@
   },
   "footer": {
     "getToKnowUs": "Get To Know Us",
-    "information": "Information",
     "ordersReturns": "Orders & Returns",
     "aboutUs": "About Us",
     "contactUs": "Contact Us",
     "faqs": "FAQs",
-    "termsPolicy": "Terms & Policy",
-    "careers": "Careers",
-    "helpCenter": "Help Center",
-    "feedback": "Feedback",
-    "sizeGuide": "Size Guide",
-    "payments": "Payments",
     "trackOrder": "Track Order",
-    "delivery": "Delivery",
-    "services": "Services",
     "returns": "Returns",
-    "exchange": "Exchange",
-    "newsletter": "Newsletter",
-    "newsletterDesc": "Subscribe for exclusive offers and MQ updates.",
-    "emailPlaceholder": "Your email",
-    "subscribe": "Subscribe",
-    "copyright": "© 2026 MQ. All rights reserved."
-  },
-  "badge": {
-    "sale": "sale",
-    "hot": "hot",
-    "new": "new"
+    "copyright": "© 2026 MQ. All rights reserved.",
+    "privacyPolicy": "Privacy Policy"
   },
   "common": {
     "discoverNow": "Discover Now",
@@ -133,7 +113,7 @@
     "hero2Subtitle": "Quality goods that stand the test of time",
     "heroCta1": "Discover Now",
     "heroCta2": "Shop Collection",
-    "seasonSale": "Season Sale",
+    "shopProducts": "Our Products",
     "forEveryMoment": "FOR EVERY MOMENT",
     "timelessDesign": "TIMELESS DESIGN",
     "thoughtfulGifts": "THOUGHTFUL GIFTS",
@@ -155,14 +135,14 @@
     "compareMqDesc": "100% hand-selected materials with master artisan finish.",
     "compareMqBadge": "Master Craftsmanship",
     "compareMqNote": "Certified quality inspection & exclusive MQ guarantee",
-    "trustPayment": "Flexible Payment",
-    "trustPaymentDesc": "Split payments with Klarna or Afterpay at checkout.",
-    "trustSupport": "Best Online Support",
-    "trustSupportDesc": "Dedicated support team available 7 days a week.",
-    "trustReturns": "14 Day Returns",
-    "trustReturnsDesc": "Hassle-free returns within 14 days of delivery.",
-    "trustQuality": "Premium Quality",
-    "trustQualityDesc": "Every item is hand-selected for lasting quality.",
+    "trustPayment": "Bank Transfer",
+    "trustPaymentDesc": "Pay the shop directly and upload the transfer proof in your order.",
+    "trustSupport": "Ask the Shop",
+    "trustSupportDesc": "Find the shop's contact email on every product page.",
+    "trustReturns": "7 Day Returns",
+    "trustReturnsDesc": "Request a return within 7 days of delivery.",
+    "trustQuality": "Reviewed Shops",
+    "trustQualityDesc": "Every shop is reviewed before it can sell.",
     "testimonial1": "MQ has completely changed how I shop online. Every piece feels intentional and well-made.",
     "testimonial2": "Beautiful products, fast shipping, and excellent service.",
     "testimonial3": "Finally a brand that understands quality over quantity.",
@@ -214,7 +194,8 @@
     "loadFailed": "Could not load products.",
     "notFound": "Shop not available",
     "notFoundHint": "This shop is unavailable or no longer public.",
-    "browseMarketplace": "Browse marketplace"
+    "browseMarketplace": "Browse marketplace",
+    "clearSearch": "Clear search"
   },
   "cart": {
     "title": "Shopping Cart",
@@ -250,7 +231,8 @@
     "lowStock": "Almost sold out",
     "outOfStock": "Out of stock",
     "priceChanged": "Price has changed",
-    "checkout": "Buy Now"
+    "checkout": "Buy Now",
+    "remove": "Remove item"
   },
   "confirm": {
     "dismiss": "Cancel",
@@ -394,8 +376,6 @@
     "askUsNoEmail": "This shop has not published a contact email yet.",
     "copyEmail": "Copy email",
     "emailCopied": "Copied",
-    "deliveryEstimate": "Estimated delivery: 3–5 business days",
-    "freeShippingNote": "Shipping fee is quoted at checkout in TWD; free with an active free-ship promo",
     "secureCheckout": "Guaranteed safe and secure checkout",
     "tabDescription": "Description",
     "tabAdditional": "Additional Info",
@@ -409,9 +389,6 @@
     "unitsAvailable": "units available",
     "relatedTitle": "You may also like",
     "saleEndsSoon": "Sale ends soon!",
-    "badgeOriginal": "100% Original",
-    "badgeBestPrice": "Best Price",
-    "badgeFreeShipping": "Free Shipping",
     "wishlisted": "Wishlisted",
     "buyNow": "Buy now",
     "soldBy": "Sold by",
@@ -435,7 +412,11 @@
       "ratingRequired": "Please choose a rating from 1 to 5.",
       "invalidImage": "Invalid image type. Use JPEG, PNG, WebP, or GIF.",
       "imageTooLarge": "Each image must be ≤ 5MB."
-    }
+    },
+    "shippingNote": "The shipping fee is shown at checkout once you enter your address.",
+    "prevImage": "Previous image",
+    "nextImage": "Next image",
+    "thumbnail": "Image"
   },
   "orders": {
     "title": "My orders",
@@ -783,17 +764,17 @@
       "hintExpired": "Code expired — tap Resend OTP for a new one.",
       "ariaExpires": "OTP expires in {time}",
       "ariaExpired": "OTP expired"
+    },
+    "hub": {
+      "welcome": "Welcome, {name}",
+      "roles": "Roles: {roles}"
     }
   },
   "mega": {
     "productTypes": "Product Types",
     "allProducts": "All Products",
     "newArrivals": "New Arrivals",
-    "onSale": "On Sale",
-    "pages": "Pages",
-    "features": "Features",
-    "quickView": "Quick View",
-    "bestSellers": "Best Sellers"
+    "pages": "Pages"
   },
   "pages": {
     "privacyPolicy": "Privacy Policy",
@@ -936,7 +917,8 @@
         "tooShort": "The reason must be at least 3 characters.",
         "tooLong": "The reason must be at most 500 characters."
       },
-      "region": "Region"
+      "region": "Region",
+      "clear": "Clear"
     },
     "overview": {
       "title": "Admin",
@@ -2689,7 +2671,9 @@
       "qrHint": "JPEG / PNG / WebP / GIF · ≤5MB. Shown to buyers at checkout. Stored as WebP (not cropped).",
       "saveBankInfo": "Save bank info",
       "bankPin": "Wallet PIN",
-      "bankPinHint": "6-digit wallet PIN, required to change where buyers pay you."
+      "bankPinHint": "6-digit wallet PIN, required to change where buyers pay you.",
+      "taxIdPlaceholder": "1–15 digits",
+      "documentHint": "JPEG / PNG / WebP / PDF · ≤5MB."
     },
     "productsPage": {
       "pendingReview": "Pending review",
@@ -3784,77 +3768,50 @@
   },
   "aboutPage": {
     "title": "About Us",
-    "ourStory": "Our Story",
-    "heading": "Curating Quality for Modern Living",
-    "paragraph1": "MQ was founded on a simple belief: everyday objects should be beautiful, functional, and built to last. We hand-select every item in our collection — from accessories and apparel to home goods and tech essentials.",
-    "paragraph2": "Our team travels the world to discover makers and brands that share our commitment to craftsmanship, sustainability, and thoughtful design.",
-    "inspirationTitle": "Inspiration, Innovation, and Opportunities",
-    "inspirationDesc": "We believe great design should be accessible. MQ bridges the gap between premium quality and everyday affordability.",
-    "vision": "Vision",
-    "visionText": "To be the most trusted destination for curated lifestyle goods worldwide.",
-    "mission": "Mission",
-    "missionText": "To connect people with products that elevate their daily experience.",
-    "support": "Support",
-    "supportText": "Dedicated customer care, hassle-free returns, and transparent sourcing.",
-    "submitTask": "Submit a Task",
-    "submitTaskDesc": "Tell us what you're looking for and our curators will find it.",
-    "sendMessage": "Send a Message",
-    "sendMessageDesc": "Reach out anytime — we respond within 24 hours.",
-    "trustedExperience": "Trusted Experience",
-    "trustedExperienceDesc": "Over a decade of curating quality goods for modern living.",
-    "yearsExp": "Years of Experience",
-    "teamMembers": "Team Members",
-    "happyCustomers": "Happy Customers",
-    "designAwards": "Design Awards",
+    "heading": "A Marketplace for Beauty and Health",
+    "paragraph1": "MQ Plaza is an online marketplace for beauty and health products. Independent shops list and sell their own products. MQ Plaza reviews each shop before it can sell.",
+    "paragraph2": "We serve Taiwan, Malaysia, Vietnam and Singapore. Buyers pay the shop directly by bank transfer and can request a return within 7 days of delivery.",
     "wantToKnowMore": "Want to know more?",
-    "weLoveToHear": "We'd love to hear from you.",
+    "weLoveToHear": "See how to reach a shop, or find your order.",
     "contactUs": "Contact Us"
   },
   "contactPage": {
     "title": "Contact Us",
     "getInTouch": "Get In Touch With Us",
-    "yourName": "Your Name",
-    "yourEmail": "Your Email",
-    "yourMessage": "Your Message",
-    "sendMessage": "Send Message",
-    "address": "Address",
-    "addressContent": "123 MQ Street, Design District\nNew York, NY 10001",
-    "phone": "Phone",
-    "phoneContent": "+1 (555) 123-4567",
-    "email": "Email",
-    "emailContent": "hello@mq.com",
-    "hours": "Hours",
-    "hoursContent": "Mon – Fri: 9am – 6pm EST\nSat: 10am – 4pm EST"
+    "productTitle": "About a product",
+    "productText": "Open the product page and choose \"{ask}\" to see the shop's email.",
+    "orderTitle": "About an order or a return",
+    "orderText": "Payment proof, cancellation and returns are all on the page of the order.",
+    "companyTitle": "MQ Plaza",
+    "companyText": "The address, phone number and email of MQ Plaza will be published on this page."
   },
   "faqsPage": {
     "title": "FAQs",
     "q1": "What is your return policy?",
-    "a1": "We offer hassle-free returns within 14 days of delivery. Items must be unused and in original packaging. Contact our support team to initiate a return.",
+    "a1": "You can request a return within 7 days of delivery, from the order page. The shop reviews the request. Refunds are for the whole order, not part of it.",
     "q2": "How long does shipping take?",
-    "a2": "Standard shipping usually takes 3–5 business days. The fee is quoted at checkout in TWD. Free shipping applies when a free-ship promotion is active.",
-    "q3": "Do you ship internationally?",
-    "a3": "Yes, we ship to over 40 countries worldwide. International shipping rates and delivery times vary by destination.",
+    "a2": "Each shop ships its own orders, so the time depends on the shop and on your address. The shipping fee is shown at checkout once you enter your address.",
+    "q3": "Which regions do you serve?",
+    "a3": "Taiwan, Malaysia, Vietnam and Singapore. Each product is shown only in the regions its shop has chosen.",
     "q4": "How can I track my order?",
-    "a4": "Once your order ships, you'll receive a tracking number via email. You can also track orders from your account dashboard.",
+    "a4": "Open \"My orders\" to see the status of each order. The shop updates it when the order is shipped and delivered. Tracking numbers are not provided on the site.",
     "shipping": "Shipping",
-    "shippingDesc": "Fast & reliable delivery",
+    "shippingDesc": "Sent by each shop",
     "returns": "Returns",
-    "returnsDesc": "14-day hassle-free returns",
+    "returnsDesc": "Within 7 days of delivery",
     "supportTitle": "Support",
-    "supportDesc": "We're here to help 7 days a week",
+    "supportDesc": "Contact the shop by email",
     "moreQuestions": "More Questions",
     "q5": "What payment methods do you accept?",
-    "a5": "We accept Visa, Mastercard, American Express, PayPal, Apple Pay, and Google Pay. We also offer Klarna and Afterpay for flexible payments.",
-    "q6": "Are MQ products authentic?",
-    "a6": "Every product in our collection is 100% authentic. We work directly with brands and authorized distributors to ensure quality and authenticity.",
+    "a5": "Bank transfer directly to the shop. After you place the order, the order page shows how to pay the shop. Transfer the amount, upload the proof, and the shop confirms the payment.",
+    "q6": "Who sells the products?",
+    "a6": "Independent shops. MQ Plaza reviews each shop before it can sell, and reviews products before they are listed. For questions about a product, contact its shop.",
     "q7": "Can I modify or cancel my order?",
-    "a7": "Orders can be modified or cancelled within 1 hour of placement. After that, please contact support and we'll do our best to help.",
-    "q8": "Do you offer gift wrapping?",
-    "a8": "Yes! Select gift wrapping at checkout for $5. Our premium MQ gift boxes are also available for select items."
+    "a7": "You can cancel an order from the order page while it is still pending. An order cannot be edited: cancel it and place a new one."
   },
   "privacyPage": {
     "title": "Privacy Policy",
-    "lastUpdated": "Last updated: July 2026",
+    "lastUpdated": "Last updated: December 2026",
     "introTitle": "Introduction",
     "introText": "MQ (\"we\", \"our\", or \"us\") respects your privacy and is committed to protecting your personal data. This privacy policy explains how we collect, use, and safeguard your information when you visit our website or make a purchase.",
     "collectTitle": "Information We Collect",
@@ -3864,9 +3821,9 @@
     "securityTitle": "Data Security",
     "securityText": "We implement appropriate technical and organizational measures to protect your personal data against unauthorized access, alteration, or destruction.",
     "rightsTitle": "Your Rights",
-    "rightsText": "You have the right to access, correct, or delete your personal data. Contact us at privacy@mq.com to exercise these rights.",
+    "rightsText": "You have the right to access, correct, or delete your personal data. Signed in, you can change your details and request erasure of your data on your account page.",
     "contactTitle": "Contact",
-    "contactText": "For questions about this privacy policy, please contact us at privacy@mq.com."
+    "contactText": "For questions about this privacy policy, see the Contact page."
   },
   "roleSwitcher": {
     "shop": "Shop",
@@ -4418,5 +4375,9 @@
     "invalidRange": "Minimum price cannot exceed maximum price.",
     "invalidPercent": "Enter a valid percentage between 0 and 100 (at most {maxDecimals} decimal places, e.g. {example}).",
     "invalidInteger": "Enter a whole number between {min} and {max}."
+  },
+  "errorPage": {
+    "hint": "An unexpected error occurred. Please try again.",
+    "retry": "Try again"
   }
 }

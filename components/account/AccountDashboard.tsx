@@ -23,6 +23,7 @@ import type { AuthUser } from "@/lib/api/types";
 import { getErrorMessage } from "@/lib/queries/utils";
 import { AuthGuard } from "@/components/guards/AuthGuard";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { canUseWallet, canViewNetwork, isMember } from "@/lib/auth/menu";
 import { canViewDividendCredits } from "@/lib/dividend/access";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { translateStatus } from "@/lib/i18n/status";
@@ -68,6 +69,7 @@ function AccountInner() {
   const { t, locale } = useLanguage();
   const { user, logout, refreshUser, hasRole } = useAuth();
   const isSeller = hasRole("SELLER");
+  const roles = user?.roles ?? [];
   const router = useRouter();
   const { data: shop } = useSellerShop();
   const hasShop = Boolean(shop);
@@ -595,27 +597,33 @@ function AccountInner() {
                     <small>{t("account.links.ordersDesc")}</small>
                   </span>
                 </Link>
-                <Link href="/transactions" className="mq-account-link-card">
-                  <Receipt size={20} strokeWidth={1.75} />
-                  <span>
-                    <strong>{t("account.links.transactions")}</strong>
-                    <small>{t("account.links.transactionsDesc")}</small>
-                  </span>
-                </Link>
-                <Link href="/wallet" className="mq-account-link-card">
-                  <Wallet size={20} strokeWidth={1.75} />
-                  <span>
-                    <strong>{t("account.links.wallet")}</strong>
-                    <small>{t("account.links.walletDesc")}</small>
-                  </span>
-                </Link>
-                <Link href="/mlm/network" className="mq-account-link-card">
-                  <Network size={20} strokeWidth={1.75} />
-                  <span>
-                    <strong>{t("account.links.network")}</strong>
-                    <small>{t("account.links.networkDesc")}</small>
-                  </span>
-                </Link>
+                {isMember(roles) ? (
+                  <Link href="/transactions" className="mq-account-link-card">
+                    <Receipt size={20} strokeWidth={1.75} />
+                    <span>
+                      <strong>{t("account.links.transactions")}</strong>
+                      <small>{t("account.links.transactionsDesc")}</small>
+                    </span>
+                  </Link>
+                ) : null}
+                {canUseWallet(roles) ? (
+                  <Link href="/wallet" className="mq-account-link-card">
+                    <Wallet size={20} strokeWidth={1.75} />
+                    <span>
+                      <strong>{t("account.links.wallet")}</strong>
+                      <small>{t("account.links.walletDesc")}</small>
+                    </span>
+                  </Link>
+                ) : null}
+                {canViewNetwork(roles) ? (
+                  <Link href="/mlm/network" className="mq-account-link-card">
+                    <Network size={20} strokeWidth={1.75} />
+                    <span>
+                      <strong>{t("account.links.network")}</strong>
+                      <small>{t("account.links.networkDesc")}</small>
+                    </span>
+                  </Link>
+                ) : null}
                 <Link href="/rma" className="mq-account-link-card">
                   <RefreshCw size={20} strokeWidth={1.75} />
                   <span>
@@ -632,33 +640,39 @@ function AccountInner() {
                     </span>
                   </Link>
                 ) : null}
-                <Link href="/sub-accounts" className="mq-account-link-card">
-                  <Users size={20} strokeWidth={1.75} />
-                  <span>
-                    <strong>{t("account.links.subAccounts")}</strong>
-                    <small>{t("account.links.subAccountsDesc")}</small>
-                  </span>
-                </Link>
-                <Link href="/refunds" className="mq-account-link-card">
-                  <RefreshCw size={20} strokeWidth={1.75} />
-                  <span>
-                    <strong>{t("account.links.refunds")}</strong>
-                    <small>{t("account.links.refundsDesc")}</small>
-                  </span>
-                </Link>
-                <Link href="/seller/shop" className="mq-account-link-card">
-                  <Store size={20} strokeWidth={1.75} />
-                  <span>
-                    <strong>
-                      {hasShop ? t("account.links.myShop") : t("account.links.applyShop")}
-                    </strong>
-                    <small>
-                      {hasShop
-                        ? t("account.links.myShopDesc")
-                        : t("account.links.applyShopDesc")}
-                    </small>
-                  </span>
-                </Link>
+                {isMember(roles) ? (
+                  <Link href="/sub-accounts" className="mq-account-link-card">
+                    <Users size={20} strokeWidth={1.75} />
+                    <span>
+                      <strong>{t("account.links.subAccounts")}</strong>
+                      <small>{t("account.links.subAccountsDesc")}</small>
+                    </span>
+                  </Link>
+                ) : null}
+                {isMember(roles) ? (
+                  <Link href="/refunds" className="mq-account-link-card">
+                    <RefreshCw size={20} strokeWidth={1.75} />
+                    <span>
+                      <strong>{t("account.links.refunds")}</strong>
+                      <small>{t("account.links.refundsDesc")}</small>
+                    </span>
+                  </Link>
+                ) : null}
+                {isMember(roles) ? (
+                  <Link href="/seller/shop" className="mq-account-link-card">
+                    <Store size={20} strokeWidth={1.75} />
+                    <span>
+                      <strong>
+                        {hasShop ? t("account.links.myShop") : t("account.links.applyShop")}
+                      </strong>
+                      <small>
+                        {hasShop
+                          ? t("account.links.myShopDesc")
+                          : t("account.links.applyShopDesc")}
+                      </small>
+                    </span>
+                  </Link>
+                ) : null}
               </div>
             </section>
           ) : null}

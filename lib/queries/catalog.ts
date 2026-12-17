@@ -7,6 +7,12 @@ import type { ApiCategory, PageMeta, ShopStorefront } from "@/lib/api/types";
 import type { Product } from "@/lib/data/products";
 import { asArray } from "@/lib/api/utils";
 
+/** Price sort of the whole result, done by the API (UI-19). Anything else in the URL is the default order. */
+export type ListingSort = "price-low" | "price-high";
+export function parseListingSort(value: string | null): ListingSort | undefined {
+  return value === "price-low" || value === "price-high" ? value : undefined;
+}
+
 export type CatalogListingParams = {
   q?: string;
   categoryId?: string;
@@ -14,6 +20,7 @@ export type CatalogListingParams = {
   countryCode?: string;
   minPrice?: number;
   maxPrice?: number;
+  sort?: ListingSort;
   page?: number;
   pageSize?: number;
 };
@@ -31,6 +38,7 @@ export const catalogKeys = {
       params.countryCode ?? "",
       params.minPrice ?? "",
       params.maxPrice ?? "",
+      params.sort ?? "",
       params.page ?? 1,
       params.pageSize ?? 20,
     ] as const,
@@ -90,7 +98,7 @@ export function useCatalogListingPage(
 ) {
   const page = params.page ?? 1;
   const pageSize = params.pageSize ?? STOREFRONT_PAGE_SIZE;
-  const { q, categoryId, shopId, countryCode, minPrice, maxPrice } = params;
+  const { q, categoryId, shopId, countryCode, minPrice, maxPrice, sort } = params;
   return useQuery({
     queryKey: [
       ...catalogKeys.listing({
@@ -100,6 +108,7 @@ export function useCatalogListingPage(
         countryCode,
         minPrice,
         maxPrice,
+        sort,
         page,
         pageSize,
       }),
@@ -113,6 +122,7 @@ export function useCatalogListingPage(
         countryCode,
         minPrice,
         maxPrice,
+        sort,
         page,
         pageSize,
       });

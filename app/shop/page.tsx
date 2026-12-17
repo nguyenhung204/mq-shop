@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function ShopPage() {
   return (
-    <Suspense fallback={<div className="py-20 text-center">Loading...</div>}>
+    <Suspense fallback={<div className="py-20 text-center" aria-busy="true">…</div>}>
       <ShopContent />
     </Suspense>
   );

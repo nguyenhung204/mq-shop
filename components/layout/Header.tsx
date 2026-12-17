@@ -11,7 +11,7 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { elementPages, mainNav } from "@/lib/data/navigation";
+import { mainNav } from "@/lib/data/navigation";
 import { ProductCardMini } from "@/components/ui/ProductCard";
 import { ProductCarousel } from "@/components/ui/ProductCarousel";
 import { useTheme } from "@/components/providers/ThemeProvider";
@@ -34,12 +34,6 @@ import {
 } from "@/lib/queries/catalog";
 import { heroImages } from "@/lib/images";
 import type { Locale } from "@/lib/i18n/types";
-
-function NavBadge({ type }: { type: "sale" | "hot" | "new" }) {
-  const { t } = useLanguage();
-  const map = { sale: "mq-badge-muted", hot: "mq-badge-pink", new: "mq-badge-cyan" };
-  return <span className={`mq-badge ${map[type]} ml-1.5`}>{t(`badge.${type}`)}</span>;
-}
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -89,18 +83,7 @@ export function Header() {
       enabled: debouncedQuery.length >= 2,
     });
 
-  const bestSelling = useMemo(() => featuredListing.slice(0, 4), [featuredListing]);
-  const newest = useMemo(
-    () =>
-      [...featuredListing]
-        .sort((a, b) => {
-          const ta = a.createdAt ? Date.parse(a.createdAt) : 0;
-          const tb = b.createdAt ? Date.parse(b.createdAt) : 0;
-          return tb - ta;
-        })
-        .slice(0, 8),
-    [featuredListing],
-  );
+  const newArrivals = useMemo(() => featuredListing.slice(0, 4), [featuredListing]);
   const productsForMega = categoryListing.length ? categoryListing : featuredListing;
   const showSuggestions =
     suggestOpen && debouncedQuery.length >= 2 && !mobileOpen && !activeMega;
@@ -288,7 +271,6 @@ export function Header() {
                       }`}
                     >
                       {t(`nav.${item.key}`)}
-                      {item.badge && <NavBadge type={item.badge} />}
                     </Link>
                   </div>
                 ))}
@@ -473,7 +455,7 @@ export function Header() {
                 type="button"
                 onClick={() => setMobileSearchOpen(false)}
                 className="w-8 h-8 rounded-full flex items-center justify-center text-xs text-mq-text-muted hover:text-mq-text hover:bg-mq-surface-subtle"
-                aria-label="Close search"
+                aria-label={t("nav.closeSearch")}
               >
                 ✕
               </button>
@@ -537,12 +519,12 @@ export function Header() {
                     )}
                   </div>
                   <div className="border-l border-mq-border pl-8 hidden lg:block">
-                    <h4 className="text-sm font-semibold text-mq-text mb-4">{t("nav.bestSelling")}</h4>
+                    <h4 className="text-sm font-semibold text-mq-text mb-4">{t("mega.newArrivals")}</h4>
                     <div className="space-y-1">
-                      {bestSelling.length === 0 ? (
+                      {newArrivals.length === 0 ? (
                         <p className="text-xs text-mq-text-muted">—</p>
                       ) : (
-                        bestSelling.map((p) => (
+                        newArrivals.map((p) => (
                           <ProductCardMini key={p.id} product={p} />
                         ))
                       )}
@@ -580,13 +562,11 @@ export function Header() {
               )}
 
               {activeMega === "shop" && (
-                <div className="grid grid-cols-4 gap-8">
+                <div className="grid grid-cols-3 gap-8">
                   <div>
                     <h4 className="text-xs font-semibold uppercase tracking-wider text-mq-text-muted mb-4">{t("mega.productTypes")}</h4>
                     <ul className="space-y-2 text-sm text-mq-text-secondary">
                       <li><Link href="/shop" className="hover:text-mq-gold" onClick={closeMega}>{t("mega.allProducts")}</Link></li>
-                      <li><Link href="/shop?sort=new" className="hover:text-mq-gold" onClick={closeMega}>{t("mega.newArrivals")}</Link></li>
-                      <li><Link href="/shop?sort=deals" className="hover:text-mq-gold" onClick={closeMega}>{t("mega.onSale")}</Link></li>
                     </ul>
                   </div>
                   <div>
@@ -597,50 +577,12 @@ export function Header() {
                       <li><Link href="/orders" className="hover:text-mq-gold" onClick={closeMega}>{t("account.myOrders")}</Link></li>
                     </ul>
                   </div>
-                  <div>
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-mq-text-muted mb-4">{t("mega.features")}</h4>
-                    <ul className="space-y-2 text-sm text-mq-text-secondary">
-                      <li><Link href="/shop" className="hover:text-mq-gold" onClick={closeMega}>{t("mega.quickView")}</Link></li>
-                      <li><Link href="/shop?sort=popular" className="hover:text-mq-gold" onClick={closeMega}>{t("mega.bestSellers")}</Link></li>
-                    </ul>
-                  </div>
                   <div className="relative h-48 overflow-hidden">
                     <Image src={heroImages.promo1} alt={t("nav.mqCollectionAlt")} fill className="object-cover" sizes="300px" quality={70} />
                     <div className="absolute inset-0 bg-black/45 flex flex-col justify-end p-5">
                       <p className="text-white text-base font-display">{t("nav.newSeason")}</p>
                       <Link href="/shop" className="mq-btn mq-btn-primary mt-2 w-fit text-xs" onClick={closeMega}>{t("nav.shopNow")}</Link>
                     </div>
-                  </div>
-                </div>
-              )}
-
-              {activeMega === "deals" && (
-                newest.length > 0 ? (
-                  <ProductCarousel products={newest} />
-                ) : (
-                  <p className="text-sm text-mq-text-muted py-6 text-center">
-                    {t("nav.noProductsYet")}
-                  </p>
-                )
-              )}
-
-              {activeMega === "elements" && (
-                <div className="max-w-xl">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-mq-text-muted mb-3">
-                    {t("nav.elements")}
-                  </h4>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    {elementPages.map((page) => (
-                      <Link
-                        key={page.href}
-                        href={page.href}
-                        className="text-sm text-mq-text-secondary hover:text-mq-gold py-2 px-3 rounded-[var(--mq-radius-sm)] border border-mq-border hover:bg-mq-surface-subtle transition-colors flex items-center justify-between"
-                        onClick={closeMega}
-                      >
-                        <span>{t(`nav.${page.key}`)}</span>
-                        <span className="text-xs text-mq-text-muted">→</span>
-                      </Link>
-                    ))}
                   </div>
                 </div>
               )}
@@ -673,7 +615,6 @@ export function Header() {
                     onClick={() => setMobileOpen(false)}
                   >
                     {t(`nav.${item.key}`)}
-                    {item.badge && <NavBadge type={item.badge} />}
                   </Link>
                 ))}
               </div>

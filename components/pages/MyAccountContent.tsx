@@ -4,6 +4,7 @@ import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { canOpenShop, canUseWallet } from "@/lib/auth/menu";
 import { postAuthPath } from "@/lib/auth/routes";
 import { getErrorMessage } from "@/lib/queries/utils";
 import { AuthPanel } from "@/components/auth/AuthPanel";
@@ -81,41 +82,43 @@ export function MyAccountContent() {
         <PageHero title={t("nav.account")} breadcrumb={[{ label: t("nav.account") }]} />
         <Container className="py-12 md:py-16 max-w-2xl mx-auto">
           <div className="mq-card p-6 md:p-8 space-y-4">
-            <h2 className="text-xl text-mq-text break-words">Welcome, {user.fullName || user.email}</h2>
+            <h2 className="text-xl text-mq-text break-words">{t("account.hub.welcome", { name: user.fullName || user.email })}</h2>
             <p className="text-sm text-mq-text-secondary">
-              Roles: {user.roles?.join(", ") || "BUYER"}
+              {t("account.hub.roles", { roles: user.roles.map((r) => t(`status.role.${r}`)).join(", ") })}
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link href="/account" className="mq-btn mq-btn-primary">
-                Profile
+                {t("account.myProfile")}
               </Link>
               <Link href="/orders" className="mq-btn mq-btn-outline">
-                Orders
+                {t("account.links.orders")}
               </Link>
-              <Link href="/wallet" className="mq-btn mq-btn-outline">
-                Wallet
-              </Link>
+              {canUseWallet(user.roles) && (
+                <Link href="/wallet" className="mq-btn mq-btn-outline">
+                  {t("account.links.wallet")}
+                </Link>
+              )}
               <Link href="/rma" className="mq-btn mq-btn-outline">
-                RMA
+                {t("account.links.rma")}
               </Link>
               {hasRole("SELLER") && (
                 <Link href="/seller" className="mq-btn mq-btn-outline">
-                  Seller Center
+                  {t("seller.brand")}
                 </Link>
               )}
               {hasRole("WAREHOUSE") && !hasRole("SELLER") && (
-                <Link href="/seller/inventory" className="mq-btn mq-btn-outline">
-                  Inventory
+                <Link href="/admin/inventory" className="mq-btn mq-btn-outline">
+                  {t("account.menu.inventory")}
                 </Link>
               )}
-              {!hasRole("SELLER") && !hasRole("WAREHOUSE") && (
+              {canOpenShop(user.roles) && (
                 <Link href="/seller/shop" className="mq-btn mq-btn-outline">
-                  Open a shop
+                  {t("account.links.applyShop")}
                 </Link>
               )}
               {(hasRole("ADMIN") || hasRole("SUPER_ADMIN")) && (
                 <Link href="/admin" className="mq-btn mq-btn-outline">
-                  Admin
+                  {t("account.menu.admin")}
                 </Link>
               )}
             </div>
@@ -127,7 +130,7 @@ export function MyAccountContent() {
                 setInfoKey("account.messages.signedOut");
               }}
             >
-              Sign out
+              {t("account.signOut")}
             </button>
             {info && <div className="mq-alert mq-alert-success">{info}</div>}
           </div>

@@ -114,7 +114,15 @@ export function countryCodeLabel(code: string): string {
   return CATALOG_COUNTRIES.find((c) => c.code === upper)?.label ?? code;
 }
 
-/** Checkbox options for seller/admin product countryCodes fields. */
-export function productCountryOptions(): Array<{ code: string; label: string }> {
-  return CATALOG_COUNTRIES;
+/**
+ * Checkbox options of a product's countryCodes: the four business regions, named in the language of the page.
+ * A country the product already lists (US in old data) stays visible so that the seller can take it off.
+ */
+export function productCountryOptions(
+  locale: Locale,
+  selected: readonly string[] = [],
+): Array<{ code: string; label: string }> {
+  const names = new Intl.DisplayNames([locale], { type: "region" });
+  const codes = new Set<string>([...BUSINESS_REGION_CODES, ...selected.filter((c) => PRODUCT_COUNTRY_CODES.includes(c))]);
+  return [...codes].map((code) => ({ code, label: names.of(code) ?? code }));
 }

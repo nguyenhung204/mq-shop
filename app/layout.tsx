@@ -30,11 +30,11 @@ const figtree = Figtree({
 
 export const metadata: Metadata = {
   title: {
-    default: "MQ — Curated Lifestyle & Essentials",
-    template: "%s | MQ",
+    default: "MQ Plaza | Beauty & Health Marketplace",
+    template: "%s | MQ Plaza",
   },
   description:
-    "MQ — Premium curated goods for modern living. Accessories, apparel, home, tech, and gifts.",
+    "MQ Plaza is an online marketplace where independent shops sell beauty and health products in Taiwan, Malaysia, Vietnam and Singapore.",
 };
 
 export default function RootLayout({

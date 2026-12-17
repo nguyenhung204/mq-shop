@@ -39,10 +39,26 @@ describe("business regions", () => {
   it("USD stays a display currency: the catalog still knows US for listed products, the region list does not", () => {
     expect(PRODUCT_COUNTRY_CODES).toContain("US");
     expect(CATALOG_COUNTRIES.map((c) => c.code)).toContain("US");
-    expect(productCountryOptions().map((c) => c.code)).toContain("TW");
     expect(countryCodeLabel("US")).toBe("United States");
     expect(countryCodeLabel("tw")).toBe("台灣");
     expect(countryCodeLabel("ZZ")).toBe("ZZ");
+  });
+});
+
+describe("productCountryOptions (UI-11)", () => {
+  it("offers the four business regions, named in the language of the page", () => {
+    expect(productCountryOptions("zh-TW")).toEqual([
+      { code: "TW", label: "台灣" },
+      { code: "VN", label: "越南" },
+      { code: "MY", label: "馬來西亞" },
+      { code: "SG", label: "新加坡" },
+    ]);
+    expect(productCountryOptions("vi").map((c) => c.label)).toEqual(["Đài Loan", "Việt Nam", "Malaysia", "Singapore"]);
+    expect(productCountryOptions("en").map((c) => c.label)).toEqual(["Taiwan", "Vietnam", "Malaysia", "Singapore"]);
+  });
+  it("keeps US visible only on a product that already lists it", () => {
+    expect(productCountryOptions("en", ["TW", "US"]).map((c) => c.code)).toEqual(["TW", "VN", "MY", "SG", "US"]);
+    expect(productCountryOptions("en", ["TW", "ZZ"]).map((c) => c.code)).not.toContain("ZZ");
   });
 });
 

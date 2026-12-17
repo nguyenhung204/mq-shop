@@ -19,7 +19,9 @@ describe("formatMoneyForCurrency TWD", () => {
 
   it("renders in vi and zh-TW with the locale separators", () => {
     expect(formatMoneyForCurrency(2350.5, "TWD", "vi-VN")).toBe("2.350\u00a0NT$");
-    expect(formatMoneyForCurrency(2350.5, "TWD", "zh-TW")).toBe("$2,350");
+    expect(formatMoneyForCurrency(2350.5, "TWD", "zh-TW")).toBe("NT$2,350"); // UI-12: never a bare "$"
+    expect(formatMoneyForCurrency(-70, "TWD", "zh-TW")).toBe("-NT$70");
+    expect(formatMoneyForCurrency(70, "USD", "zh-TW")).toBe("US$70");
   });
 
   it("formatMoneyDisplay cuts a converted amount", () => {

@@ -38,10 +38,11 @@ export function displayAmount(twdCents: bigint, rate: string, cur: string): stri
   return String((twdCents * BigInt(w + f)) / (100n * 10n ** BigInt(f.length)));
 }
 
-/** What the page shows for `amountText` (decimal text) in `cur` and `locale`. */
+/** What the page shows for `amountText` (decimal text) in `cur` and `locale`. TWD is NT$ in every language (UI-12). */
 export function fmtShown(amountText: string, cur: string, locale: Locale): string {
   const nf = new Intl.NumberFormat(INTL[locale], { style: "currency", currency: cur, minimumFractionDigits: 0, maximumFractionDigits: 0 });
-  return nf.format(amountText.replace(/\.\d+$/, "") as unknown as number);
+  const text = nf.format(amountText.replace(/\.\d+$/, "") as unknown as number);
+  return cur === "TWD" ? text.replace(/(NT)?\$/, "NT$$") : text;
 }
 /** Shown text of a TWD amount (cents) in the currency of a region. */
 export function shownOf(twdCents: bigint, cur: string, rate: string, locale: Locale): string {

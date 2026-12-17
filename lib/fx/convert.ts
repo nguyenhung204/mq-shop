@@ -41,6 +41,10 @@ export function truncWhole(n: number): number {
   return Math.trunc(Number(n.toPrecision(15))) || 0;
 }
 
+/** UI-12: Intl writes TWD as a bare "$" in zh-TW, which reads as USD. The site shows NT$ in every language. */
+export const currencySymbol = (intlSymbol: string, currency: string): string =>
+  currency === "TWD" ? "NT$" : intlSymbol;
+
 function formatCurrency(n: number, currency: string, locale: string, minDecimals: number, maxDecimals: number): string {
   try {
     return new Intl.NumberFormat(locale, {
@@ -48,7 +52,10 @@ function formatCurrency(n: number, currency: string, locale: string, minDecimals
       currency,
       minimumFractionDigits: minDecimals,
       maximumFractionDigits: maxDecimals,
-    }).format(n);
+    })
+      .formatToParts(n)
+      .map((p) => (p.type === "currency" ? currencySymbol(p.value, currency) : p.value))
+      .join("");
   } catch {
     return `${currency} ${n.toFixed(maxDecimals)}`;
   }

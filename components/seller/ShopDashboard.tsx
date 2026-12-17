@@ -464,7 +464,7 @@ export function ShopDashboard({ initialSection }: Props) {
               <input
                 id="shop-tax"
                 className="mq-input"
-                placeholder="1–15 digits"
+                placeholder={t("seller.shop.taxIdPlaceholder")}
                 value={form.taxId}
                 onChange={(e) =>
                   setForm({
@@ -532,7 +532,7 @@ export function ShopDashboard({ initialSection }: Props) {
                 onChange={(e) => setDocumentFile(e.target.files?.[0] || null)}
                 required={!canReapply}
               />
-              <p className="mq-shop-hint">Document ≤5MB (JPEG/PNG/WebP/PDF)</p>
+              <p className="mq-shop-hint">{t("seller.shop.documentHint")}</p>
             </div>
             <button
               className="mq-btn mq-btn-primary"

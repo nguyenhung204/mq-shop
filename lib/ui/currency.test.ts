@@ -53,7 +53,8 @@ describe("currency utilities", () => {
       expect(vn.position).toBe("suffix");
 
       const tw = getCurrencyAffix("TWD", "zh-TW");
-      expect(tw.symbol).toBeTruthy();
+      expect(tw.symbol).toBe("NT$"); // UI-12
+      expect(getCurrencySymbol("TWD", "zh-TW")).toBe("NT$");
       expect(tw.position).toBe("prefix");
 
       const us = getCurrencyAffix("USD", "en-US");

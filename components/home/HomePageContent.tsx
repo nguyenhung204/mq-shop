@@ -165,7 +165,7 @@ export function HomePageContent() {
         <Container>
           <div data-aos="fade-up">
             <SectionHeading
-              label={t("home.seasonSale")}
+              label={t("home.shopProducts")}
               title={t("home.forEveryMoment")}
               action={{ label: t("common.shopAll"), href: "/shop" }}
             />
